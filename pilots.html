@@ -35,9 +35,41 @@
   .rule { height:2px; margin:12px 0 14px; background:linear-gradient(90deg, transparent, var(--gold) 18%, var(--gold) 82%, transparent); }
   .mv { flex:none; width:46px; height:46px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font-size:16px; }
   .mv:disabled { opacity:.3; }
-  .srow { display:flex; align-items:center; gap:10px; margin-top:6px; }
-  #reorder { flex:none; display:flex; align-items:center; justify-content:center; min-width:48px; height:48px; padding:0 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--mar2); font-weight:600; }
-  @media (prefers-color-scheme: dark) { #reorder { color:var(--ink); } }
+  .srow { position:relative; display:flex; align-items:center; gap:10px; margin-top:6px; }
+  #reorder, #shareFolder, #selectBtn, .sh { flex:none; display:flex; align-items:center; justify-content:center; min-width:48px; height:48px; padding:0 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--mar2); font-weight:600; }
+  @media (prefers-color-scheme: dark) { #reorder, #shareFolder, #selectBtn, .sh { color:var(--ink); } .star { color:var(--gold); } }
+  .acts { flex:none; display:flex; align-items:center; gap:10px; }
+  .star { flex:none; width:44px; height:44px; padding:0; border:0; background:none; color:#a8842f; display:flex; align-items:center; justify-content:center; }
+  .star[aria-pressed="true"] svg { fill:currentColor; }
+  button.card { font:inherit; }
+  .tick { flex:none; width:28px; height:28px; display:flex; align-items:center; justify-content:center; border-radius:50%; border:2px solid #b9a7a2; background:var(--surface); color:#fff; font-size:16px; font-weight:700; }
+  .card[aria-pressed="true"] { border-color:var(--mar); }
+  .card[aria-pressed="true"] .tick { background:var(--mar); border-color:var(--mar); }
+  #selrow { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px; }
+  #selrow button { height:48px; padding:0 18px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); font-weight:600; }
+  #selrow #selDone { background:var(--mar); border-color:var(--mar); color:#fff; }
+  #selCount { color:var(--muted); font-size:15px; font-weight:600; }
+  #selacts { position:sticky; bottom:calc(env(safe-area-inset-bottom) + 12px); margin-top:20px; display:flex; padding:4px 8px; background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:0 8px 24px rgba(42,26,29,.14); }
+  #selacts button { flex:1 1 0; min-height:56px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:0; background:none; color:var(--ink); font-size:13px; font-weight:600; }
+  #selacts button:disabled { opacity:.4; }
+  #selacts #selRemove { color:var(--bad); }
+  #sortMenu { position:absolute; z-index:5; top:56px; right:0; width:250px; padding:4px 0 8px; background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:0 12px 32px rgba(42,26,29,.22); }
+  #sortMenu button { display:flex; align-items:center; gap:8px; width:100%; min-height:44px; padding:0 14px; border:0; background:none; color:var(--ink); text-align:left; }
+  #sortMenu button::before { content:""; flex:none; width:18px; color:var(--mar); font-weight:700; }
+  #sortMenu button[aria-checked="true"] { font-weight:600; }
+  #sortMenu button[aria-checked="true"]::before { content:"\2713"; }
+  #sortMenu button:disabled { opacity:.4; }
+  .mcap { padding:10px 14px 2px; color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  .msep { height:1px; margin:6px 0 0; background:var(--line); }
+  .mnote { padding:0 14px 4px 40px; color:var(--muted); font-size:13px; }
+  @media (prefers-color-scheme: dark) { #sortMenu button::before { color:var(--gold); } }
+  #list.tiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:14px; }
+  .tiles .card { position:relative; flex-direction:column; align-items:stretch; gap:10px; height:100%; padding:0 0 12px; overflow:hidden; }
+  .tiles .mono { width:auto; height:70px; border:0; border-bottom:3px solid var(--gold); border-radius:0; background:linear-gradient(135deg, #7b1c2c 0%, #5a1320 100%); color:#fff; font-size:22px; }
+  .tiles .mono.pdf { font-size:18px; }
+  .tiles .info { flex:1; padding:0 14px; }
+  .tiles .acts { justify-content:space-between; padding:0 12px 0 6px; }
+  .tiles .tick { position:absolute; top:10px; left:10px; }
   #reorder[aria-pressed="true"] { background:var(--mar); border-color:var(--mar); color:#fff; }
   h1 { margin:0; font:700 25px/1.1 var(--head); letter-spacing:.5px; text-transform:uppercase; }
   .kick { margin-top:4px; color:var(--gold); font-size:13px; font-weight:700; letter-spacing:2px; }
@@ -64,8 +96,11 @@
   .info { flex:1; min-width:0; }
   .name { display:block; font-size:17px; font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
   .sub { display:block; margin-top:2px; color:var(--muted); font-size:14px; }
-  .go { flex:none; display:flex; align-items:center; height:44px; padding:0 18px; border-radius:8px; background:var(--mar); color:#fff; font-size:15px; font-weight:600; }
+  .mono.pdf { font-size:13px; letter-spacing:.5px; }
+  .card { cursor:pointer; }
+  .go { border:0; flex:none; display:flex; align-items:center; height:44px; padding:0 18px; border-radius:8px; background:var(--mar); color:#fff; font-size:15px; font-weight:600; }
   .del { flex:none; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:8px; background:none; color:var(--bad); font-weight:600; }
+  #nofav { color:var(--muted); margin:16px 0 0; }
   #empty, #none, .hint { color:var(--muted); margin:16px 0 0; }
   @media (max-width: 699px) {
     #side { max-width:none; border-right:0; border-bottom:4px solid var(--gold); }
@@ -77,6 +112,8 @@
   #ctl { position:absolute; top:calc(env(safe-area-inset-top) + 8px); right:12px; display:flex; gap:4px; padding:4px; border-radius:26px; background:rgba(15,30,35,.86); color:#fff; transition:opacity .3s; }
   #ctl button { min-width:44px; min-height:44px; padding:0 14px; border:0; border-radius:22px; background:none; color:#fff; }
   #ctl.idle { opacity:.35; }
+  #peek { position:absolute; top:calc(env(safe-area-inset-top) + 2px); right:6px; width:48px; height:44px; padding:0; border:0; background:none; display:flex; align-items:flex-start; justify-content:center; }
+  #peek span { margin-top:6px; width:30px; height:6px; border-radius:3px; background:rgba(90,90,90,.45); border:1px solid rgba(255,255,255,.6); }
 </style>
 </head>
 <body>
@@ -100,15 +137,42 @@
   </nav>
   <section id="pane">
     <div class="pk" id="paneKick">Library</div>
-    <h2 id="paneTitle">All programs</h2>
+    <h2 id="paneTitle">All items</h2>
     <div id="paneCount"></div>
     <p id="msg" role="status"></p>
-    <div class="srow">
-      <input id="search" type="search" aria-label="Search programs" placeholder="Search programs" autocomplete="off">
-      <button type="button" id="reorder" aria-pressed="false" aria-label="Reorder programs" title="Reorder programs" hidden><svg id="reorderIcon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M8 4l-4 4M8 4l4 4M16 20V4M16 20l-4-4M16 20l4-4"/></svg><span id="reorderDone" hidden>Done</span></button>
+    <div class="srow" id="srow">
+      <input id="search" type="search" aria-label="Search" placeholder="Search" autocomplete="off">
+      <button type="button" id="reorder" aria-pressed="false" aria-label="View and sort" title="View and sort" aria-haspopup="menu" aria-expanded="false"><svg id="reorderIcon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M8 4l-4 4M8 4l4 4M16 20V4M16 20l-4-4M16 20l4-4"/></svg><span id="reorderDone" hidden>Done</span></button>
+      <button type="button" id="selectBtn" aria-label="Select items" title="Select items"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M8 12l3 3l5-6"/></svg></button>
+      <button type="button" id="shareFolder" aria-label="Share this folder" title="Share this folder" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M12 3L8 7M12 3l4 4M5 11v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/></svg></button>
+      <div id="sortMenu" role="menu" aria-label="View and sort" hidden>
+        <div class="mcap">View</div>
+        <button type="button" role="menuitemradio" data-view="list">List</button>
+        <button type="button" role="menuitemradio" data-view="tiles">Tiles</button>
+        <div class="msep"></div>
+        <div class="mcap">Sort by</div>
+        <button type="button" role="menuitemradio" data-sort="order">My order</button>
+        <button type="button" role="menuitemradio" data-sort="name">Name</button>
+        <button type="button" role="menuitemradio" data-sort="added">Date added</button>
+        <button type="button" role="menuitemradio" data-sort="vdate">Version date</button>
+        <div class="msep"></div>
+        <button type="button" role="menuitem" id="editOrder">Change my order</button>
+        <div class="mnote" id="orderNote">Open a folder with two or more items to change its order.</div>
+      </div>
+    </div>
+    <div id="selrow" hidden>
+      <button type="button" id="selAll">Select all</button>
+      <span id="selCount" role="status"></span>
+      <button type="button" id="selDone">Done</button>
     </div>
     <ul id="list"></ul>
-    <p id="empty" hidden>No programs yet. Tap Add folder, or Add files or ZIP. What you add stays on this iPad and is not uploaded.</p>
+    <p id="nofav" hidden>No favourites yet. Tap the star on any item to keep it here.</p>
+    <div id="selacts" hidden>
+      <button type="button" id="selFav"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4l5.9.8l-4.3 4.1l1 5.9L12 16.9l-5.2 2.8l1-5.9l-4.3-4.1l5.9-.8z"/></svg><span>Favourite</span></button>
+      <button type="button" id="selShare"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M12 3L8 7M12 3l4 4M5 11v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/></svg><span>Share</span></button>
+      <button type="button" id="selRemove"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Remove</span></button>
+    </div>
+    <p id="empty" hidden>Nothing added yet. Tap Add folder, or Add files or ZIP. What you add stays on this iPad and is not uploaded.</p>
     <div id="admin" hidden>
       <p class="hint">Deleting here only removes the copy inside this app. To update a program, add it again under the same name.</p>
       <ul id="saved"></ul>
@@ -123,11 +187,14 @@
 <div id="viewer" hidden>
   <div id="frame"></div>
   <div id="ctl">
-    <button id="back" hidden>Library</button>
+    <button id="back" hidden>EFB</button>
+    <button id="sharePdf" hidden>Share / Print</button>
     <button id="reload" hidden>Reload</button>
     <button id="hide" hidden>Hide button</button>
     <button id="menu" aria-label="Viewer menu" aria-expanded="false">•••</button>
   </div>
+  <!-- what is left after "Hide button": a small faint mark that brings the menu back -->
+  <button id="peek" aria-label="Show menu" hidden><span></span></button>
 </div>
 
 <script>
@@ -169,11 +236,13 @@
   }
 
   var $ = function (x) { return document.getElementById(x); };
-  var APP = 'pilots', current = null, entry = null, timer;
+  var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   function say(t) { $('msg').textContent = t; }
   function fail(e) { say('Not saved or changed: ' + (e && e.message || e)); }
 
   var all = [], progs = [], sel = null, admin = false, order = {}, sorting = false;
+  var prefs = { view: 'list', sort: 'order', fav: [] }, selecting = false, picked = {}, visible = [], canOrder = false;
+  var FAV = '\u2605'; // the Favourites row in the sidebar
   function nice(x) { return x.replace(/\.[^.\/]+$/, '').replace(/_+/g, ' ').trim(); }
   function mono(g) {
     var w = g.split(/[^A-Za-z0-9]+/).filter(Boolean);
@@ -193,7 +262,7 @@
     var m = /(^|[\s(\[-])(\d{1,2})[ -](jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[ -](\d{4})(?=$|[\s)\]])/i.exec(name);
     if (!m) return null;
     var month = MONTHS.filter(function (x) { return x.slice(0, 3).toLowerCase() === m[3].toLowerCase(); })[0];
-    return { date: +m[2] + ' ' + month + ' ' + m[4], name: tidy(name.slice(0, m.index) + m[1] + ' ' + name.slice(m.index + m[0].length)) || name };
+    return { date: +m[2] + ' ' + month + ' ' + m[4], when: Date.UTC(+m[4], MONTHS.indexOf(month), +m[2]), name: tidy(name.slice(0, m.index) + m[1] + ' ' + name.slice(m.index + m[0].length)) || name };
   }
   function tidy(x) { return x.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s{2,}/g, ' ').replace(/^[\s-]+|[\s-]+$/g, ''); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -201,24 +270,38 @@
   function render() {
     return Promise.all([
       run('readonly', function (s) { return s.getAll(); }),
-      run('readonly', function (s, f) { return f.get('~order/' + APP); })
+      run('readonly', function (s, f) { return f.get('~order/' + APP); }),
+      run('readonly', function (s, f) { return f.get('~prefs/' + APP); })
     ]).then(function (got) {
       var pages = got[0];
       order = (got[1] && got[1].order) || {};
+      prefs = Object.assign({ view: 'list', sort: 'order', fav: [] }, got[2] && got[2].prefs);
       all = pages.filter(function (p) { return !p.app || p.app === APP; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+      ready = null;
+      // Folders saved by an earlier version get their PDF list filled in here, once.
+      var need = all.filter(function (p) { return p.entry && !p.docs; });
+      return Promise.all(need.map(function (p) {
+        return run('readonly', function (s, f) { return f.getAllKeys(range(p.id)); }).then(function (keys) {
+          p.docs = keys.map(function (k) { return k.slice(p.id.length + 1); }).filter(function (x) { return isDoc.test(x); }).sort();
+          return run('readwrite', function (s) { return s.put(p); });
+        });
+      }));
+    }).then(function () {
       progs = [];
       all.forEach(function (p) {
-        if (!p.entry) { progs.push({ id: p.id, path: null, name: nice(p.name), group: 'Single pages' }); return; }
-        // Every HTML page is a program; its first folder is the group it sits in.
-        p.htmls.forEach(function (h) {
-          var parts = h.split('/');
-          progs.push({ id: p.id, path: h, name: /^index\.html?$/i.test(parts[parts.length - 1]) ? (parts.length > 1 ? parts[parts.length - 2].trim() : p.name) : nice(parts[parts.length - 1]),
-            group: parts.length > 1 ? parts[0].trim() : p.name, main: /^index\.html?$/i.test(parts[parts.length - 1]) });
+        if (!p.entry) { progs.push({ id: p.id, path: null, added: p.added, name: nice(p.name), group: 'Single files' }); return; }
+        // Every HTML page and every PDF is an item; its first folder is the group it sits in.
+        var alone = p.count === 1 && !p.htmls.length;
+        p.htmls.concat(p.docs || []).forEach(function (h) {
+          var parts = h.split('/'), last = parts[parts.length - 1], main = /^index\.html?$/i.test(last);
+          progs.push({ id: p.id, path: h, added: p.added, pdf: isDoc.test(h), main: main,
+            name: main ? (parts.length > 1 ? parts[parts.length - 2].trim() : p.name) : nice(last),
+            group: alone ? 'Single files' : parts.length > 1 ? parts[0].trim() : p.name });
         });
       });
       progs.forEach(function (p) {
         var d = dated(p.name);
-        if (d) { p.date = d.date; p.name = d.name; }
+        if (d) { p.date = d.date; p.when = d.when; p.name = d.name; }
         var v = version(p.name);
         if (v) { p.ver = v.ver; p.name = v.name; }
       });
@@ -227,10 +310,17 @@
     });
   }
   // The order you choose inside each folder is remembered on this iPad. Until you choose, index.html comes first.
-  function key(p) { return p.id + '|' + p.name.toLowerCase(); } // by name, so a new version keeps its place
+  function key(p) { return p.id + '|' + (p.pdf ? 'pdf:' : '') + p.name.toLowerCase(); } // by name, so a new version keeps its place
   function place(p) { var i = (order[p.group] || []).indexOf(key(p)); return i < 0 ? 1e6 : i; }
+  function byOrder(a, b) { return a.group.localeCompare(b.group) || place(a) - place(b) || !!b.main - !!a.main || !!a.pdf - !!b.pdf || a.name.localeCompare(b.name); }
   function sortProgs() {
-    progs.sort(function (a, b) { return a.group.localeCompare(b.group) || place(a) - place(b) || !!b.main - !!a.main || a.name.localeCompare(b.name); });
+    var by = prefs.sort;
+    progs.sort(function (a, b) {
+      if (by === 'name') return a.name.localeCompare(b.name) || byOrder(a, b);
+      if (by === 'added') return (b.added || 0) - (a.added || 0) || byOrder(a, b);      // newest first
+      if (by === 'vdate') return (b.when || 0) - (a.when || 0) || byOrder(a, b);        // newest first, undated last
+      return byOrder(a, b);
+    });
   }
   function move(p, step) {
     var g = progs.filter(function (x) { return x.group === p.group; }), i = g.indexOf(p), j = i + step;
@@ -243,42 +333,81 @@
     say('Moved "' + p.name + '" to position ' + (j + 1) + ' of ' + g.length + '.');
     run('readwrite', function (s, f) { return f.put({ key: '~order/' + APP, order: order }); }).catch(fail);
   }
+  function pk(p) { return p.id + '|' + (p.path || ''); }
+  function isFav(p) { return prefs.fav.indexOf(key(p)) >= 0; }
+  function savePrefs() { return run('readwrite', function (s, f) { return f.put({ key: '~prefs/' + APP, prefs: prefs }); }).catch(fail); }
+  function setFav(items, on) {
+    items.forEach(function (p) {
+      var k = key(p), at = prefs.fav.indexOf(k);
+      if (on && at < 0) prefs.fav.push(k);
+      if (!on && at >= 0) prefs.fav.splice(at, 1);
+    });
+    savePrefs();
+  }
+  function refocus(what, k) {
+    var x = Array.from(document.querySelectorAll(what)).filter(function (e) { return e.dataset.k === k; })[0];
+    if (x) x.focus();
+  }
+  function chosen() { return visible.filter(function (p) { return picked[pk(p)]; }); }
   function draw() {
     var groups = {};
     progs.forEach(function (p) { groups[p.group] = (groups[p.group] || 0) + 1; });
-    if (sel && !groups[sel]) sel = null;
-    var rows = [[null, 'All programs', progs.length]].concat(Object.keys(groups).sort(function (a, b) { return a.localeCompare(b); }).map(function (n) { return [n, n, groups[n]]; }));
+    if (sel && sel !== FAV && !groups[sel]) sel = null;
+    var rows = [[null, 'All items', progs.length], [FAV, '\u2605 Favourites', progs.filter(isFav).length]]
+      .concat(Object.keys(groups).sort(function (a, b) { return a.localeCompare(b); }).map(function (n) { return [n, n, groups[n]]; }));
     $('folders').textContent = '';
     rows.forEach(function (g) {
       var b = el('button', 'fold'); b.type = 'button';
       b.append(el('span', '', g[1]), el('span', 'n', g[2]));
       b.setAttribute('aria-pressed', !admin && sel === g[0]);
-      b.onclick = function () { sel = g[0]; admin = false; sorting = false; $('search').value = ''; draw(); };
+      b.onclick = function () { sel = g[0]; admin = false; sorting = false; selecting = false; picked = {}; $('search').value = ''; say(''); closeMenu(); draw(); };
       $('folders').append(b);
     });
-    var q = $('search').value.trim().toLowerCase();
-    var shown = progs.filter(function (p) { return (!sel || p.group === sel) && (!q || (p.name + ' ' + p.group + (p.ver ? ' v' + p.ver + ' version ' + p.ver : '') + ' ' + (p.date || '')).toLowerCase().includes(q)); });
-    var can = !admin && !!sel && !q && shown.length > 1;
-    if (!can) sorting = false;
-    $('reorder').hidden = !can;
+    var q = $('search').value.trim().toLowerCase(), folder = !!sel && sel !== FAV;
+    var shown = progs.filter(function (p) {
+      return (!sel || (sel === FAV ? isFav(p) : p.group === sel)) &&
+        (!q || (p.name + ' ' + p.group + (p.ver ? ' v' + p.ver + ' version ' + p.ver : '') + ' ' + (p.date || '')).toLowerCase().includes(q));
+    });
+    visible = shown;
+    canOrder = !admin && folder && !q && shown.length > 1;
+    if (!canOrder) sorting = false;
+    if (admin || !shown.length) { selecting = false; picked = {}; }
+    $('srow').hidden = admin || !progs.length || selecting;
+    $('selrow').hidden = !selecting; $('selacts').hidden = !selecting;
     $('reorderIcon').toggleAttribute('hidden', sorting);
     $('reorderDone').hidden = !sorting;
-    $('reorder').setAttribute('aria-label', sorting ? 'Finish reordering' : 'Reorder programs');
+    $('reorder').setAttribute('aria-label', sorting ? 'Finish changing the order' : 'View and sort');
     $('reorder').setAttribute('aria-pressed', sorting);
+    $('selectBtn').hidden = sorting || !shown.length;
+    $('shareFolder').hidden = sorting || !folder || sel === 'Single files';
     $('manage').setAttribute('aria-pressed', admin);
     $('admin').hidden = !admin; $('list').hidden = admin;
-    $('search').hidden = admin || !progs.length;
     $('empty').hidden = admin || progs.length > 0;
-    $('paneKick').textContent = !admin && sel ? 'Folder' : 'Library';
-    $('paneTitle').textContent = admin ? 'Manage folders' : sel || 'All programs';
-    $('paneCount').textContent = admin ? plural(all.length, 'saved item') : plural(shown.length, 'program');
+    $('nofav').hidden = admin || sel !== FAV || shown.length > 0 || !!q;
+    $('paneKick').textContent = !admin && folder ? 'Folder' : 'Library';
+    $('paneTitle').textContent = admin ? 'Manage folders' : sel === FAV ? 'Favourites' : sel || 'All items';
+    $('paneCount').textContent = admin ? plural(all.length, 'saved item') : plural(shown.length, 'item');
+    var n = chosen().length;
+    $('selCount').textContent = n + ' selected';
+    $('selAll').textContent = n && n === shown.length ? 'Select none' : 'Select all';
+    ['selFav', 'selShare', 'selRemove'].forEach(function (x) { $(x).disabled = !n; });
+    $('list').className = prefs.view === 'tiles' && !sorting ? 'tiles' : '';
     $('list').textContent = '';
     shown.forEach(function (p) {
-      var li = el('li'), b = el(sorting ? 'div' : 'button', 'card'), info = el('span', 'info');
+      var li = el('li'), b = el(selecting ? 'button' : 'div', 'card'), info = el('span', 'info');
       info.append(el('span', 'name', p.name));
-      var line = [p.ver ? 'Version ' + p.ver : '', p.date || '', sel ? '' : p.group].filter(Boolean).join(' \u00B7 ');
+      var line = [p.ver ? 'Version ' + p.ver : '', p.date || '', folder ? '' : p.group].filter(Boolean).join(' \u00B7 ');
       if (line) info.append(el('span', 'sub', line));
-      b.append(el('span', 'mono', mono(p.group)), info);
+      if (selecting) {
+        b.type = 'button'; b.dataset.k = pk(p);
+        b.setAttribute('aria-pressed', !!picked[pk(p)]);
+        b.append(el('span', 'tick', picked[pk(p)] ? '\u2713' : ''));
+        b.onclick = function () {
+          if (picked[pk(p)]) delete picked[pk(p)]; else picked[pk(p)] = 1;
+          draw(); refocus('.card', pk(p));
+        };
+      }
+      b.append(el('span', p.pdf ? 'mono pdf' : 'mono', p.pdf ? 'PDF' : mono(p.group)), info);
       if (sorting) {
         [[-1, '\u25B2', 'up'], [1, '\u25BC', 'down']].forEach(function (m) {
           var a = el('button', 'mv', m[1]), at = shown.indexOf(p) + m[0];
@@ -288,10 +417,23 @@
           a.onclick = function () { move(p, m[0]); };
           b.append(a);
         });
-      } else {
-        b.type = 'button';
-        b.append(el('span', 'go', 'Open'));
-        b.onclick = function () { view(p.id, p.path); };
+      } else if (!selecting) {
+        var acts = el('span', 'acts'), st = el('button', 'star'), on = isFav(p);
+        st.type = 'button'; st.innerHTML = STAR; st.dataset.k = pk(p);
+        st.setAttribute('aria-pressed', on);
+        st.setAttribute('aria-label', on ? 'Remove ' + p.name + ' from favourites' : 'Add ' + p.name + ' to favourites');
+        st.onclick = function (e) { e.stopPropagation(); setFav([p], !isFav(p)); draw(); refocus('.star', pk(p)); };
+        acts.append(st);
+        if (p.pdf) {
+          var sh = el('button', 'sh'); sh.type = 'button'; sh.innerHTML = SHARE;
+          sh.setAttribute('aria-label', 'Print or share ' + p.name);
+          sh.onclick = function (e) { e.stopPropagation(); sharePdf(p); };
+          acts.append(sh);
+        }
+        var go = el('button', 'go', 'Open'); go.type = 'button'; go.setAttribute('aria-label', 'Open ' + p.name);
+        acts.append(go);
+        b.append(acts);
+        b.onclick = function () { view(p.id, p.path, p); };
       }
       li.append(b); $('list').append(li);
     });
@@ -311,13 +453,219 @@
   }
   $('search').oninput = draw;
   $('manage').onclick = function () { admin = !admin; draw(); };
-  $('reorder').onclick = function () { sorting = !sorting; draw(); };
+  var STAR = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4l5.9.8l-4.3 4.1l1 5.9L12 16.9l-5.2 2.8l1-5.9l-4.3-4.1l5.9-.8z"/></svg>';
+  function closeMenu() { $('sortMenu').hidden = true; $('reorder').setAttribute('aria-expanded', 'false'); }
+  function openMenu() {
+    Array.from($('sortMenu').querySelectorAll('[role=menuitemradio]')).forEach(function (b) {
+      b.setAttribute('aria-checked', b.dataset.view ? b.dataset.view === prefs.view : b.dataset.sort === prefs.sort);
+    });
+    $('editOrder').disabled = !canOrder; $('orderNote').hidden = canOrder;
+    $('sortMenu').hidden = false; $('reorder').setAttribute('aria-expanded', 'true');
+    $('sortMenu').querySelector('[aria-checked=true]').focus();
+  }
+  $('reorder').onclick = function () {
+    if (sorting) { sorting = false; draw(); return; }
+    if ($('sortMenu').hidden) openMenu(); else closeMenu();
+  };
+  $('sortMenu').onclick = function (e) {
+    var b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.view) prefs.view = b.dataset.view;
+    if (b.dataset.sort) prefs.sort = b.dataset.sort;
+    if (b.id === 'editOrder') { prefs.sort = 'order'; sorting = true; }
+    savePrefs(); sortProgs(); closeMenu(); draw();
+    $('reorder').focus();
+  };
+  document.addEventListener('click', function (e) {
+    if (!$('sortMenu').hidden && !$('sortMenu').contains(e.target) && !$('reorder').contains(e.target)) closeMenu();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('sortMenu').hidden) { closeMenu(); $('reorder').focus(); }
+  });
+  function endSelect() { selecting = false; picked = {}; }
+  $('selectBtn').onclick = function () { closeMenu(); selecting = true; picked = {}; say(''); draw(); $('selAll').focus(); };
+  $('selDone').onclick = function () { endSelect(); draw(); $('selectBtn').focus(); };
+  $('selAll').onclick = function () {
+    var every = chosen().length === visible.length;
+    picked = {};
+    if (!every) visible.forEach(function (p) { picked[pk(p)] = 1; });
+    draw();
+  };
+  $('selFav').onclick = function () {
+    var items = chosen(), on = !items.every(isFav);
+    setFav(items, on); endSelect(); draw();
+    say(plural(items.length, 'item') + (on ? ' added to favourites.' : ' removed from favourites.'));
+  };
+  $('selShare').onclick = function () { shareSelected(chosen()); };
+  $('selRemove').onclick = function () {
+    var items = chosen();
+    if (!confirm('Remove ' + plural(items.length, 'item') + ' from this app? Your original files are not touched.')) return;
+    removeItems(items).then(function () { endSelect(); return render(); }).then(function () { say(plural(items.length, 'item') + ' removed.'); }).catch(fail);
+  };
+  // Take single items out of a saved folder; when nothing is left to open, the whole folder goes.
+  async function removeItems(items) {
+    var byId = {};
+    items.forEach(function (p) { (byId[p.id] = byId[p.id] || []).push(p.path); });
+    for (var id of Object.keys(byId)) {
+      var rec = all.find(function (x) { return x.id === id; }), gone = byId[id];
+      if (!rec) continue;
+      var htmls = rec.entry ? rec.htmls.filter(function (h) { return gone.indexOf(h) < 0; }) : [];
+      var docs = rec.entry ? (rec.docs || []).filter(function (h) { return gone.indexOf(h) < 0; }) : [];
+      if (!htmls.length && !docs.length) {
+        await run('readwrite', function (s, f) { if (rec.entry) f.delete(range(id)); return s.delete(id); });
+        continue;
+      }
+      await run('readwrite', function (s, f) {
+        gone.forEach(function (x) {
+          var k = id + '/' + x, q = f.get(k);
+          q.onsuccess = function () { if (q.result) { rec.bytes -= q.result.data.byteLength; rec.count--; f.delete(k); } };
+        });
+      });
+      rec.htmls = htmls; rec.docs = docs; rec.entry = htmls[0] || docs[0];
+      await run('readwrite', function (s) { return s.put(rec); });
+    }
+  }
   var crest = $('crest');
   crest.onload = function () { crest.hidden = false; };
   if (crest.complete && crest.naturalWidth) crest.hidden = false;
+  // ---- sharing: a PDF goes to the iPad share sheet (Print, AirDrop, Mail, Save to Files);
+  //      a folder goes as one ZIP that another crew member can add with "Add files or ZIP".
+  var SHARE = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M12 3L8 7M12 3l4 4M5 11v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/></svg>';
+  function shareFiles(key, title, make) {
+    function go(files) {
+      var data = { files: files, title: title };
+      if (navigator.canShare && navigator.canShare(data)) {
+        return navigator.share(data).then(function () { say(''); }, function (e) {
+          if (e && e.name === 'AbortError') { say(''); return; }
+          // iPadOS only opens the sheet straight after a tap; the file is ready now, so one more tap does it
+          if (e && e.name === 'NotAllowedError') { say('Ready to share. Tap the share button once more.'); return; }
+          fail(e);
+        });
+      }
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(files[0]); a.download = files[0].name;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+      say('Sharing is not available here, so "' + files[0].name + '" was saved as a download.');
+    }
+    if (ready && ready.key === key) return go(ready.files);
+    say('Preparing\u2026');
+    return make().then(function (files) { ready = { key: key, files: files }; return go(files); }).catch(fail);
+  }
+  function sharePdf(p) {
+    return shareFiles('pdf|' + p.id + '|' + p.path, p.name, function () {
+      return run('readonly', function (s, f) { return f.get(p.id + '/' + p.path); }).then(function (rec) {
+        if (!rec) throw new Error('this file is missing. Add its folder again.');
+        return [new File([rec.data], p.path.split('/').pop(), { type: 'application/pdf' })];
+      });
+    });
+  }
+  // Which saved files belong to a folder shown in the sidebar.
+  function folderKeys(group) {
+    return Promise.all(all.filter(function (p) { return p.entry; }).map(function (p) {
+      var items = p.htmls.concat(p.docs || []), segs = {};
+      items.forEach(function (h) { if (h.includes('/')) segs[h.split('/')[0]] = 1; });
+      var seg = Object.keys(segs).filter(function (x) { return x.trim() === group; })[0];
+      var root = p.name === group && items.some(function (h) { return !h.includes('/'); }) && !(p.count === 1 && !p.htmls.length);
+      if (!seg && !root) return [];
+      return run('readonly', function (s, f) { return f.getAllKeys(range(p.id)); }).then(function (keys) {
+        return keys.map(function (k) {
+          var path = k.slice(p.id.length + 1);
+          if (seg && path.startsWith(seg + '/')) return { key: k, path: path.slice(seg.length + 1) };
+          if (root && !(path.includes('/') && segs[path.split('/')[0]])) return { key: k, path: path };
+          return null;
+        }).filter(Boolean);
+      });
+    })).then(function (lists) { return [].concat.apply([], lists); });
+  }
+  function shareFolder(group) {
+    return shareFiles('folder|' + group, group, function () {
+      return folderKeys(group).then(function (want) {
+        if (!want.length) throw new Error('this folder has no files to share.');
+        var got = {};
+        return run('readonly', function (s, f) {
+          var last;
+          want.forEach(function (w) { var q = f.get(w.key); q.onsuccess = function () { got[w.path] = q.result.data; }; last = q; });
+          return last;
+        }).then(function () {
+          var total = want.reduce(function (n, w) { return n + got[w.path].byteLength; }, 0);
+          if (total > 250 * 1048576) throw new Error('this folder is too large to share from here (' + size(total) + '). Send its ZIP from the Files app instead.');
+          var name = group.replace(/[\\/:*?"<>|]/g, '-');
+          return [new File([zip(want.map(function (w) { return { path: name + '/' + w.path, data: got[w.path] }; }))], name + '.zip', { type: 'application/zip' })];
+        });
+      });
+    });
+  }
+  $('shareFolder').onclick = function () { if (sel && sel !== FAV) shareFolder(sel); };
+  function readKeys(keys) {
+    var got = {};
+    if (!keys.length) return Promise.resolve(got);
+    return run('readonly', function (s, f) {
+      var last;
+      keys.forEach(function (k) { var q = f.get(k); q.onsuccess = function () { if (q.result) got[k] = q.result.data; }; last = q; });
+      return last;
+    }).then(function () { return got; });
+  }
+  // PDFs on their own go as PDFs. Anything with a program goes as one ZIP holding the whole
+  // folder of each chosen item, so programs arrive with the files they need.
+  function shareSelected(items) {
+    var id = 'pick|' + items.map(pk).sort().join(',');
+    if (items.every(function (p) { return p.pdf; })) {
+      return shareFiles(id, 'EFB', function () {
+        return readKeys(items.map(function (p) { return p.id + '/' + p.path; })).then(function (got) {
+          return items.filter(function (p) { return got[p.id + '/' + p.path]; }).map(function (p) {
+            return new File([got[p.id + '/' + p.path]], p.path.split('/').pop(), { type: 'application/pdf' });
+          });
+        });
+      });
+    }
+    return shareFiles(id, 'EFB', async function () {
+      var safe = function (x) { return x.replace(/[\\/:*?"<>|]/g, '-'); }, files = [], names = {};
+      items.forEach(function (p) { if (p.group !== 'Single files') names[p.group] = 1; });
+      for (var g of Object.keys(names)) {
+        var want = await folderKeys(g), got = await readKeys(want.map(function (w) { return w.key; }));
+        want.forEach(function (w) { if (got[w.key]) files.push({ path: safe(g) + '/' + w.path, data: got[w.key] }); });
+      }
+      for (var p of items.filter(function (x) { return x.group === 'Single files'; })) {
+        var rec = all.find(function (x) { return x.id === p.id; });
+        if (!p.path) files.push({ path: /\.html?$/i.test(rec.name) ? rec.name : rec.name + '.html', data: new TextEncoder().encode(rec.html).buffer });
+        else { var one = await readKeys([p.id + '/' + p.path]); if (one[p.id + '/' + p.path]) files.push({ path: p.path.split('/').pop(), data: one[p.id + '/' + p.path] }); }
+      }
+      if (!files.length) throw new Error('nothing to share was found.');
+      var total = files.reduce(function (n, x) { return n + x.data.byteLength; }, 0);
+      if (total > 250 * 1048576) throw new Error('this selection is too large to share from here (' + size(total) + '). Send the ZIP from the Files app instead.');
+      var tops = Object.keys(names), name = tops.length === 1 && files.every(function (x) { return x.path.indexOf('/') > 0; }) ? safe(tops[0]) : 'EFB selection';
+      return [new File([zip(files)], name + '.zip', { type: 'application/zip' })];
+    });
+  }
+  var CRC = (function () {
+    var t = [], n, c, k;
+    for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(u8) { var c = -1; for (var i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+  // A plain ZIP (files stored, not compressed), which unzip() above and the Files app both read.
+  function zip(files) {
+    var parts = [], central = [], at = 0, enc = new TextEncoder();
+    files.forEach(function (f) {
+      var name = enc.encode(f.path), data = new Uint8Array(f.data), crc = crc32(data);
+      var h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true); h.setUint16(12, 0x21, true);
+      h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x800, true); c.setUint16(14, 0x21, true);
+      c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true);
+      c.setUint32(42, at, true);
+      parts.push(h, name, data); central.push(c, name);
+      at += 30 + name.length + data.length;
+    });
+    var e = new DataView(new ArrayBuffer(22)), len = central.reduce(function (n, x) { return n + x.byteLength; }, 0);
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+    e.setUint32(12, len, true); e.setUint32(16, at, true);
+    return new Blob(parts.concat(central, [e]));
+  }
   function size(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
   function range(k) { return IDBKeyRange.bound(k + '/', k + '/\uffff'); }
-  var isHtml = /\.(html?|xhtml)$/i;
+  var isHtml = /\.(html?|xhtml)$/i, isDoc = /\.pdf$/i;
 
   // files: [{ path, data: ArrayBuffer }]
   async function saveFolder(name, files) {
@@ -333,14 +681,15 @@
     var htmls = files.map(function (f) { return f.path; }).filter(function (x) { return isHtml.test(x); }).sort(function (a, b) {
       return depth(a) - depth(b) || /(^|\/)index\.html?$/i.test(b) - /(^|\/)index\.html?$/i.test(a) || a.localeCompare(b);
     });
-    if (!htmls.length) throw new Error('"' + name + '" has no HTML file inside, so there is no page to open.');
+    var docs = files.map(function (f) { return f.path; }).filter(function (x) { return isDoc.test(x); }).sort(function (a, b) { return a.localeCompare(b); });
+    if (!htmls.length && !docs.length) throw new Error('"' + name + '" has no HTML or PDF file inside, so there is nothing to open.');
     var all = await run('readonly', function (s) { return s.getAll(); });
     var old = all.find(function (p) { return p.name === name && p.entry && (!p.app || p.app === APP); });
     var key = old ? old.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     await run('readwrite', function (s, f) {
       f.delete(range(key));
       files.forEach(function (x) { f.put({ key: key + '/' + x.path, data: x.data }); });
-      return s.put({ app: APP, id: key, name: name, entry: old && htmls.includes(old.entry) ? old.entry : htmls[0], htmls: htmls,
+      return s.put({ app: APP, id: key, name: name, entry: htmls[0] || docs[0], htmls: htmls, docs: docs,
         count: files.length, bytes: files.reduce(function (n, x) { return n + x.data.byteLength; }, 0), added: Date.now() });
     });
     return '"' + name + '" saved with ' + files.length + (files.length === 1 ? ' file. ' : ' files. ');
@@ -394,11 +743,12 @@
         for (var h of rest) await save(h.name, await h.text());
         text += rest.length + (rest.length === 1 ? ' page saved. ' : ' separate pages saved. If they belong together, use Add folder.');
       } else if (rest.length) {
-        // HTML chosen together with other files: one program
-        var first = rest.find(function (f) { return /^index\.html?$/i.test(f.name); }) || rest.find(function (f) { return isHtml.test(f.name); });
-        if (!first) throw new Error('No HTML file was selected.');
+        // Files chosen together are kept together as one folder; a PDF chosen alone is a single file
+        var first = rest.find(function (f) { return /^index\.html?$/i.test(f.name); }) || rest.find(function (f) { return isHtml.test(f.name); }) ||
+          rest.find(function (f) { return isDoc.test(f.name); });
+        if (!first) throw new Error('No HTML or PDF file was selected.');
         var guess = first.name.replace(/\.[^.]+$/, '');
-        text += await saveFolder(prompt('Name for this program', guess) || guess, await read(rest));
+        text += await saveFolder(rest.length === 1 ? guess : prompt('Name for this folder', guess) || guess, await read(rest));
       }
       say(text);
     } catch (e) { fail(e); }
@@ -417,32 +767,35 @@
   };
   function menu(open) {
     ['back', 'reload', 'hide'].forEach(function (x) { $(x).hidden = !open; });
+    $('sharePdf').hidden = !open || !(curItem && curItem.pdf);
     $('menu').setAttribute('aria-expanded', open);
     $('ctl').classList.remove('idle');
     clearTimeout(timer);
     timer = setTimeout(function () { if (open) menu(false); else $('ctl').classList.add('idle'); }, open ? 6000 : 2000);
   }
-  async function view(pageId, start) {
+  async function view(pageId, start, item) {
     if (start) {
       // Folders are served by sw.js, so it has to be running first.
       var ready = 'serviceWorker' in navigator && await Promise.race([
         navigator.serviceWorker.ready, new Promise(function (ok) { setTimeout(ok, 8000); })]);
       if (!ready) { say('Folders need sw.js. Check that it is uploaded next to index.html, then reopen this app.'); return; }
     }
-    current = pageId; entry = start;
+    current = pageId; entry = start; curItem = item || null;
     var f = document.createElement('iframe');
     f.title = 'Saved page';
     f.allow = 'camera; microphone; geolocation; fullscreen; autoplay; accelerometer; gyroscope; magnetometer; clipboard-read; clipboard-write; web-share';
     f.src = start ? new URL('p/' + pageId + '/' + start.split('/').map(encodeURIComponent).join('/'), new URL('./', location.href)).href
       : location.pathname + '?doc=' + encodeURIComponent(pageId);
     $('frame').replaceChildren(f);
-    $('library').hidden = true; $('viewer').hidden = false; $('ctl').hidden = false;
+    $('library').hidden = true; $('viewer').hidden = false; $('ctl').hidden = false; $('peek').hidden = true;
     document.body.classList.add('viewing');
     menu(false);
   }
   $('menu').onclick = function () { menu($('back').hidden); };
-  $('reload').onclick = function () { view(current, entry); };
-  $('hide').onclick = function () { $('ctl').hidden = true; };
+  $('reload').onclick = function () { view(current, entry, curItem); };
+  $('sharePdf').onclick = function () { if (curItem) sharePdf(curItem); };
+  $('hide').onclick = function () { $('ctl').hidden = true; $('peek').hidden = false; };
+  $('peek').onclick = function () { $('peek').hidden = true; $('ctl').hidden = false; menu(false); $('menu').focus(); };
   $('back').onclick = function () {
     $('frame').replaceChildren(); // removing the page also stops its camera
     $('viewer').hidden = true; $('library').hidden = false;
