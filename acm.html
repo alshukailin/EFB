@@ -61,7 +61,6 @@
   #sortMenu button:disabled { opacity:.4; }
   .mcap { padding:10px 14px 2px; color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
   .msep { height:1px; margin:6px 0 0; background:var(--line); }
-  .mnote { padding:0 14px 4px 40px; color:var(--muted); font-size:13px; }
   @media (prefers-color-scheme: dark) { #sortMenu button::before { color:var(--gold); } }
   #list.tiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:14px; }
   .tiles .card { position:relative; flex-direction:column; align-items:stretch; gap:10px; height:100%; padding:0 0 12px; overflow:hidden; }
@@ -107,6 +106,13 @@
     #folders { flex-grow:0; } .tools { flex-direction:row; flex-wrap:wrap; } .tools button { flex:1 1 140px; }
     #pane { padding-top:20px; padding-left:16px; padding-right:16px; }
   }
+  dialog { width:min(440px, calc(100vw - 40px)); padding:22px; border:1px solid var(--line); border-radius:16px; background:var(--surface); color:var(--ink); }
+  dialog::backdrop { background:rgba(20,10,12,.55); }
+  #shareTitle { font:700 20px/1.25 var(--head); letter-spacing:0; text-transform:none; }
+  #shareInfo { margin:8px 0 0; color:var(--muted); overflow-wrap:anywhere; }
+  .drow { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+  .drow button, .drow a { flex:1 1 auto; white-space:nowrap; display:flex; align-items:center; justify-content:center; min-height:48px; padding:0 16px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font-weight:600; text-decoration:none; }
+  .drow #shareGo { background:var(--mar); border-color:var(--mar); color:#fff; }
   #viewer { position:fixed; inset:0; background:#fff; }
   #viewer iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
   #ctl { position:absolute; top:calc(env(safe-area-inset-top) + 8px); right:12px; display:flex; gap:4px; padding:4px; border-radius:26px; background:rgba(15,30,35,.86); color:#fff; transition:opacity .3s; }
@@ -155,9 +161,6 @@
         <button type="button" role="menuitemradio" data-sort="name">Name</button>
         <button type="button" role="menuitemradio" data-sort="added">Date added</button>
         <button type="button" role="menuitemradio" data-sort="vdate">Version date</button>
-        <div class="msep"></div>
-        <button type="button" role="menuitem" id="editOrder">Change my order</button>
-        <div class="mnote" id="orderNote">Open a folder with two or more items to change its order.</div>
       </div>
     </div>
     <div id="selrow" hidden>
@@ -183,6 +186,16 @@
   <input type="file" id="file" multiple hidden>
   <input type="file" id="dir" webkitdirectory multiple hidden>
 </main>
+
+<dialog id="shareBox" aria-labelledby="shareTitle">
+  <h2 id="shareTitle">Preparing…</h2>
+  <p id="shareInfo"></p>
+  <div class="drow">
+    <button type="button" id="shareGo" hidden>Share</button>
+    <a id="shareSave" hidden>Save a copy</a>
+    <button type="button" id="shareClose">Close</button>
+  </div>
+</dialog>
 
 <div id="viewer" hidden>
   <div id="frame"></div>
@@ -322,13 +335,16 @@
       return byOrder(a, b);
     });
   }
+  function viewKey() { return sel === null ? '*all' : sel === FAV ? '*fav' : sel; }
+  function vkey(p) { return key(p) + '|' + p.group; }
+  function spot(list, p) { var at = list.indexOf(vkey(p)); return at < 0 ? 1e6 : at; }
   function move(p, step) {
-    var g = progs.filter(function (x) { return x.group === p.group; }), i = g.indexOf(p), j = i + step;
+    var g = visible.slice(), i = g.indexOf(p), j = i + step;
     if (j < 0 || j >= g.length) return;
     g[i] = g[j]; g[j] = p;
-    order[p.group] = g.map(key);
+    order[viewKey()] = g.map(sel === null || sel === FAV ? vkey : key);
     sortProgs(); draw();
-    var mine = Array.from(document.querySelectorAll('.mv')).filter(function (b) { return b.dataset.k === key(p) && !b.disabled; });
+    var mine = Array.from(document.querySelectorAll('.mv')).filter(function (b) { return b.dataset.k === pk(p) && !b.disabled; });
     (mine.find(function (b) { return +b.dataset.step === step; }) || mine[0] || $('reorder')).focus();
     say('Moved "' + p.name + '" to position ' + (j + 1) + ' of ' + g.length + '.');
     run('readwrite', function (s, f) { return f.put({ key: '~order/' + APP, order: order }); }).catch(fail);
@@ -368,8 +384,11 @@
       return (!sel || (sel === FAV ? isFav(p) : p.group === sel)) &&
         (!q || (p.name + ' ' + p.group + (p.ver ? ' v' + p.ver + ' version ' + p.ver : '') + ' ' + (p.date || '')).toLowerCase().includes(q));
     });
+    // All items and Favourites each keep an order of their own
+    var mine = !folder && prefs.sort === 'order' && order[viewKey()];
+    if (mine) shown.sort(function (a, b) { return spot(mine, a) - spot(mine, b); });
     visible = shown;
-    canOrder = !admin && folder && !q && shown.length > 1;
+    canOrder = !admin && !q && shown.length > 1;
     if (!canOrder) sorting = false;
     if (admin || !shown.length) { selecting = false; picked = {}; }
     $('srow').hidden = admin || !progs.length || selecting;
@@ -411,7 +430,7 @@
       if (sorting) {
         [[-1, '\u25B2', 'up'], [1, '\u25BC', 'down']].forEach(function (m) {
           var a = el('button', 'mv', m[1]), at = shown.indexOf(p) + m[0];
-          a.type = 'button'; a.dataset.k = key(p); a.dataset.step = m[0];
+          a.type = 'button'; a.dataset.k = pk(p); a.dataset.step = m[0];
           a.setAttribute('aria-label', 'Move ' + p.name + ' ' + m[2]);
           a.disabled = at < 0 || at >= shown.length;
           a.onclick = function () { move(p, m[0]); };
@@ -459,12 +478,11 @@
     Array.from($('sortMenu').querySelectorAll('[role=menuitemradio]')).forEach(function (b) {
       b.setAttribute('aria-checked', b.dataset.view ? b.dataset.view === prefs.view : b.dataset.sort === prefs.sort);
     });
-    $('editOrder').disabled = !canOrder; $('orderNote').hidden = canOrder;
     $('sortMenu').hidden = false; $('reorder').setAttribute('aria-expanded', 'true');
     $('sortMenu').querySelector('[aria-checked=true]').focus();
   }
   $('reorder').onclick = function () {
-    if (sorting) { sorting = false; draw(); return; }
+    if (sorting) { sorting = false; say(''); draw(); return; }
     if ($('sortMenu').hidden) openMenu(); else closeMenu();
   };
   $('sortMenu').onclick = function (e) {
@@ -472,7 +490,8 @@
     if (!b || b.disabled) return;
     if (b.dataset.view) prefs.view = b.dataset.view;
     if (b.dataset.sort) prefs.sort = b.dataset.sort;
-    if (b.id === 'editOrder') { prefs.sort = 'order'; sorting = true; }
+    // choosing My order shows the arrows straight away, so the items can be moved
+    if (b.dataset.sort === 'order' && canOrder) { sorting = true; say('Use the arrows to move items, then tap Done.'); }
     savePrefs(); sortProgs(); closeMenu(); draw();
     $('reorder').focus();
   };
@@ -531,27 +550,40 @@
   // ---- sharing: a PDF goes to the iPad share sheet (Print, AirDrop, Mail, Save to Files);
   //      a folder goes as one ZIP that another crew member can add with "Add files or ZIP".
   var SHARE = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M12 3L8 7M12 3l4 4M5 11v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8"/></svg>';
+  // Sharing is two steps on purpose: the file is made ready first, then the Share button is tapped.
+  // iPadOS only opens its share sheet straight from a tap, so this way it always can.
   function shareFiles(key, title, make) {
-    function go(files) {
-      var data = { files: files, title: title };
-      if (navigator.canShare && navigator.canShare(data)) {
-        return navigator.share(data).then(function () { say(''); }, function (e) {
-          if (e && e.name === 'AbortError') { say(''); return; }
-          // iPadOS only opens the sheet straight after a tap; the file is ready now, so one more tap does it
-          if (e && e.name === 'NotAllowedError') { say('Ready to share. Tap the share button once more.'); return; }
-          fail(e);
-        });
-      }
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(files[0]); a.download = files[0].name;
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
-      say('Sharing is not available here, so "' + files[0].name + '" was saved as a download.');
+    var box = $('shareBox'), data = null;
+    function show(files) {
+      data = { files: files, title: title };
+      var total = files.reduce(function (n, f) { return n + f.size; }, 0);
+      var can = !!(navigator.canShare && navigator.canShare(data));
+      $('shareTitle').textContent = can ? 'Ready to share' : 'This iPad will not share this file';
+      $('shareInfo').textContent = (files.length === 1 ? files[0].name : plural(files.length, 'file')) + ' \u00B7 ' + size(total) +
+        (can ? '' : '. You can save a copy instead.');
+      $('shareGo').hidden = !can;
+      var a = $('shareSave'), old = a.getAttribute('href');
+      if (old) URL.revokeObjectURL(old);
+      a.hidden = files.length !== 1;
+      if (files.length === 1) { a.href = URL.createObjectURL(files[0]); a.download = files[0].name; } else a.removeAttribute('href');
+      (can ? $('shareGo') : $('shareClose')).focus();
     }
-    if (ready && ready.key === key) return go(ready.files);
-    say('Preparing\u2026');
-    return make().then(function (files) { ready = { key: key, files: files }; return go(files); }).catch(fail);
+    $('shareTitle').textContent = 'Preparing\u2026'; $('shareInfo').textContent = '';
+    $('shareGo').hidden = true; $('shareSave').hidden = true;
+    $('shareGo').onclick = function () {
+      navigator.share(data).then(function () { box.close(); }, function (e) {
+        if (e && e.name === 'AbortError') return; // the sheet was closed without sending
+        $('shareInfo').textContent = 'The iPad did not open the share sheet (' + (e && e.name || 'error') + '). Tap Share again, or save a copy.';
+      });
+    };
+    if (!box.open) box.showModal();
+    if (ready && ready.key === key) { show(ready.files); return Promise.resolve(); }
+    return make().then(function (files) { ready = { key: key, files: files }; if (box.open) show(files); }).catch(function (e) {
+      $('shareTitle').textContent = 'This could not be prepared';
+      $('shareInfo').textContent = String(e && e.message || e);
+    });
   }
+  $('shareClose').onclick = function () { $('shareBox').close(); };
   function sharePdf(p) {
     return shareFiles('pdf|' + p.id + '|' + p.path, p.name, function () {
       return run('readonly', function (s, f) { return f.get(p.id + '/' + p.path); }).then(function (rec) {
@@ -582,6 +614,7 @@
     return shareFiles('folder|' + group, group, function () {
       return folderKeys(group).then(function (want) {
         if (!want.length) throw new Error('this folder has no files to share.');
+        stage('Reading ' + plural(want.length, 'file') + '\u2026');
         var got = {};
         return run('readonly', function (s, f) {
           var last;
@@ -591,7 +624,10 @@
           var total = want.reduce(function (n, w) { return n + got[w.path].byteLength; }, 0);
           if (total > 250 * 1048576) throw new Error('this folder is too large to share from here (' + size(total) + '). Send its ZIP from the Files app instead.');
           var name = group.replace(/[\\/:*?"<>|]/g, '-');
-          return [new File([zip(want.map(function (w) { return { path: name + '/' + w.path, data: got[w.path] }; }))], name + '.zip', { type: 'application/zip' })];
+          stage('Packing ' + plural(want.length, 'file') + ', ' + size(total) + '\u2026');
+          return zip(want.map(function (w) { return { path: name + '/' + w.path, data: got[w.path] }; }), progress).then(function (blob) {
+            return [new File([blob], name + '.zip', { type: 'application/zip' })];
+          });
         });
       });
     });
@@ -622,6 +658,7 @@
     return shareFiles(id, 'EFB', async function () {
       var safe = function (x) { return x.replace(/[\\/:*?"<>|]/g, '-'); }, files = [], names = {};
       items.forEach(function (p) { if (p.group !== 'Single files') names[p.group] = 1; });
+      stage('Reading the files\u2026');
       for (var g of Object.keys(names)) {
         var want = await folderKeys(g), got = await readKeys(want.map(function (w) { return w.key; }));
         want.forEach(function (w) { if (got[w.key]) files.push({ path: safe(g) + '/' + w.path, data: got[w.key] }); });
@@ -635,7 +672,8 @@
       var total = files.reduce(function (n, x) { return n + x.data.byteLength; }, 0);
       if (total > 250 * 1048576) throw new Error('this selection is too large to share from here (' + size(total) + '). Send the ZIP from the Files app instead.');
       var tops = Object.keys(names), name = tops.length === 1 && files.every(function (x) { return x.path.indexOf('/') > 0; }) ? safe(tops[0]) : 'EFB selection';
-      return [new File([zip(files)], name + '.zip', { type: 'application/zip' })];
+      stage('Packing ' + plural(files.length, 'file') + ', ' + size(total) + '\u2026');
+      return [new File([await zip(files, progress)], name + '.zip', { type: 'application/zip' })];
     });
   }
   var CRC = (function () {
@@ -643,21 +681,33 @@
     for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
     return t;
   })();
-  function crc32(u8) { var c = -1; for (var i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+  function pause() { return new Promise(function (ok) { setTimeout(ok, 0); }); }
+  function stage(text) { if ($('shareBox').open) $('shareInfo').textContent = text; }
+  function progress(part) { if ($('shareBox').open) $('shareTitle').textContent = 'Preparing\u2026 ' + Math.round(part * 100) + '%'; }
   // A plain ZIP (files stored, not compressed), which unzip() above and the Files app both read.
-  function zip(files) {
-    var parts = [], central = [], at = 0, enc = new TextEncoder();
-    files.forEach(function (f) {
-      var name = enc.encode(f.path), data = new Uint8Array(f.data), crc = crc32(data);
-      var h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+  // It works through large files in pieces, so the screen keeps responding and can show how far it is.
+  async function zip(files, tick) {
+    var parts = [], central = [], at = 0, enc = new TextEncoder(), done = 0;
+    var total = files.reduce(function (n, f) { return n + f.data.byteLength; }, 0) || 1;
+    for (var f of files) {
+      var name = enc.encode(f.path), data = new Uint8Array(f.data), c = -1;
+      for (var from = 0; from < data.length; from += 4194304) {
+        var end = Math.min(data.length, from + 4194304);
+        for (var i = from; i < end; i++) c = CRC[(c ^ data[i]) & 255] ^ (c >>> 8);
+        done += end - from;
+        if (tick) tick(done / total);
+        await pause();
+      }
+      var crc = (c ^ -1) >>> 0;
+      var h = new DataView(new ArrayBuffer(30)), d = new DataView(new ArrayBuffer(46));
       h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true); h.setUint16(12, 0x21, true);
       h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
-      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x800, true); c.setUint16(14, 0x21, true);
-      c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true);
-      c.setUint32(42, at, true);
-      parts.push(h, name, data); central.push(c, name);
+      d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(8, 0x800, true); d.setUint16(14, 0x21, true);
+      d.setUint32(16, crc, true); d.setUint32(20, data.length, true); d.setUint32(24, data.length, true); d.setUint16(28, name.length, true);
+      d.setUint32(42, at, true);
+      parts.push(h, name, data); central.push(d, name);
       at += 30 + name.length + data.length;
-    });
+    }
     var e = new DataView(new ArrayBuffer(22)), len = central.reduce(function (n, x) { return n + x.byteLength; }, 0);
     e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
     e.setUint32(12, len, true); e.setUint32(16, at, true);
