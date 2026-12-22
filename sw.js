@@ -1,6 +1,6 @@
 // Serves the folders saved in HTML Viewer, and keeps the viewer working offline.
 // This file is required: upload it next to acm.html and pilots.html.
-const CACHE = 'html-viewer-3';
+const CACHE = 'html-viewer-4';
 const SCOPE = self.registration.scope, PROGRAMS = SCOPE + 'p/';
 const TYPES = {
   html:'text/html; charset=utf-8', htm:'text/html; charset=utf-8', xhtml:'application/xhtml+xml',
@@ -56,7 +56,7 @@ function reply(f, req) {
   return new Response(f.data, { headers });
 }
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(['acm.html', 'pilots.html'].map(u =>
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(['acm.html', 'pilots.html', 'crest.png'].map(u =>
     c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -72,12 +72,22 @@ self.addEventListener('fetch', e => {
       new Response('Not found in this folder: ' + plain(path), { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })));
     return;
   }
-  // "/file.js" inside a saved folder means the top of that folder
+  // "/file.js" inside a saved folder means the top of that folder or program
   if (ref.startsWith(PROGRAMS) && new URL(url).origin === location.origin && !url.startsWith(SCOPE)) {
-    e.respondWith(find(split(ref)[0], plain(new URL(url).pathname.slice(1))).then(f => f ? reply(f, req) : fetch(req)));
+    const [id, from] = split(ref), want = plain(new URL(url).pathname.slice(1)), first = plain(from).split('/');
+    // look at the top of what was saved, then at the top of the program's own folder
+    e.respondWith(find(id, want).then(f => f || (first.length > 1 ? find(id, first[0] + '/' + want) : null))
+      .then(f => f ? reply(f, req) : fetch(req)));
     return;
   }
   const bare = url.split(/[?#]/)[0];
+  if (bare.startsWith(SCOPE) && /^[^/]+\.png$/.test(bare.slice(SCOPE.length))) { // crest and icons, kept for offline
+    e.respondWith(fetch(req).then(r => {
+      if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(bare, copy))); }
+      return r;
+    }).catch(() => caches.match(bare).then(m => m || Response.error())));
+    return;
+  }
   if (req.mode !== 'navigate' || !(bare === SCOPE || /^[^/]+\.html$/.test(bare.slice(SCOPE.length)))) return;
   e.respondWith(fetch(req).then(r => {
     if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(bare, copy))); }

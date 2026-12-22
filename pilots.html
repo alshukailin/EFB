@@ -7,44 +7,71 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="EFB Pilots">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#14323a">
+<meta name="theme-color" content="#7b1c2c">
 <link rel="apple-touch-icon" href="icon-pilots.png">
 <link rel="icon" href="icon-pilots.png">
 <title>EFB Pilots</title>
 <style>
-  :root { --bg:#f3f6f6; --card:#fff; --ink:#14262b; --dim:#566a70; --line:#d5dfe0; --accent:#71242e; --onaccent:#fff; --danger:#b3261e; }
+  :root { --bg:#f7f3ef; --surface:#fff; --ink:#2a1a1d; --muted:#7a6064; --line:#e4d7cf; --title:#1d1416; --mar:#7b1c2c; --mar2:#5a1320; --gold:#d6a738; --goldl:#f5ecd6; --chip:#5a1320; --bad:#c62828; --focus:#1d4ed8;
+    --head:Cinzel, Copperplate, "Copperplate Gothic Bold", Georgia, serif; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#0f1b1f; --card:#182a2f; --ink:#e8f0f0; --dim:#9db1b5; --line:#2b4147; --accent:#f0a3b1; --onaccent:#3a0a16; --danger:#ff9d94; }
+    :root { --bg:#161012; --surface:#221a1c; --ink:#f1e7e8; --muted:#c2a7ab; --line:#3e2c30; --title:#f1e7e8; --mar:#8a2232; --goldl:#3a301c; --chip:#f1dfb0; --bad:#ff8a7a; --focus:#8db4ff; }
   }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
   html, body { margin:0; height:100%; }
-  body { background:var(--bg); color:var(--ink); font:17px/1.45 -apple-system, system-ui, sans-serif; }
+  body { background:var(--bg); color:var(--ink); font:16px/1.4 -apple-system, system-ui, sans-serif; -webkit-text-size-adjust:100%; }
   body.viewing { overflow:hidden; }
   button { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation; }
-  button:focus-visible, textarea:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
-  #library { max-width:820px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 36px) 20px calc(env(safe-area-inset-bottom) + 40px); }
-  h1 { font-size:32px; margin:0 0 20px; letter-spacing:-.02em; }
-  .row { display:flex; gap:10px; flex-wrap:wrap; }
-  .btn { min-height:48px; padding:10px 18px; border-radius:10px; border:1px solid var(--line); background:var(--card); }
-  .main { background:var(--accent); color:var(--onaccent); border-color:var(--accent); font-weight:600; }
-  #list { list-style:none; margin:24px 0 0; padding:0; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-  #list li { display:flex; align-items:center; border-top:1px solid var(--line); }
-  #list li:first-child { border-top:0; }
-  .open { display:block; width:100%; min-height:64px; padding:10px 16px; background:none; border:0; text-align:left; }
-  .name { display:block; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .meta { display:block; color:var(--dim); font-size:14px; }
-  .small { min-height:48px; padding:8px 14px; background:none; border:0; color:var(--accent); }
-  .del { color:var(--danger); }
-  #hint { margin:14px 0 0; color:var(--dim); font-size:15px; }
-  .start { display:block; padding:0 16px 12px; color:var(--dim); font-size:14px; }
-  .start select { font:16px -apple-system, system-ui, sans-serif; max-width:100%; min-height:44px; margin-left:6px; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; }
-  .item { flex:1; min-width:0; }
-  #empty { margin-top:24px; color:var(--dim); }
-  #msg { min-height:1.45em; margin:14px 0 0; }
-  #paste { margin-top:20px; }
-  #paste input, #paste textarea { width:100%; margin:0 0 10px; padding:12px; font:16px/1.4 ui-monospace, Menlo, monospace; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; }
-  #paste textarea { height:220px; }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+  #side :focus-visible { outline-color:#fff; }
+  #library { display:flex; flex-wrap:wrap; min-height:100vh; min-height:100dvh; }
+  #side { flex:1 0 270px; max-width:300px; display:flex; flex-direction:column; gap:20px; color:#fff;
+    background:linear-gradient(160deg, #7b1c2c 0%, #5a1320 100%); border-right:4px solid var(--gold);
+    padding:calc(env(safe-area-inset-top) + 28px) 16px calc(env(safe-area-inset-bottom) + 20px); }
+  .brand { text-align:center; }
+  #crest { display:block; width:88px; height:auto; margin:0 auto 10px; filter:drop-shadow(0 3px 6px #0006); }
+  .org { color:var(--gold); font:700 13px/1.2 var(--head); letter-spacing:2px; text-transform:uppercase; white-space:nowrap; }
+  .rule { height:2px; margin:12px 0 14px; background:linear-gradient(90deg, transparent, var(--gold) 18%, var(--gold) 82%, transparent); }
+  .mv { flex:none; width:46px; height:46px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font-size:16px; }
+  .mv:disabled { opacity:.3; }
+  .srow { display:flex; align-items:center; gap:10px; margin-top:6px; }
+  #reorder { flex:none; display:flex; align-items:center; justify-content:center; min-width:48px; height:48px; padding:0 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--mar2); font-weight:600; }
+  @media (prefers-color-scheme: dark) { #reorder { color:var(--ink); } }
+  #reorder[aria-pressed="true"] { background:var(--mar); border-color:var(--mar); color:#fff; }
+  h1 { margin:0; font:700 25px/1.1 var(--head); letter-spacing:.5px; text-transform:uppercase; }
+  .kick { margin-top:4px; color:var(--gold); font-size:13px; font-weight:700; letter-spacing:2px; }
+  .flabel { padding:0 12px; color:var(--gold); font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
+  #folders { display:flex; flex-direction:column; gap:4px; margin-top:-12px; flex-grow:1; }
+  .fold { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:48px; padding:6px 12px; border:0; border-radius:10px; background:none; color:#fff; font-weight:500; text-align:left; }
+  .fold span:first-child { min-width:0; overflow-wrap:anywhere; }
+  .fold .n { color:var(--gold); }
+  .fold[aria-pressed="true"] { background:#f5ecd6; color:#5a1320; font-weight:600; }
+  .fold[aria-pressed="true"] .n { color:#5a1320; }
+  .tools { display:flex; flex-direction:column; gap:8px; }
+  .tools button { min-height:46px; border-radius:8px; border:1px solid var(--gold); background:#f5ecd6; color:#5a1320; font-weight:600; }
+  .tools #manage { background:none; color:#fff; border-color:#ffffff55; }
+  .tools #manage[aria-pressed="true"] { background:#0000003d; border-color:var(--gold); }
+  #pane { flex:999 1 430px; min-width:0; padding:calc(env(safe-area-inset-top) + 28px) 24px calc(env(safe-area-inset-bottom) + 40px); }
+  .pk { color:var(--muted); font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
+  h2 { margin:2px 0; color:var(--title); font:700 27px/1.15 var(--head); letter-spacing:.5px; text-transform:uppercase; overflow-wrap:anywhere; }
+  #paneCount { color:var(--muted); font-size:15px; }
+  #msg { min-height:1.4em; margin:10px 0 0; }
+  #search { flex:1; min-width:0; height:48px; margin:0; padding:0 16px; font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:12px; -webkit-appearance:none; appearance:none; }
+  #list, #saved { list-style:none; margin:16px 0 0; padding:0; display:flex; flex-direction:column; gap:12px; }
+  .card, .row { display:flex; align-items:center; gap:14px; width:100%; padding:16px; text-align:left; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:14px; }
+  .mono { flex:none; width:50px; height:50px; display:flex; align-items:center; justify-content:center; border-radius:12px; background:var(--goldl); border:1px solid var(--gold); color:var(--chip); font-weight:700; }
+  .info { flex:1; min-width:0; }
+  .name { display:block; font-size:17px; font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
+  .sub { display:block; margin-top:2px; color:var(--muted); font-size:14px; }
+  .go { flex:none; display:flex; align-items:center; height:44px; padding:0 18px; border-radius:8px; background:var(--mar); color:#fff; font-size:15px; font-weight:600; }
+  .del { flex:none; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:8px; background:none; color:var(--bad); font-weight:600; }
+  #empty, #none, .hint { color:var(--muted); margin:16px 0 0; }
+  @media (max-width: 699px) {
+    #side { max-width:none; border-right:0; border-bottom:4px solid var(--gold); }
+    #folders { flex-grow:0; } .tools { flex-direction:row; flex-wrap:wrap; } .tools button { flex:1 1 140px; }
+    #pane { padding-top:20px; padding-left:16px; padding-right:16px; }
+  }
   #viewer { position:fixed; inset:0; background:#fff; }
   #viewer iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
   #ctl { position:absolute; top:calc(env(safe-area-inset-top) + 8px); right:12px; display:flex; gap:4px; padding:4px; border-radius:26px; background:rgba(15,30,35,.86); color:#fff; transition:opacity .3s; }
@@ -54,24 +81,43 @@
 </head>
 <body>
 <main id="library" hidden>
-  <h1>EFB Pilots</h1>
-  <div class="row">
-    <button class="btn main" id="add">Add files or ZIP</button>
-    <button class="btn main" id="addDir">Add folder</button>
-    <button class="btn" id="showPaste">Paste code</button>
-  </div>
+  <nav id="side" aria-label="Folders">
+    <div class="brand">
+      <!-- Optional: upload an image named crest.png next to this file and it shows here -->
+      <img id="crest" src="crest.png" alt="" hidden>
+      <div class="org">Royal Flight Oman</div>
+      <div class="rule"></div>
+      <h1>EFB Pilots</h1>
+      <div class="kick">C-130J FLEET</div>
+    </div>
+    <div class="flabel">Folders</div>
+    <div id="folders"></div>
+    <div class="tools">
+      <button type="button" id="add">+ Add files or ZIP</button>
+      <button type="button" id="addDir">+ Add folder</button>
+      <button type="button" id="manage" aria-pressed="false">Manage folders</button>
+    </div>
+  </nav>
+  <section id="pane">
+    <div class="pk" id="paneKick">Library</div>
+    <h2 id="paneTitle">All programs</h2>
+    <div id="paneCount"></div>
+    <p id="msg" role="status"></p>
+    <div class="srow">
+      <input id="search" type="search" aria-label="Search programs" placeholder="Search programs" autocomplete="off">
+      <button type="button" id="reorder" aria-pressed="false" aria-label="Reorder programs" title="Reorder programs" hidden><svg id="reorderIcon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M8 4l-4 4M8 4l4 4M16 20V4M16 20l-4-4M16 20l4-4"/></svg><span id="reorderDone" hidden>Done</span></button>
+    </div>
+    <ul id="list"></ul>
+    <p id="empty" hidden>No programs yet. Tap Add folder, or Add files or ZIP. What you add stays on this iPad and is not uploaded.</p>
+    <div id="admin" hidden>
+      <p class="hint">Deleting here only removes the copy inside this app. To update a program, add it again under the same name.</p>
+      <ul id="saved"></ul>
+      <p id="none" hidden>Nothing saved yet.</p>
+    </div>
+  </section>
   <!-- No "accept" filter: iPad Files can grey out .html files when one is set -->
   <input type="file" id="file" multiple hidden>
   <input type="file" id="dir" webkitdirectory multiple hidden>
-  <form id="paste" hidden>
-    <input id="pname" aria-label="Page name" placeholder="Page name" autocomplete="off">
-    <textarea id="pcode" aria-label="HTML code" placeholder="Paste the full HTML here" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
-    <button class="btn main">Save page</button>
-  </form>
-  <p id="hint">If a program needs several files, add its whole folder, a ZIP of it, or select all of its files together.</p>
-  <p id="msg" role="status"></p>
-  <ul id="list" hidden></ul>
-  <p id="empty" hidden>No pages yet. Files you add stay on this iPad and are not uploaded.</p>
 </main>
 
 <div id="viewer" hidden>
@@ -127,46 +173,124 @@
   function say(t) { $('msg').textContent = t; }
   function fail(e) { say('Not saved or changed: ' + (e && e.message || e)); }
 
+  var all = [], progs = [], sel = null, admin = false, order = {}, sorting = false;
+  function nice(x) { return x.replace(/\.[^.\/]+$/, '').replace(/_+/g, ' ').trim(); }
+  function mono(g) {
+    var w = g.split(/[^A-Za-z0-9]+/).filter(Boolean);
+    return w.length ? (w[0][0] + (w[1] ? w[1][0] : w[0].slice(1, 2))).toUpperCase() : '?';
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
   function render() {
-    return run('readonly', function (s) { return s.getAll(); }).then(function (pages) {
-      pages = pages.filter(function (p) { return !p.app || p.app === APP; });
-      pages.sort(function (a, b) { return b.added - a.added; });
-      $('list').textContent = '';
-      $('list').hidden = !pages.length;
-      $('empty').hidden = !!pages.length;
-      pages.forEach(function (p) {
-        var li = document.createElement('li'), o = document.createElement('button');
-        o.className = 'open';
-        var n = document.createElement('span'), m = document.createElement('span');
-        n.className = 'name'; n.textContent = p.name;
-        m.className = 'meta';
-        m.textContent = (p.entry ? 'Folder, ' + p.count + (p.count === 1 ? ' file, ' : ' files, ') : '') + size(p.entry ? p.bytes : p.html.length) + ', added ' + new Date(p.added).toLocaleDateString();
-        o.append(n, m);
-        o.onclick = function () { view(p.id, p.entry); };
-        var d = document.createElement('button');
-        d.className = 'small del'; d.textContent = 'Delete';
-        d.setAttribute('aria-label', 'Delete ' + p.name);
-        d.onclick = function () {
-          if (confirm('Delete "' + p.name + '" from this viewer?'))
-            run('readwrite', function (s, f) { if (p.entry) f.delete(range(p.id)); return s.delete(p.id); }).then(render).catch(fail);
-        };
-        var box = document.createElement('div');
-        box.className = 'item'; box.append(o);
-        if (p.entry && p.htmls.length > 1) {
-          var lab = document.createElement('label'), sel = document.createElement('select');
-          lab.className = 'start'; lab.textContent = 'Start page';
-          p.htmls.forEach(function (h) { sel.add(new Option(h, h, false, h === p.entry)); });
-          sel.onchange = function () {
-            p.entry = sel.value;
-            run('readwrite', function (s) { return s.put(p); }).catch(fail);
-          };
-          lab.append(sel); box.append(lab);
-        }
-        li.append(box, d);
-        $('list').append(li);
+    return Promise.all([
+      run('readonly', function (s) { return s.getAll(); }),
+      run('readonly', function (s, f) { return f.get('~order/' + APP); })
+    ]).then(function (got) {
+      var pages = got[0];
+      order = (got[1] && got[1].order) || {};
+      all = pages.filter(function (p) { return !p.app || p.app === APP; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
+      progs = [];
+      all.forEach(function (p) {
+        if (!p.entry) { progs.push({ id: p.id, path: null, name: nice(p.name), group: 'Single pages' }); return; }
+        // Every HTML page is a program; its first folder is the group it sits in.
+        p.htmls.forEach(function (h) {
+          var parts = h.split('/');
+          progs.push({ id: p.id, path: h, name: /^index\.html?$/i.test(parts[parts.length - 1]) ? (parts.length > 1 ? parts[parts.length - 2].trim() : p.name) : nice(parts[parts.length - 1]),
+            group: parts.length > 1 ? parts[0].trim() : p.name, main: /^index\.html?$/i.test(parts[parts.length - 1]) });
+        });
       });
+      sortProgs();
+      draw();
     });
   }
+  // The order you choose inside each folder is remembered on this iPad. Until you choose, index.html comes first.
+  function key(p) { return p.id + '|' + (p.path || ''); }
+  function place(p) { var i = (order[p.group] || []).indexOf(key(p)); return i < 0 ? 1e6 : i; }
+  function sortProgs() {
+    progs.sort(function (a, b) { return a.group.localeCompare(b.group) || place(a) - place(b) || !!b.main - !!a.main || a.name.localeCompare(b.name); });
+  }
+  function move(p, step) {
+    var g = progs.filter(function (x) { return x.group === p.group; }), i = g.indexOf(p), j = i + step;
+    if (j < 0 || j >= g.length) return;
+    g[i] = g[j]; g[j] = p;
+    order[p.group] = g.map(key);
+    sortProgs(); draw();
+    var mine = Array.from(document.querySelectorAll('.mv')).filter(function (b) { return b.dataset.k === key(p) && !b.disabled; });
+    (mine.find(function (b) { return +b.dataset.step === step; }) || mine[0] || $('reorder')).focus();
+    say('Moved "' + p.name + '" to position ' + (j + 1) + ' of ' + g.length + '.');
+    run('readwrite', function (s, f) { return f.put({ key: '~order/' + APP, order: order }); }).catch(fail);
+  }
+  function draw() {
+    var groups = {};
+    progs.forEach(function (p) { groups[p.group] = (groups[p.group] || 0) + 1; });
+    if (sel && !groups[sel]) sel = null;
+    var rows = [[null, 'All programs', progs.length]].concat(Object.keys(groups).sort(function (a, b) { return a.localeCompare(b); }).map(function (n) { return [n, n, groups[n]]; }));
+    $('folders').textContent = '';
+    rows.forEach(function (g) {
+      var b = el('button', 'fold'); b.type = 'button';
+      b.append(el('span', '', g[1]), el('span', 'n', g[2]));
+      b.setAttribute('aria-pressed', !admin && sel === g[0]);
+      b.onclick = function () { sel = g[0]; admin = false; sorting = false; $('search').value = ''; draw(); };
+      $('folders').append(b);
+    });
+    var q = $('search').value.trim().toLowerCase();
+    var shown = progs.filter(function (p) { return (!sel || p.group === sel) && (!q || (p.name + ' ' + p.group).toLowerCase().includes(q)); });
+    var can = !admin && !!sel && !q && shown.length > 1;
+    if (!can) sorting = false;
+    $('reorder').hidden = !can;
+    $('reorderIcon').toggleAttribute('hidden', sorting);
+    $('reorderDone').hidden = !sorting;
+    $('reorder').setAttribute('aria-label', sorting ? 'Finish reordering' : 'Reorder programs');
+    $('reorder').setAttribute('aria-pressed', sorting);
+    $('manage').setAttribute('aria-pressed', admin);
+    $('admin').hidden = !admin; $('list').hidden = admin;
+    $('search').hidden = admin || !progs.length;
+    $('empty').hidden = admin || progs.length > 0;
+    $('paneKick').textContent = !admin && sel ? 'Folder' : 'Library';
+    $('paneTitle').textContent = admin ? 'Manage folders' : sel || 'All programs';
+    $('paneCount').textContent = admin ? plural(all.length, 'saved item') : plural(shown.length, 'program');
+    $('list').textContent = '';
+    shown.forEach(function (p) {
+      var li = el('li'), b = el(sorting ? 'div' : 'button', 'card'), info = el('span', 'info');
+      info.append(el('span', 'name', p.name));
+      if (!sel) info.append(el('span', 'sub', p.group));
+      b.append(el('span', 'mono', mono(p.group)), info);
+      if (sorting) {
+        [[-1, '\u25B2', 'up'], [1, '\u25BC', 'down']].forEach(function (m) {
+          var a = el('button', 'mv', m[1]), at = shown.indexOf(p) + m[0];
+          a.type = 'button'; a.dataset.k = key(p); a.dataset.step = m[0];
+          a.setAttribute('aria-label', 'Move ' + p.name + ' ' + m[2]);
+          a.disabled = at < 0 || at >= shown.length;
+          a.onclick = function () { move(p, m[0]); };
+          b.append(a);
+        });
+      } else {
+        b.type = 'button';
+        b.append(el('span', 'go', 'Open'));
+        b.onclick = function () { view(p.id, p.path); };
+      }
+      li.append(b); $('list').append(li);
+    });
+    $('saved').textContent = '';
+    all.forEach(function (p) {
+      var li = el('li', 'row'), info = el('span', 'info'), d = el('button', 'del', 'Delete');
+      info.append(el('span', 'name', p.name), el('span', 'sub', (p.entry ? 'Folder, ' + plural(p.count, 'file') + ', ' : 'Single page, ') +
+        size(p.entry ? p.bytes : p.html.length) + ', added ' + new Date(p.added).toLocaleDateString()));
+      d.type = 'button'; d.setAttribute('aria-label', 'Delete ' + p.name);
+      d.onclick = function () {
+        if (confirm('Delete "' + p.name + '" from this app? Your original files are not touched.'))
+          run('readwrite', function (s, f) { if (p.entry) f.delete(range(p.id)); return s.delete(p.id); }).then(render).catch(fail);
+      };
+      li.append(info, d); $('saved').append(li);
+    });
+    $('none').hidden = all.length > 0;
+  }
+  $('search').oninput = draw;
+  $('manage').onclick = function () { admin = !admin; draw(); };
+  $('reorder').onclick = function () { sorting = !sorting; draw(); };
+  var crest = $('crest');
+  crest.onload = function () { crest.hidden = false; };
+  if (crest.complete && crest.naturalWidth) crest.hidden = false;
   function size(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
   function range(k) { return IDBKeyRange.bound(k + '/', k + '/\uffff'); }
   var isHtml = /\.(html?|xhtml)$/i;
@@ -195,8 +319,7 @@
       return s.put({ app: APP, id: key, name: name, entry: old && htmls.includes(old.entry) ? old.entry : htmls[0], htmls: htmls,
         count: files.length, bytes: files.reduce(function (n, x) { return n + x.data.byteLength; }, 0), added: Date.now() });
     });
-    return '"' + name + '" saved with ' + files.length + (files.length === 1 ? ' file. ' : ' files. ') +
-      (htmls.length > 1 && !/^index\.html?$/i.test(htmls[0]) ? 'Check that its start page is the right one. ' : '');
+    return '"' + name + '" saved with ' + files.length + (files.length === 1 ? ' file. ' : ' files. ');
   }
 
   async function unzip(buf) {
@@ -268,15 +391,6 @@
     } catch (e) { fail(e); }
     render().catch(fail);
   };
-  $('showPaste').onclick = function () { $('paste').hidden = !$('paste').hidden; };
-  $('paste').onsubmit = function (e) {
-    e.preventDefault();
-    if (!$('pcode').value.trim()) { say('Paste some HTML first.'); return; }
-    save($('pname').value.trim() || 'Pasted page ' + new Date().toLocaleString(), $('pcode').value).then(function () {
-      $('paste').reset(); $('paste').hidden = true; say('Page saved.'); return render();
-    }).catch(fail);
-  };
-
   function menu(open) {
     ['back', 'reload', 'hide'].forEach(function (x) { $(x).hidden = !open; });
     $('menu').setAttribute('aria-expanded', open);
