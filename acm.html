@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EFB ACMs">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14323a">
+<link rel="apple-touch-icon" href="icon-acm.png">
+<link rel="icon" href="icon-acm.png">
+<title>EFB ACMs</title>
+<style>
+  :root { --bg:#f3f6f6; --card:#fff; --ink:#14262b; --dim:#566a70; --line:#d5dfe0; --accent:#71242e; --onaccent:#fff; --danger:#b3261e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1b1f; --card:#182a2f; --ink:#e8f0f0; --dim:#9db1b5; --line:#2b4147; --accent:#f0a3b1; --onaccent:#3a0a16; --danger:#ff9d94; }
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html, body { margin:0; height:100%; }
+  body { background:var(--bg); color:var(--ink); font:17px/1.45 -apple-system, system-ui, sans-serif; }
+  body.viewing { overflow:hidden; }
+  button { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation; }
+  button:focus-visible, textarea:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  #library { max-width:820px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 36px) 20px calc(env(safe-area-inset-bottom) + 40px); }
+  h1 { font-size:32px; margin:0 0 20px; letter-spacing:-.02em; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .btn { min-height:48px; padding:10px 18px; border-radius:10px; border:1px solid var(--line); background:var(--card); }
+  .main { background:var(--accent); color:var(--onaccent); border-color:var(--accent); font-weight:600; }
+  #list { list-style:none; margin:24px 0 0; padding:0; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  #list li { display:flex; align-items:center; border-top:1px solid var(--line); }
+  #list li:first-child { border-top:0; }
+  .open { display:block; width:100%; min-height:64px; padding:10px 16px; background:none; border:0; text-align:left; }
+  .name { display:block; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .meta { display:block; color:var(--dim); font-size:14px; }
+  .small { min-height:48px; padding:8px 14px; background:none; border:0; color:var(--accent); }
+  .del { color:var(--danger); }
+  #hint { margin:14px 0 0; color:var(--dim); font-size:15px; }
+  .start { display:block; padding:0 16px 12px; color:var(--dim); font-size:14px; }
+  .start select { font:16px -apple-system, system-ui, sans-serif; max-width:100%; min-height:44px; margin-left:6px; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; }
+  .item { flex:1; min-width:0; }
+  #empty { margin-top:24px; color:var(--dim); }
+  #msg { min-height:1.45em; margin:14px 0 0; }
+  #paste { margin-top:20px; }
+  #paste input, #paste textarea { width:100%; margin:0 0 10px; padding:12px; font:16px/1.4 ui-monospace, Menlo, monospace; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; }
+  #paste textarea { height:220px; }
+  #viewer { position:fixed; inset:0; background:#fff; }
+  #viewer iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  #ctl { position:absolute; top:calc(env(safe-area-inset-top) + 8px); right:12px; display:flex; gap:4px; padding:4px; border-radius:26px; background:rgba(15,30,35,.86); color:#fff; transition:opacity .3s; }
+  #ctl button { min-width:44px; min-height:44px; padding:0 14px; border:0; border-radius:22px; background:none; color:#fff; }
+  #ctl.idle { opacity:.35; }
+</style>
+</head>
+<body>
+<main id="library" hidden>
+  <h1>EFB ACMs</h1>
+  <div class="row">
+    <button class="btn main" id="add">Add files or ZIP</button>
+    <button class="btn main" id="addDir">Add folder</button>
+    <button class="btn" id="showPaste">Paste code</button>
+  </div>
+  <!-- No "accept" filter: iPad Files can grey out .html files when one is set -->
+  <input type="file" id="file" multiple hidden>
+  <input type="file" id="dir" webkitdirectory multiple hidden>
+  <form id="paste" hidden>
+    <input id="pname" aria-label="Page name" placeholder="Page name" autocomplete="off">
+    <textarea id="pcode" aria-label="HTML code" placeholder="Paste the full HTML here" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+    <button class="btn main">Save page</button>
+  </form>
+  <p id="hint">If a program needs several files, add its whole folder, a ZIP of it, or select all of its files together.</p>
+  <p id="msg" role="status"></p>
+  <ul id="list" hidden></ul>
+  <p id="empty" hidden>No pages yet. Files you add stay on this iPad and are not uploaded.</p>
+</main>
+
+<div id="viewer" hidden>
+  <div id="frame"></div>
+  <div id="ctl">
+    <button id="back" hidden>Library</button>
+    <button id="reload" hidden>Reload</button>
+    <button id="hide" hidden>Hide button</button>
+    <button id="menu" aria-label="Viewer menu" aria-expanded="false">•••</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  function db() {
+    return new Promise(function (ok, no) {
+      var r = indexedDB.open('html-viewer-library', 2);
+      r.onupgradeneeded = function () {
+        var have = r.result.objectStoreNames;
+        if (!have.contains('pages')) r.result.createObjectStore('pages', { keyPath: 'id' });
+        if (!have.contains('files')) r.result.createObjectStore('files', { keyPath: 'key' });
+      };
+      r.onsuccess = function () { ok(r.result); };
+      r.onerror = function () { no(r.error); };
+    });
+  }
+  function run(mode, fn) {
+    return db().then(function (d) {
+      return new Promise(function (ok, no) {
+        var t = d.transaction(['pages', 'files'], mode), q = fn(t.objectStore('pages'), t.objectStore('files'));
+        t.oncomplete = function () { d.close(); ok(q && q.result); };
+        t.onerror = t.onabort = function () { d.close(); no(t.error); };
+      });
+    });
+  }
+
+  // Page mode: this same https address becomes the saved page. Keeping a real
+  // https address (not blob: or srcdoc) is what camera access depends on.
+  var id = new URLSearchParams(location.search).get('doc');
+  if (id) {
+    var loaded = new Promise(function (ok) {
+      if (document.readyState === 'complete') ok(); else addEventListener('load', function () { setTimeout(ok, 0); });
+    });
+    Promise.all([run('readonly', function (s) { return s.get(id); }), loaded]).then(function (r) {
+      var html = r[0] ? r[0].html : '<p style="font:18px system-ui;padding:80px 24px">This page is no longer in the library.</p>';
+      document.open(); document.write(html); document.close();
+    }).catch(function (e) { document.body.textContent = 'Could not open this page: ' + e; });
+    return;
+  }
+
+  var $ = function (x) { return document.getElementById(x); };
+  var APP = 'acm', current = null, entry = null, timer;
+  function say(t) { $('msg').textContent = t; }
+  function fail(e) { say('Not saved or changed: ' + (e && e.message || e)); }
+
+  function render() {
+    return run('readonly', function (s) { return s.getAll(); }).then(function (pages) {
+      pages = pages.filter(function (p) { return !p.app || p.app === APP; });
+      pages.sort(function (a, b) { return b.added - a.added; });
+      $('list').textContent = '';
+      $('list').hidden = !pages.length;
+      $('empty').hidden = !!pages.length;
+      pages.forEach(function (p) {
+        var li = document.createElement('li'), o = document.createElement('button');
+        o.className = 'open';
+        var n = document.createElement('span'), m = document.createElement('span');
+        n.className = 'name'; n.textContent = p.name;
+        m.className = 'meta';
+        m.textContent = (p.entry ? 'Folder, ' + p.count + (p.count === 1 ? ' file, ' : ' files, ') : '') + size(p.entry ? p.bytes : p.html.length) + ', added ' + new Date(p.added).toLocaleDateString();
+        o.append(n, m);
+        o.onclick = function () { view(p.id, p.entry); };
+        var d = document.createElement('button');
+        d.className = 'small del'; d.textContent = 'Delete';
+        d.setAttribute('aria-label', 'Delete ' + p.name);
+        d.onclick = function () {
+          if (confirm('Delete "' + p.name + '" from this viewer?'))
+            run('readwrite', function (s, f) { if (p.entry) f.delete(range(p.id)); return s.delete(p.id); }).then(render).catch(fail);
+        };
+        var box = document.createElement('div');
+        box.className = 'item'; box.append(o);
+        if (p.entry && p.htmls.length > 1) {
+          var lab = document.createElement('label'), sel = document.createElement('select');
+          lab.className = 'start'; lab.textContent = 'Start page';
+          p.htmls.forEach(function (h) { sel.add(new Option(h, h, false, h === p.entry)); });
+          sel.onchange = function () {
+            p.entry = sel.value;
+            run('readwrite', function (s) { return s.put(p); }).catch(fail);
+          };
+          lab.append(sel); box.append(lab);
+        }
+        li.append(box, d);
+        $('list').append(li);
+      });
+    });
+  }
+  function size(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function range(k) { return IDBKeyRange.bound(k + '/', k + '/\uffff'); }
+  var isHtml = /\.(html?|xhtml)$/i;
+
+  // files: [{ path, data: ArrayBuffer }]
+  async function saveFolder(name, files) {
+    files = files.filter(function (f) { return !/(^|\/)(__MACOSX\/|\.DS_Store$|\._)/.test(f.path); });
+    files.forEach(function (f) { f.path = f.path.replace(/\\/g, '/').replace(/^(\.?\/)+/, '').normalize('NFC'); });
+    // Drop outer folders that hold everything, so paths start where the program does.
+    while (files.length) {
+      var top = files[0].path.split('/')[0] + '/';
+      if (!files.every(function (f) { return f.path.startsWith(top); })) break;
+      files.forEach(function (f) { f.path = f.path.slice(top.length); });
+    }
+    var depth = function (x) { return x.split('/').length; };
+    var htmls = files.map(function (f) { return f.path; }).filter(function (x) { return isHtml.test(x); }).sort(function (a, b) {
+      return depth(a) - depth(b) || /(^|\/)index\.html?$/i.test(b) - /(^|\/)index\.html?$/i.test(a) || a.localeCompare(b);
+    });
+    if (!htmls.length) throw new Error('"' + name + '" has no HTML file inside, so there is no page to open.');
+    var all = await run('readonly', function (s) { return s.getAll(); });
+    var old = all.find(function (p) { return p.name === name && p.entry && (!p.app || p.app === APP); });
+    var key = old ? old.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    await run('readwrite', function (s, f) {
+      f.delete(range(key));
+      files.forEach(function (x) { f.put({ key: key + '/' + x.path, data: x.data }); });
+      return s.put({ app: APP, id: key, name: name, entry: old && htmls.includes(old.entry) ? old.entry : htmls[0], htmls: htmls,
+        count: files.length, bytes: files.reduce(function (n, x) { return n + x.data.byteLength; }, 0), added: Date.now() });
+    });
+    return '"' + name + '" saved with ' + files.length + (files.length === 1 ? ' file. ' : ' files. ') +
+      (htmls.length > 1 && !/^index\.html?$/i.test(htmls[0]) ? 'Check that its start page is the right one. ' : '');
+  }
+
+  async function unzip(buf) {
+    var v = new DataView(buf), n = buf.byteLength, e = n - 22, out = [];
+    while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('This ZIP file could not be read.');
+    var count = v.getUint16(e + 10, true), at = v.getUint32(e + 16, true);
+    if (count === 0xffff || at === 0xffffffff) throw new Error('This ZIP file is too large for the viewer.');
+    for (var i = 0; i < count; i++) {
+      var flags = v.getUint16(at + 8, true), how = v.getUint16(at + 10, true), len = v.getUint32(at + 20, true);
+      var nl = v.getUint16(at + 28, true), xl = v.getUint16(at + 30, true), cl = v.getUint16(at + 32, true), loc = v.getUint32(at + 42, true);
+      var path = new TextDecoder().decode(new Uint8Array(buf, at + 46, nl));
+      at += 46 + nl + xl + cl;
+      if (/[\/\\]$/.test(path)) continue;
+      if (flags & 1) throw new Error('This ZIP file has a password. Unzip it first.');
+      var from = loc + 30 + v.getUint16(loc + 26, true) + v.getUint16(loc + 28, true), data = buf.slice(from, from + len);
+      if (how === 8) data = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+      else if (how) throw new Error('This ZIP file uses a format the viewer cannot read.');
+      out.push({ path: path, data: data });
+    }
+    return out;
+  }
+
+  function save(name, html) {
+    // Same name replaces the older copy, so an updated file keeps its place.
+    return run('readonly', function (s) { return s.getAll(); }).then(function (all) {
+      var old = all.find(function (p) { return p.name === name && !p.entry && (!p.app || p.app === APP); });
+      var key = old ? old.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      return run('readwrite', function (s) { return s.put({ app: APP, id: key, name: name, html: html, added: Date.now() }); });
+    });
+  }
+
+  function read(files) {
+    return Promise.all(files.map(async function (f) { return { path: f.webkitRelativePath || f.name, data: await f.arrayBuffer() }; }));
+  }
+  $('add').onclick = function () { $('file').click(); };
+  $('addDir').onclick = function () { $('dir').click(); };
+  $('file').onchange = async function () {
+    var files = Array.from(this.files), text = '';
+    this.value = '';
+    if (!files.length) return;
+    say('Saving…');
+    try {
+      var zips = files.filter(function (f) { return /\.zip$/i.test(f.name); });
+      var rest = files.filter(function (f) { return !zips.includes(f); });
+      for (var z of zips) text += await saveFolder(z.name.replace(/\.zip$/i, ''), await unzip(await z.arrayBuffer()));
+      if (rest.length && rest.every(function (f) { return isHtml.test(f.name); })) {
+        for (var h of rest) await save(h.name, await h.text());
+        text += rest.length + (rest.length === 1 ? ' page saved. ' : ' separate pages saved. If they belong together, use Add folder.');
+      } else if (rest.length) {
+        // HTML chosen together with other files: one program
+        var first = rest.find(function (f) { return /^index\.html?$/i.test(f.name); }) || rest.find(function (f) { return isHtml.test(f.name); });
+        if (!first) throw new Error('No HTML file was selected.');
+        var guess = first.name.replace(/\.[^.]+$/, '');
+        text += await saveFolder(prompt('Name for this program', guess) || guess, await read(rest));
+      }
+      say(text);
+    } catch (e) { fail(e); }
+    render().catch(fail);
+  };
+  $('dir').onchange = async function () {
+    var files = Array.from(this.files);
+    this.value = '';
+    if (!files.length) return;
+    say('Saving…');
+    try {
+      var top = (files[0].webkitRelativePath || '').split('/')[0] || 'Folder';
+      say(await saveFolder(top, await read(files)));
+    } catch (e) { fail(e); }
+    render().catch(fail);
+  };
+  $('showPaste').onclick = function () { $('paste').hidden = !$('paste').hidden; };
+  $('paste').onsubmit = function (e) {
+    e.preventDefault();
+    if (!$('pcode').value.trim()) { say('Paste some HTML first.'); return; }
+    save($('pname').value.trim() || 'Pasted page ' + new Date().toLocaleString(), $('pcode').value).then(function () {
+      $('paste').reset(); $('paste').hidden = true; say('Page saved.'); return render();
+    }).catch(fail);
+  };
+
+  function menu(open) {
+    ['back', 'reload', 'hide'].forEach(function (x) { $(x).hidden = !open; });
+    $('menu').setAttribute('aria-expanded', open);
+    $('ctl').classList.remove('idle');
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (open) menu(false); else $('ctl').classList.add('idle'); }, open ? 6000 : 2000);
+  }
+  async function view(pageId, start) {
+    if (start) {
+      // Folders are served by sw.js, so it has to be running first.
+      var ready = 'serviceWorker' in navigator && await Promise.race([
+        navigator.serviceWorker.ready, new Promise(function (ok) { setTimeout(ok, 8000); })]);
+      if (!ready) { say('Folders need sw.js. Check that it is uploaded next to index.html, then reopen this app.'); return; }
+    }
+    current = pageId; entry = start;
+    var f = document.createElement('iframe');
+    f.title = 'Saved page';
+    f.allow = 'camera; microphone; geolocation; fullscreen; autoplay; accelerometer; gyroscope; magnetometer; clipboard-read; clipboard-write; web-share';
+    f.src = start ? new URL('p/' + pageId + '/' + start.split('/').map(encodeURIComponent).join('/'), new URL('./', location.href)).href
+      : location.pathname + '?doc=' + encodeURIComponent(pageId);
+    $('frame').replaceChildren(f);
+    $('library').hidden = true; $('viewer').hidden = false; $('ctl').hidden = false;
+    document.body.classList.add('viewing');
+    menu(false);
+  }
+  $('menu').onclick = function () { menu($('back').hidden); };
+  $('reload').onclick = function () { view(current, entry); };
+  $('hide').onclick = function () { $('ctl').hidden = true; };
+  $('back').onclick = function () {
+    $('frame').replaceChildren(); // removing the page also stops its camera
+    $('viewer').hidden = true; $('library').hidden = false;
+    document.body.classList.remove('viewing');
+  };
+
+  $('library').hidden = false;
+  render().catch(fail);
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
