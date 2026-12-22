@@ -112,7 +112,9 @@
   #shareInfo { margin:8px 0 0; color:var(--muted); overflow-wrap:anywhere; }
   .drow { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
   .drow button, .drow a { flex:1 1 auto; white-space:nowrap; display:flex; align-items:center; justify-content:center; min-height:48px; padding:0 16px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font-weight:600; text-decoration:none; }
-  .drow #shareGo { background:var(--mar); border-color:var(--mar); color:#fff; }
+  .drow #shareGo, .big .drow #shareSave { background:var(--mar); border-color:var(--mar); color:#fff; }
+  .big .drow #shareSave { order:-1; }
+  .big .drow #shareGo { background:var(--surface); border-color:var(--line); color:var(--ink); }
   #viewer { position:fixed; inset:0; background:#fff; }
   #viewer iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
   #ctl { position:absolute; top:calc(env(safe-area-inset-top) + 8px); right:12px; display:flex; gap:4px; padding:4px; border-radius:26px; background:rgba(15,30,35,.86); color:#fff; transition:opacity .3s; }
@@ -559,14 +561,17 @@
       var total = files.reduce(function (n, f) { return n + f.size; }, 0);
       var can = !!(navigator.canShare && navigator.canShare(data));
       $('shareTitle').textContent = can ? 'Ready to share' : 'This iPad will not share this file';
+      // On iPad the share sheet has not opened for big files, while saving a copy has, so that leads for them.
+      var big = total > 25 * 1048576 && files.length === 1;
       $('shareInfo').textContent = (files.length === 1 ? files[0].name : plural(files.length, 'file')) + ' \u00B7 ' + size(total) +
-        (can ? '' : '. You can save a copy instead.');
+        (!can ? '. You can save a copy instead.' : big ? '. This is a large file: use Save a copy, then share it from Files. Share may not open for files this size.' : '');
+      $('shareBox').classList.toggle('big', big);
       $('shareGo').hidden = !can;
       var a = $('shareSave'), old = a.getAttribute('href');
       if (old) URL.revokeObjectURL(old);
       a.hidden = files.length !== 1;
       if (files.length === 1) { a.href = URL.createObjectURL(files[0]); a.download = files[0].name; } else a.removeAttribute('href');
-      (can ? $('shareGo') : $('shareClose')).focus();
+      (big ? $('shareSave') : can ? $('shareGo') : $('shareClose')).focus();
     }
     $('shareTitle').textContent = 'Preparing\u2026'; $('shareInfo').textContent = '';
     $('shareGo').hidden = true; $('shareSave').hidden = true;
