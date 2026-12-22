@@ -108,11 +108,13 @@
   }
   dialog { width:min(440px, calc(100vw - 40px)); padding:22px; border:1px solid var(--line); border-radius:16px; background:var(--surface); color:var(--ink); }
   dialog::backdrop { background:rgba(20,10,12,.55); }
-  #shareTitle { font:700 20px/1.25 var(--head); letter-spacing:0; text-transform:none; }
+  #shareTitle, #nameTitle { font:700 20px/1.25 var(--head); letter-spacing:0; text-transform:none; }
+  #nameHelp { margin:8px 0 12px; color:var(--muted); }
+  #nameIn { width:100%; height:48px; padding:0 14px; font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:10px; }
   #shareInfo { margin:8px 0 0; color:var(--muted); overflow-wrap:anywhere; }
   .drow { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
   .drow button, .drow a { flex:1 1 auto; white-space:nowrap; display:flex; align-items:center; justify-content:center; min-height:48px; padding:0 16px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font-weight:600; text-decoration:none; }
-  .drow #shareGo, .big .drow #shareSave { background:var(--mar); border-color:var(--mar); color:#fff; }
+  .drow #nameSave, .drow #shareGo, .big .drow #shareSave { background:var(--mar); border-color:var(--mar); color:#fff; }
   .big .drow #shareSave { order:-1; }
   .big .drow #shareGo { background:var(--surface); border-color:var(--line); color:var(--ink); }
   #viewer { position:fixed; inset:0; background:#fff; }
@@ -204,6 +206,17 @@
   <input type="file" id="file" multiple hidden>
   <input type="file" id="dir" webkitdirectory multiple hidden>
 </main>
+
+<dialog id="nameBox" aria-labelledby="nameTitle">
+  <h2 id="nameTitle">Save in which folder?</h2>
+  <p id="nameHelp">Type a new folder name, or the name of a folder you already have to add to it.</p>
+  <input id="nameIn" aria-labelledby="nameTitle" aria-describedby="nameHelp" list="nameList" autocomplete="off" autocapitalize="words">
+  <datalist id="nameList"></datalist>
+  <div class="drow">
+    <button type="button" id="nameSave">Save</button>
+    <button type="button" id="nameCancel">Cancel</button>
+  </div>
+</dialog>
 
 <dialog id="shareBox" aria-labelledby="shareTitle">
   <h2 id="shareTitle">Preparing…</h2>
@@ -322,12 +335,11 @@
       all.forEach(function (p) {
         if (!p.entry) { progs.push({ id: p.id, path: null, added: p.added, name: nice(p.name), group: 'Single files' }); return; }
         // Every HTML page and every PDF is an item; its first folder is the group it sits in.
-        var alone = p.count === 1 && !p.htmls.length;
         p.htmls.concat(p.docs || []).forEach(function (h) {
           var parts = h.split('/'), last = parts[parts.length - 1], main = /^index\.html?$/i.test(last);
           progs.push({ id: p.id, path: h, added: p.added, pdf: isDoc.test(h), main: main,
             name: main ? (parts.length > 1 ? parts[parts.length - 2].trim() : p.name) : nice(last),
-            group: alone ? 'Single files' : parts.length > 1 ? parts[0].trim() : p.name });
+            group: parts.length > 1 ? parts[0].trim() : p.name });
         });
       });
       progs.forEach(function (p) {
@@ -619,7 +631,7 @@
       var items = p.htmls.concat(p.docs || []), segs = {};
       items.forEach(function (h) { if (h.includes('/')) segs[h.split('/')[0]] = 1; });
       var seg = Object.keys(segs).filter(function (x) { return x.trim() === group; })[0];
-      var root = p.name === group && items.some(function (h) { return !h.includes('/'); }) && !(p.count === 1 && !p.htmls.length);
+      var root = p.name === group && items.some(function (h) { return !h.includes('/'); }) ;
       if (!seg && !root) return [];
       return run('readonly', function (s, f) { return f.getAllKeys(range(p.id)); }).then(function (keys) {
         return keys.map(function (k) {
@@ -766,6 +778,55 @@
     return '"' + name + '" saved with ' + files.length + (files.length === 1 ? ' file. ' : ' files. ');
   }
 
+  function cleanName(file) {
+    var n = nice(file), d = dated(n);
+    if (d) n = d.name;
+    var v = version(n);
+    return (v ? v.name : n) || nice(file);
+  }
+  function askName(guess) {
+    return new Promise(function (done) {
+      var box = $('nameBox'), input = $('nameIn'), names = {};
+      all.forEach(function (p) { if (p.entry) names[p.name] = 1; });
+      $('nameList').textContent = '';
+      Object.keys(names).sort().forEach(function (n) { var o = document.createElement('option'); o.value = n; $('nameList').append(o); });
+      input.value = guess;
+      function finish(value) { box.onclose = null; if (box.open) box.close(); done(value); }
+      $('nameSave').onclick = function () { var v = input.value.replace(/[\\/]/g, '-').trim(); if (v) finish(v); else input.focus(); };
+      $('nameCancel').onclick = function () { finish(null); };
+      input.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('nameSave').click(); } };
+      box.onclose = function () { done(null); }; // closed with Escape
+      box.showModal(); input.focus(); input.select();
+    });
+  }
+  // Chosen files go into the named folder. If that folder exists they are added to it,
+  // replacing only files with the same name; everything else in the folder stays.
+  async function addToFolder(name, files) {
+    var saved = await run('readonly', function (s) { return s.getAll(); });
+    var old = saved.find(function (p) { return p.name === name && p.entry && (!p.app || p.app === APP); });
+    if (!old) return saveFolder(name, files);
+    var replaced = 0;
+    files.forEach(function (f) { f.path = f.path.replace(/\\/g, '/').split('/').pop().normalize('NFC'); });
+    await run('readwrite', function (s, f) {
+      files.forEach(function (x) {
+        var k = old.id + '/' + x.path, q = f.get(k);
+        q.onsuccess = function () {
+          if (q.result) { old.bytes -= q.result.data.byteLength; replaced++; } else old.count++;
+          old.bytes += x.data.byteLength;
+          f.put({ key: k, data: x.data });
+        };
+      });
+    });
+    var keys = await run('readonly', function (s, f) { return f.getAllKeys(range(old.id)); });
+    var paths = keys.map(function (k) { return k.slice(old.id.length + 1); }), depth = function (x) { return x.split('/').length; };
+    old.htmls = paths.filter(function (x) { return isHtml.test(x); }).sort(function (a, b) {
+      return depth(a) - depth(b) || /(^|\/)index\.html?$/i.test(b) - /(^|\/)index\.html?$/i.test(a) || a.localeCompare(b);
+    });
+    old.docs = paths.filter(function (x) { return isDoc.test(x); }).sort(function (a, b) { return a.localeCompare(b); });
+    old.entry = old.htmls[0] || old.docs[0];
+    await run('readwrite', function (s) { return s.put(old); });
+    return plural(files.length, 'file') + ' added to "' + name + '"' + (replaced ? ', ' + replaced + ' of them replacing an older copy' : '') + '. ';
+  }
   async function unzip(buf) {
     var v = new DataView(buf), n = buf.byteLength, e = n - 22, out = [];
     while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
@@ -810,16 +871,15 @@
       var zips = files.filter(function (f) { return /\.zip$/i.test(f.name); });
       var rest = files.filter(function (f) { return !zips.includes(f); });
       for (var z of zips) text += await saveFolder(z.name.replace(/\.zip$/i, ''), await unzip(await z.arrayBuffer()));
-      if (rest.length && rest.every(function (f) { return isHtml.test(f.name); })) {
-        for (var h of rest) await save(h.name, await h.text());
-        text += rest.length + (rest.length === 1 ? ' page saved. ' : ' separate pages saved. If they belong together, use Add folder.');
-      } else if (rest.length) {
-        // Files chosen together are kept together as one folder; a PDF chosen alone is a single file
+      if (rest.length) {
         var first = rest.find(function (f) { return /^index\.html?$/i.test(f.name); }) || rest.find(function (f) { return isHtml.test(f.name); }) ||
           rest.find(function (f) { return isDoc.test(f.name); });
         if (!first) throw new Error('No HTML or PDF file was selected.');
-        var guess = first.name.replace(/\.[^.]+$/, '');
-        text += await saveFolder(rest.length === 1 ? guess : prompt('Name for this folder', guess) || guess, await read(rest));
+        // suggest the folder that is open, else the file's own name without its version and date
+        var guess = sel && sel !== FAV && sel !== 'Single files' ? sel : cleanName(first.name);
+        var name = await askName(guess);
+        if (name === null) text += 'Nothing was added. ';
+        else text += await addToFolder(name, await read(rest));
       }
       say(text);
     } catch (e) { fail(e); }
