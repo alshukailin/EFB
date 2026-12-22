@@ -101,6 +101,13 @@
   .del { flex:none; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:8px; background:none; color:var(--bad); font-weight:600; }
   #nofav { color:var(--muted); margin:16px 0 0; }
   #empty, #none, .hint { color:var(--muted); margin:16px 0 0; }
+  /* side by side: the sidebar stays put and only the list on the right scrolls */
+  @media (min-width: 700px) {
+    #library { height:100vh; height:100dvh; overflow:hidden; }
+    #side { height:100%; min-height:0; }
+    #folders { min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+    #pane { height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+  }
   @media (max-width: 699px) {
     #side { max-width:none; border-right:0; border-bottom:4px solid var(--gold); }
     #folders { flex-grow:0; } .tools { flex-direction:row; flex-wrap:wrap; } .tools button { flex:1 1 140px; }
