@@ -117,11 +117,27 @@
   .big .drow #shareGo { background:var(--surface); border-color:var(--line); color:var(--ink); }
   #viewer { position:fixed; inset:0; background:#fff; }
   #viewer iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
-  #ctl { position:absolute; top:calc(env(safe-area-inset-top) + 8px); right:12px; display:flex; gap:4px; padding:4px; border-radius:26px; background:rgba(15,30,35,.86); color:#fff; transition:opacity .3s; }
-  #ctl button { min-width:44px; min-height:44px; padding:0 14px; border:0; border-radius:22px; background:none; color:#fff; }
-  #ctl.idle { opacity:.35; }
-  #peek { position:absolute; top:calc(env(safe-area-inset-top) + 2px); right:6px; width:48px; height:44px; padding:0; border:0; background:none; display:flex; align-items:flex-start; justify-content:center; }
-  #peek span { margin-top:6px; width:30px; height:6px; border-radius:3px; background:rgba(90,90,90,.45); border:1px solid rgba(255,255,255,.6); }
+  /* the floating menu button: it can be dragged to any corner, edge middle or the centre */
+  .dock { position:absolute; touch-action:none; -webkit-user-select:none; user-select:none; }
+  .dock[data-pos^="t"] { top:calc(env(safe-area-inset-top) + 8px); }
+  .dock[data-pos^="b"] { bottom:calc(env(safe-area-inset-bottom) + 12px); }
+  .dock[data-pos^="m"] { top:50%; transform:translateY(-50%); }
+  .dock[data-pos$="l"] { left:12px; }
+  .dock[data-pos$="r"] { right:12px; }
+  .dock[data-pos$="c"] { left:50%; transform:translateX(-50%); }
+  .dock[data-pos="mc"] { transform:translate(-50%, -50%); }
+  .dock.drag { right:auto; bottom:auto; transform:none; transition:none; }
+  #ctl { display:flex; align-items:center; gap:2px; padding:4px; border-radius:26px; border:1px solid #d6a738; color:#fff; transition:opacity .3s;
+    /* deep glass maroon: mostly maroon, blurring what is behind it, with a soft shine on the top edge */
+    background:linear-gradient(180deg, rgba(150,48,66,.82), rgba(90,19,32,.86));
+    -webkit-backdrop-filter:blur(18px) saturate(180%); backdrop-filter:blur(18px) saturate(180%);
+    box-shadow:0 8px 24px rgba(42,26,29,.32), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -1px 0 rgba(0,0,0,.25); }
+  #ctl[data-pos$="l"] { flex-direction:row-reverse; }
+  #ctl button { display:flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:0 14px; border:0; border-radius:22px; background:none; color:#fff; font-weight:600; touch-action:none; text-shadow:0 1px 2px rgba(0,0,0,.35); }
+  #ctl #menu { color:#f5ecd6; letter-spacing:1px; }
+  #ctl.idle { opacity:.45; }
+  #peek { width:48px; height:44px; padding:0; border:0; background:none; display:flex; align-items:center; justify-content:center; }
+  #peek span { width:30px; height:6px; border-radius:3px; background:rgba(123,28,44,.55); border:1px solid rgba(214,167,56,.9); }
 </style>
 </head>
 <body>
@@ -201,15 +217,15 @@
 
 <div id="viewer" hidden>
   <div id="frame"></div>
-  <div id="ctl">
+  <div id="ctl" class="dock" data-pos="tr">
     <button id="back" hidden>EFB</button>
     <button id="sharePdf" hidden>Share / Print</button>
-    <button id="reload" hidden>Reload</button>
-    <button id="hide" hidden>Hide button</button>
+    <button id="reload" aria-label="Reload" title="Reload" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+    <button id="hide" hidden>Hide</button>
     <button id="menu" aria-label="Viewer menu" aria-expanded="false">•••</button>
   </div>
   <!-- what is left after "Hide button": a small faint mark that brings the menu back -->
-  <button id="peek" aria-label="Show menu" hidden><span></span></button>
+  <button id="peek" class="dock" data-pos="tr" aria-label="Show menu" hidden><span></span></button>
 </div>
 
 <script>
@@ -842,7 +858,7 @@
     f.src = start ? new URL('p/' + pageId + '/' + start.split('/').map(encodeURIComponent).join('/'), new URL('./', location.href)).href
       : location.pathname + '?doc=' + encodeURIComponent(pageId);
     $('frame').replaceChildren(f);
-    $('library').hidden = true; $('viewer').hidden = false; $('ctl').hidden = false; $('peek').hidden = true;
+    $('library').hidden = true; $('viewer').hidden = false; $('ctl').hidden = false; $('peek').hidden = true; dock(prefs.ctl);
     document.body.classList.add('viewing');
     menu(false);
   }
@@ -851,6 +867,41 @@
   $('sharePdf').onclick = function () { if (curItem) sharePdf(curItem); };
   $('hide').onclick = function () { $('ctl').hidden = true; $('peek').hidden = false; };
   $('peek').onclick = function () { $('peek').hidden = true; $('ctl').hidden = false; menu(false); $('menu').focus(); };
+  // Hold the menu button and drag it; on letting go it settles at the nearest corner, edge middle or the centre.
+  function dock(pos) { pos = /^[tmb][lcr]$/.test(pos) ? pos : 'tr'; $('ctl').dataset.pos = pos; $('peek').dataset.pos = pos; }
+  (function () {
+    var ctl = $('ctl'), grab = null, justMoved = false;
+    function end(e, keep) {
+      if (!grab || e.pointerId !== grab.id) return;
+      if (grab.moved) {
+        ctl.classList.remove('drag'); ctl.style.left = ctl.style.top = '';
+        if (keep) {
+          var x = e.clientX / innerWidth, y = e.clientY / innerHeight;
+          var pos = (y < 1 / 3 ? 't' : y > 2 / 3 ? 'b' : 'm') + (x < 1 / 3 ? 'l' : x > 2 / 3 ? 'r' : 'c');
+          dock(pos); prefs.ctl = pos; savePrefs();
+        }
+        justMoved = true; setTimeout(function () { justMoved = false; }, 80);
+      }
+      grab = null;
+    }
+    ctl.addEventListener('pointerdown', function (e) { grab = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }; });
+    ctl.addEventListener('pointermove', function (e) {
+      if (!grab || e.pointerId !== grab.id) return;
+      if (!grab.moved) {
+        if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 10) return;
+        grab.moved = true; menu(false);
+        try { ctl.setPointerCapture(e.pointerId); } catch (err) {}
+        ctl.classList.add('drag'); ctl.classList.remove('idle');
+      }
+      var w = ctl.offsetWidth, h = ctl.offsetHeight;
+      ctl.style.left = Math.max(4, Math.min(innerWidth - w - 4, e.clientX - w / 2)) + 'px';
+      ctl.style.top = Math.max(4, Math.min(innerHeight - h - 4, e.clientY - h / 2)) + 'px';
+    });
+    ctl.addEventListener('pointerup', function (e) { end(e, true); });
+    ctl.addEventListener('pointercancel', function (e) { end(e, false); });
+    // letting go after a drag must not also count as a tap on a button
+    ctl.addEventListener('click', function (e) { if (justMoved) { e.stopPropagation(); e.preventDefault(); } }, true);
+  })();
   $('back').onclick = function () {
     $('frame').replaceChildren(); // removing the page also stops its camera
     $('viewer').hidden = true; $('library').hidden = false;
