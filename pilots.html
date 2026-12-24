@@ -470,7 +470,7 @@
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
-  var BUILD = { n: 20, date: '24 December 2026' };
+  var BUILD = { n: 21, date: '25 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -1664,12 +1664,12 @@
   // name containing "checklist" is marked as shared when it is published, and the other app takes it from this app's list.
   var OTHER = APP === 'acm' ? 'pilots' : 'acm';
   function checkFleet() {
-    if (navigator.onLine === false) return;
+    if (navigator.onLine === false) return Promise.resolve();
     var get = function (app) {
       return fetch('fleet-' + app + '.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) { return j && Array.isArray(j.items) ? j : null; }).catch(function () { return null; });
     };
-    Promise.all([get(APP), get(OTHER)]).then(function (got) {
+    return Promise.all([get(APP), get(OTHER)]).then(function (got) {
       var own = got[0], other = got[1];
       if (!own && !other) return;
       var items = own ? own.items.slice() : [];
@@ -1704,6 +1704,11 @@
     var good = false;
     try { good = await pinOk($('pinIn').value.trim()); } catch (e) {}
     if (!good) { $('pinMsg').textContent = 'Wrong PIN.'; $('pinIn').value = ''; $('pinIn').focus(); return; }
+    // Fetch the list that is published right now before filling in the ticks and notes, so nothing already published is lost.
+    // On a weak connection this waits four seconds at most, then uses the list the iPad already has.
+    $('pinMsg').textContent = 'Checking the published list\u2026';
+    await Promise.race([checkFleet(), new Promise(function (ok) { setTimeout(ok, 4000); })]);
+    $('pinMsg').textContent = '';
     closeBox($('pinBox')); $('pinIn').value = '';
     publish();
   };
