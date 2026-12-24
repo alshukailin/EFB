@@ -210,6 +210,17 @@
   #ctl button { display:flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:0 14px; border:0; border-radius:22px; background:none; color:#fff; font-weight:600; touch-action:none; text-shadow:0 1px 2px rgba(0,0,0,.35); }
   #ctl #menu { color:#f5ecd6; letter-spacing:1px; }
   #ctl.idle { opacity:.45; }
+  /* a PDF form made by a program can be kept in the program's folder */
+  #formBar { position:absolute; z-index:3; top:calc(env(safe-area-inset-top) + 8px); left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:6px;
+    max-width:calc(100% - 180px); padding:5px 5px 5px 16px; border-radius:26px; border:1px solid #d6a738; color:#fff; font-weight:600;
+    background:linear-gradient(180deg, rgba(var(--g1),.92), rgba(var(--g2),.94)); -webkit-backdrop-filter:blur(18px) saturate(180%); backdrop-filter:blur(18px) saturate(180%);
+    box-shadow:0 8px 24px rgba(42,26,29,.32); }
+  #formBar span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #formBar button { flex:none; height:40px; padding:0 14px; border:0; border-radius:20px; background:#f5ecd6; color:var(--side2); font-size:15px; font-weight:700; }
+  #formBar #formX { width:40px; padding:0; background:none; color:#fff; font-size:22px; font-weight:400; }
+  .card.row { width:100%; text-align:left; font:inherit; color:inherit; }
+  .card.row .chev { flex:none; padding:0 6px; color:var(--muted); font-size:26px; line-height:1; }
+  .card.row.up { min-height:0; padding:10px 16px; background:none; border-style:dashed; font-weight:600; }
   #peek { width:48px; height:44px; padding:0; border:0; background:none; display:flex; align-items:center; justify-content:center; }
   #peek span { width:30px; height:6px; border-radius:3px; background:rgba(var(--g2),.55); border:1px solid rgba(214,167,56,.9); }
 </style>
@@ -335,9 +346,11 @@
 
 <div id="viewer" hidden>
   <div id="frame"></div>
+  <div id="formBar" role="status" hidden><span id="formMsg">PDF form ready</span><button type="button" id="formSave">Save to EFB</button><button type="button" id="formX" aria-label="Dismiss">&times;</button></div>
   <div id="ctl" class="dock" data-pos="tr">
     <button id="back" hidden>EFB</button>
     <button id="reload" aria-label="Reload" title="Reload" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+    <button id="saveForm" hidden>Save form</button>
     <button id="hide" hidden>Hide</button>
     <button id="menu" aria-label="Viewer menu" aria-expanded="false">•••</button>
   </div>
@@ -386,7 +399,7 @@
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'acm', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
-  var BUILD = { n: 17, date: '24 December 2026' };
+  var BUILD = { n: 18, date: '24 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -398,6 +411,7 @@
 
   var all = [], progs = [], sel = null, admin = false, order = {}, sorting = false;
   function fresh() { return { view: 'list', sort: 'order', fav: [], recent: [], seen: {} }; }
+  var sub = false; // true while the Saved Forms of a folder are shown
   var prefs = fresh(), selecting = false, picked = {}, visible = [], canOrder = false, first = true, busy = false;
   var FAV = '\u2605', REC = '\u25F7'; // the Favourites and Recent rows in the sidebar
   function same(a, b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); }
@@ -493,6 +507,12 @@
       all.forEach(function (p) {
         if (!p.entry) { progs.push({ id: p.id, path: null, added: p.added, name: nice(p.name), group: 'Single files', nav: navOf(p.html || '') }); return; }
         // Every HTML page and every PDF is an item; its first folder is the group it sits in.
+        (p.saved || []).forEach(function (h) {
+          // kept in "Saved Forms" beside the program, so the folder is the one above that
+          var parts = h.split('/'), when = (p.marks && p.marks[h]) || p.added, d = new Date(when), two = function (n) { return (n < 10 ? '0' : '') + n; };
+          progs.push({ id: p.id, path: h, added: when, pdf: true, saved: true, name: nice(parts[parts.length - 1]),
+            date: 'Saved ' + day(when) + ', ' + two(d.getHours()) + '.' + two(d.getMinutes()), group: parts.length > 2 ? parts[0].trim() : p.name });
+        });
         p.htmls.concat(p.docs || [], p.pics || []).forEach(function (h) {
           var parts = h.split('/'), last = parts[parts.length - 1], main = /^index\.html?$/i.test(last);
           progs.push({ id: p.id, path: h, added: (p.marks && p.marks[h]) || p.added, upd: p.upd === true || !!(p.upd && p.upd[h]), pdf: isDoc.test(h), pic: isPic.test(h), main: main, nav: (p.nav && p.nav[h]) || '',
@@ -501,6 +521,7 @@
         });
       });
       progs.forEach(function (p) {
+        if (p.saved) return; // a saved form keeps the name it was given
         var d = dated(p.name);
         if (d) { p.date = d.date; p.when = d.when; p.name = d.name; }
         var v = version(p.name);
@@ -523,7 +544,7 @@
   }
   // "New" or "Updated" shows for three days after an item is added, until it has been opened once.
   function badge(p) {
-    if (!p.added || Date.now() - p.added > FRESH || (prefs.seen[pk(p)] || 0) >= p.added) return '';
+    if (p.saved || !p.added || Date.now() - p.added > FRESH || (prefs.seen[pk(p)] || 0) >= p.added) return '';
     return p.upd ? 'Updated' : 'New';
   }
   function isRec(p) { return prefs.recent.indexOf(key(p)) >= 0; }
@@ -580,9 +601,9 @@
   function draw() {
     var groups = {};
     var focus = ui().focus, pool = focus ? progs.filter(isFav) : progs; // Focus View leaves only the favourites
-    pool.forEach(function (p) { groups[p.group] = (groups[p.group] || 0) + 1; });
-    if (sel && sel !== FAV && sel !== REC && !groups[sel]) sel = null;
-    var rows = [[null, 'All items', pool.length], [FAV, '\u2605 Favourites', progs.filter(isFav).length], [REC, 'Recent', pool.filter(isRec).length]]
+    pool.forEach(function (p) { groups[p.group] = (groups[p.group] || 0) + (p.saved ? 0 : 1); }); // saved forms do not count as items of the folder
+    if (sel && sel !== FAV && sel !== REC && !(sel in groups)) sel = null;
+    var rows = [[null, 'All items', pool.filter(function (p) { return !p.saved; }).length], [FAV, '\u2605 Favourites', progs.filter(isFav).length], [REC, 'Recent', pool.filter(isRec).length]]
       .concat(Object.keys(groups).sort(function (a, b) { return a.localeCompare(b); }).map(function (n) { return [n, n, groups[n]]; }));
     $('folders').textContent = '';
     rows.forEach(function (g) {
@@ -590,7 +611,7 @@
       b.append(el('span', '', g[1]), el('span', 'n', g[2]));
       b.setAttribute('aria-pressed', !admin && sel === g[0]);
       b.onclick = function () {
-        sel = g[0]; admin = false; sorting = false; selecting = false; picked = {}; $('search').value = ''; say(''); closeMenu(); draw();
+        sel = g[0]; sub = false; admin = false; sorting = false; selecting = false; picked = {}; $('search').value = ''; say(''); closeMenu(); draw();
         setTop(0); prefs.last = { sel: sel, top: 0 }; savePrefs(); // saved at once, in case a program is opened straight after
         var again = $('folders').querySelector('[aria-pressed="true"]'); // the list was rebuilt, so put the focus back
         if (again) again.focus({ preventScroll: true });
@@ -598,7 +619,12 @@
       $('folders').append(b);
     });
     var q = $('search').value.trim().toLowerCase(), folder = !!sel && sel !== FAV && sel !== REC;
+    if (!folder) sub = false;
+    var formsHere = folder ? pool.filter(function (p) { return p.saved && p.group === sel; }).length : 0;
+    if (sub && !formsHere) sub = false;
     var shown = pool.filter(function (p) {
+      // saved forms show inside their folder's Saved Forms, in Favourites and Recent, and in search results
+      if (!q && (folder ? !!p.saved !== sub : !sel && p.saved)) return false;
       return (!sel || (sel === FAV ? isFav(p) : sel === REC ? isRec(p) : p.group === sel)) &&
         (!q || (p.name + ' ' + p.group + (p.ver ? ' v' + p.ver + ' version ' + p.ver : '') + ' ' + (p.date || '')).toLowerCase().includes(q));
     });
@@ -607,8 +633,9 @@
     if (mine) shown.sort(function (a, b) { return spot(mine, a) - spot(mine, b); });
     // Recent always runs from the last one opened
     if (sel === REC) shown.sort(function (a, b) { return prefs.recent.indexOf(key(a)) - prefs.recent.indexOf(key(b)); });
+    if (sub && !q) shown.sort(function (a, b) { return b.added - a.added; }); // newest form first
     visible = shown;
-    canOrder = !admin && !q && sel !== REC && shown.length > 1;
+    canOrder = !admin && !q && !sub && sel !== REC && shown.length > 1;
     if (!canOrder) sorting = false;
     if (admin || !shown.length) { selecting = false; picked = {}; }
     $('srow').hidden = admin || !progs.length || selecting;
@@ -624,17 +651,23 @@
     $('nofav').hidden = admin || !progs.length || (sel !== FAV && sel !== REC && !(focus && !pool.length)) || shown.length > 0 || !!q;
     $('nofav').textContent = focus && !pool.length ? 'Focus View is on and there are no favourites yet. Turn it off in Settings to see everything.'
       : sel === REC ? 'Nothing opened yet. The last five items you open are kept here.' : 'No favourites yet. Tap the star on any item to keep it here.';
-    $('paneKick').textContent = (!admin && folder ? 'Folder' : 'Library') + (focus && !admin ? ' \u00B7 Focus View' : '');
+    $('paneKick').textContent = (!admin && folder ? (sub ? 'Folder \u00B7 ' + sel : 'Folder') : 'Library') + (focus && !admin ? ' \u00B7 Focus View' : '');
     $('adminHint').textContent = ui().lock ? 'The library is locked, so nothing can be deleted. Turn off Lock Library in Settings to delete.'
       : 'Deleting here only removes the copy inside this app. To update a program, add it again under the same name.';
-    $('paneTitle').textContent = admin ? 'Manage folders' : sel === FAV ? 'Favourites' : sel === REC ? 'Recently opened' : sel || 'All items';
-    $('paneCount').textContent = admin ? plural(all.length, 'saved item') : plural(shown.length, 'item');
+    $('paneTitle').textContent = admin ? 'Manage folders' : sel === FAV ? 'Favourites' : sel === REC ? 'Recently opened' : sub ? 'Saved Forms' : sel || 'All items';
+    $('paneCount').textContent = admin ? plural(all.length, 'saved item') : plural(shown.length, sub ? 'form' : 'item');
     var n = chosen().length;
     $('selCount').textContent = n + ' selected';
     $('selAll').textContent = n && n === shown.length ? 'Select none' : 'Select all';
     ['selFav', 'selRemove'].forEach(function (x) { $(x).disabled = !n; });
     $('list').className = prefs.view === 'tiles' && !sorting ? 'tiles' : '';
     $('list').textContent = '';
+    if (sub && !admin) { // the way back to the folder
+      var upLi = el('li'), up = el('button', 'card row up', '\u2039 ' + sel);
+      up.type = 'button';
+      up.onclick = function () { sub = false; selecting = false; picked = {}; draw(); setTop(0); };
+      upLi.append(up); $('list').append(upLi);
+    }
     shown.forEach(function (p) {
       var li = el('li'), b = el(selecting ? 'button' : 'div', 'card'), info = el('span', 'info');
       var nm = el('span', 'name', p.name), tag = badge(p);
@@ -680,6 +713,16 @@
       }
       li.append(b); $('list').append(li);
     });
+    if (folder && !sub && !q && !admin && !selecting && !sorting && formsHere) { // the folder's saved forms, as a sub-folder at the end of the list
+      var fLi = el('li'), fRow = el('button', 'card row'), fInfo = el('span', 'info');
+      fRow.type = 'button';
+      fInfo.append(el('span', 'name', 'Saved Forms'), el('span', 'sub', plural(formsHere, 'form')));
+      var fIcon = el('span', 'mono');
+      fIcon.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+      fRow.append(fIcon, fInfo, el('span', 'chev', '\u203A'));
+      fRow.onclick = function () { sub = true; draw(); setTop(0); };
+      fLi.append(fRow); $('list').append(fLi);
+    }
     $('saved').textContent = '';
     all.forEach(function (p) {
       var li = el('li', 'row'), info = el('span', 'info'), d = el('button', 'del', 'Delete');
@@ -805,11 +848,12 @@
       var htmls = rec.entry ? rec.htmls.filter(function (h) { return gone.indexOf(h) < 0; }) : [];
       var docs = rec.entry ? (rec.docs || []).filter(function (h) { return gone.indexOf(h) < 0; }) : [];
       var pics = rec.entry ? (rec.pics || []).filter(function (h) { return gone.indexOf(h) < 0; }) : [];
-      if (!htmls.length && !docs.length && !pics.length) {
+      var saved = rec.entry ? (rec.saved || []).filter(function (h) { return gone.indexOf(h) < 0; }) : [];
+      if (!htmls.length && !docs.length && !pics.length && !saved.length) {
         await run('readwrite', function (s, f) { if (rec.entry) f.delete(range(id)); return s.delete(id); });
         continue;
       }
-      var extra = await orphans(rec, gone, htmls.concat(docs, pics));
+      var extra = await orphans(rec, gone, htmls.concat(docs, pics, saved));
       cleared += extra.length;
       await run('readwrite', function (s, f) {
         gone.concat(extra).forEach(function (x) {
@@ -817,7 +861,7 @@
           q.onsuccess = function () { if (q.result) { rec.bytes -= q.result.data.byteLength; rec.count--; f.delete(k); } };
         });
       });
-      rec.htmls = htmls; rec.docs = docs; rec.pics = pics; rec.entry = htmls[0] || docs[0] || pics[0];
+      rec.htmls = htmls; rec.docs = docs; rec.pics = pics; rec.saved = saved; rec.entry = htmls[0] || docs[0] || pics[0] || saved[0];
       await run('readwrite', function (s) { return s.put(rec); });
     }
   }
@@ -864,13 +908,21 @@
       name = old.name;
     }
     var total = files.reduce(function (n, x) { return n + (x.size || 0); }, 0), bytes = 0;
-    var rec = function (id) { return { app: APP, id: id, name: name, entry: htmls[0] || docs[0] || pics[0], htmls: htmls, docs: docs, pics: pics, count: files.length, bytes: bytes, added: Date.now(), upd: !!old }; };
+    // forms saved from the old copy stay with the folder
+    var forms = old && old.saved ? old.saved.slice() : [], formData = [], formBytes = 0;
+    for (var fp of forms) {
+      var got = await run('readonly', function (s, f) { return f.get(old.id + '/' + fp); });
+      formData.push(got ? got.data : new ArrayBuffer(0)); formBytes += got ? got.data.byteLength : 0;
+    }
+    var rec = function (id) { return { app: APP, id: id, name: name, entry: htmls[0] || docs[0] || pics[0], htmls: htmls, docs: docs, pics: pics, saved: forms, marks: forms.length && old.marks ? forms.reduce(function (m, k) { if (old.marks[k]) m[k] = old.marks[k]; return m; }, {}) : undefined,
+      count: files.length + forms.length, bytes: bytes + formBytes, added: Date.now(), upd: !!old }; };
     if (total <= BIG) {
       // small enough to save in one step, which either happens completely or not at all
       var key = old ? old.id : newId(), datas = [];
       for (var x of files) { var d = await x.get(); datas.push(d); bytes += d.byteLength; }
       await run('readwrite', function (s, f) {
         f.delete(range(key));
+        forms.forEach(function (k, i) { f.put({ key: key + '/' + k, data: formData[i] }); });
         files.forEach(function (x, i) { f.put({ key: key + '/' + x.path, data: datas[i] }); });
         return s.put(rec(key));
       });
@@ -890,6 +942,7 @@
         await flush();
         await run('readwrite', function (s, f) {
           if (old) { f.delete(range(old.id)); s.delete(old.id); }
+          forms.forEach(function (k, i) { f.put({ key: nid + '/' + k, data: formData[i] }); });
           return s.put(rec(nid));
         });
       } catch (e) {
@@ -915,10 +968,12 @@
     var v = version(n);
     return (v ? v.name : n) || nice(file);
   }
-  function askName(guess) {
+  function askName(guess, title, help) {
     return new Promise(function (done) {
       var box = $('nameBox'), input = $('nameIn'), names = {};
-      all.forEach(function (p) { if (p.entry) names[p.name] = 1; });
+      $('nameTitle').textContent = title || 'Save in which folder?';
+      $('nameHelp').textContent = help || 'Type a new folder name, or the name of a folder you already have to add to it.';
+      if (!title) all.forEach(function (p) { if (p.entry) names[p.name] = 1; });
       $('nameList').textContent = '';
       Object.keys(names).sort().forEach(function (n) { var o = document.createElement('option'); o.value = n; $('nameList').append(o); });
       input.value = guess;
@@ -977,7 +1032,7 @@
       });
     });
     var keys = await run('readonly', function (s, f) { return f.getAllKeys(range(old.id)); });
-    var paths = keys.map(function (k) { return k.slice(old.id.length + 1); }), depth = function (x) { return x.split('/').length; };
+    var paths = keys.map(function (k) { return k.slice(old.id.length + 1); }).filter(function (x) { return (old.saved || []).indexOf(x) < 0; }), depth = function (x) { return x.split('/').length; };
     old.htmls = paths.filter(function (x) { return isHtml.test(x); }).sort(function (a, b) {
       return depth(a) - depth(b) || /(^|\/)index\.html?$/i.test(b) - /(^|\/)index\.html?$/i.test(a) || a.localeCompare(b);
     });
@@ -1172,6 +1227,7 @@
   };
   function menu(open) {
     ['back', 'reload', 'hide'].forEach(function (x) { $(x).hidden = !open; });
+    $('saveForm').hidden = !open || !form;
     $('menu').setAttribute('aria-expanded', open);
     $('ctl').classList.remove('idle');
     clearTimeout(timer);
@@ -1247,7 +1303,56 @@
     // letting go after a drag must not also count as a tap on a button
     ctl.addEventListener('click', function (e) { if (justMoved) { e.stopPropagation(); e.preventDefault(); } }, true);
   })();
+  // ---- saved forms: when a program makes a PDF (its "Print PDF form"), the app is told and offers to keep it.
+  // The PDF is the program's own file, stored unchanged in "Saved Forms" inside that program's folder.
+  var form = null, formHide;
+  function formBar(text, offer) {
+    clearTimeout(formHide);
+    $('formMsg').textContent = text; $('formSave').hidden = !offer; $('formBar').hidden = false;
+    formHide = setTimeout(function () { $('formBar').hidden = true; }, offer ? 45000 : 4000);
+  }
+  addEventListener('message', function (e) {
+    var d = e.data;
+    if (e.origin !== location.origin || !d || !(d.efbPdf instanceof Blob) || !d.efbPdf.size) return;
+    if ($('viewer').hidden || !curItem || !curItem.path || curItem.saved || curItem.pic || curItem.pdf) return;
+    // the same file is often announced twice: once when it is made, once with its name when it is shared
+    var again = form && form.blob.size === d.efbPdf.size;
+    form = { blob: d.efbPdf, name: d.name || (again ? form.name : '') };
+    formBar('PDF form ready', true);
+  });
+  $('formX').onclick = function () { $('formBar').hidden = true; };
+  $('formSave').onclick = $('saveForm').onclick = async function () {
+    if (!form || !curItem) return;
+    var two = function (n) { return (n < 10 ? '0' : '') + n; }, d = new Date();
+    var guess = form.name ? form.name.replace(/\.pdf$/i, '') : curItem.name + ' ' + day(d) + ' ' + two(d.getHours()) + '.' + two(d.getMinutes());
+    var name = await askName(guess, 'Save form to EFB', 'It is kept in ' + curItem.group + ' \u203A Saved Forms.');
+    if (name === null) return;
+    try {
+      var rec = all.find(function (x) { return x.id === curItem.id; });
+      if (!rec || !rec.entry) throw new Error('this program cannot hold saved forms.');
+      var clean = name.replace(/\.pdf$/i, '').replace(/[\/\\:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!clean) return;
+      var dirs = curItem.path.split('/'); dirs.pop();
+      var path = dirs.concat(['Saved Forms', clean + '.pdf']).join('/').normalize('NFC'), k = rec.id + '/' + path;
+      rec.saved = rec.saved || [];
+      if (rec.saved.indexOf(path) >= 0 && !confirm('A saved form named "' + clean + '" is already here.\n\nReplace it with this one?')) return;
+      var data = await form.blob.arrayBuffer();
+      await run('readwrite', function (s, f) {
+        var q = f.get(k);
+        q.onsuccess = function () {
+          if (q.result) rec.bytes -= q.result.data.byteLength; else { rec.count++; rec.saved.push(path); }
+          rec.bytes += data.byteLength;
+          rec.marks = rec.marks || {}; rec.marks[path] = Date.now();
+          f.put({ key: k, data: data }); s.put(rec);
+        };
+      });
+      formBar('Saved in ' + curItem.group + ' \u203A Saved Forms', false);
+      render().catch(function () {});
+    } catch (err) { formBar(err && err.name === 'QuotaExceededError' ? 'Not saved: no free space' : 'Not saved: ' + (err && err.message || err), false); }
+  };
+
   $('back').onclick = function () {
+    form = null; clearTimeout(formHide); $('formBar').hidden = true;
     $('frame').replaceChildren(); // removing the page also stops its camera
     $('viewer').hidden = true; $('library').hidden = false;
     document.body.classList.remove('viewing');

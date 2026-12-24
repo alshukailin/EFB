@@ -98,6 +98,39 @@ function shim(g) {
     });
     Object.defineProperty(window, 'localStorage', { configurable: true, get: function () { return box; } });
   } catch (e) {}
+  // When the program makes a PDF (a filled-in form to print or share), the EFB app is told, so it can offer to keep
+  // a copy in the program's folder. The program itself carries on exactly as before.
+  try {
+    var made = {};
+    var tell = function (blob, name) {
+      try { if (blob && window.top !== window) window.top.postMessage({ efbPdf: blob, name: name || blob.name || '' }, location.origin); } catch (e) {}
+    };
+    var isPdf = function (blob, yes) {
+      if (!blob || !blob.size) return;
+      if (blob.type === 'application/pdf') yes();
+      else if (!blob.type && blob.slice) blob.slice(0, 5).text().then(function (t) { if (t === '%PDF-') yes(); }).catch(function () {});
+    };
+    var make = URL.createObjectURL;
+    URL.createObjectURL = function (b) {
+      var u = make.apply(URL, arguments);
+      try { if (b instanceof Blob) { made[u] = b; isPdf(b, function () { tell(b); }); } } catch (e) {}
+      return u;
+    };
+    if (navigator.share) {
+      var share = navigator.share.bind(navigator);
+      navigator.share = function (d) {
+        try { Array.prototype.forEach.call(d && d.files || [], function (f) { isPdf(f, function () { tell(f, f.name); }); }); } catch (e) {}
+        return share(d);
+      };
+    }
+    // a download link gives the file its name
+    var named = function (a) { try { var b = a && a.download && made[a.href], n = b && a.download; if (b) isPdf(b, function () { tell(b, n); }); } catch (e) {} };
+    var revoke = URL.revokeObjectURL;
+    URL.revokeObjectURL = function (u) { delete made[u]; return revoke.apply(URL, arguments); };
+    var click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () { named(this); return click.apply(this, arguments); };
+    document.addEventListener('click', function (e) { named(e.target && e.target.closest && e.target.closest('a[download]')); }, true);
+  } catch (e) {}
 }
 async function group(id, path) {
   const parts = path.split('/');
