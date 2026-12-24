@@ -211,6 +211,7 @@
   #ctl #menu { color:#f5ecd6; letter-spacing:1px; }
   #ctl.idle { opacity:.45; }
   /* a PDF form made by a program can be kept in the program's folder */
+  #ctl, #peek { z-index:5; } /* the menu stays above the form bar */
   #formBar { position:absolute; z-index:3; top:calc(env(safe-area-inset-top) + 8px); left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:6px;
     max-width:calc(100% - 180px); padding:5px 5px 5px 16px; border-radius:26px; border:1px solid #d6a738; color:#fff; font-weight:600;
     background:linear-gradient(180deg, rgba(var(--g1),.92), rgba(var(--g2),.94)); -webkit-backdrop-filter:blur(18px) saturate(180%); backdrop-filter:blur(18px) saturate(180%);
@@ -399,7 +400,7 @@
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
-  var BUILD = { n: 18, date: '24 December 2026' };
+  var BUILD = { n: 19, date: '24 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -1317,6 +1318,7 @@
     if ($('viewer').hidden || !curItem || !curItem.path || curItem.saved || curItem.pic || curItem.pdf) return;
     // the same file is often announced twice: once when it is made, once with its name when it is shared
     var again = form && form.blob.size === d.efbPdf.size;
+    if (again && form.done && d.name) { form.name = d.name; return; } // only its name arriving late, after it was saved
     form = { blob: d.efbPdf, name: d.name || (again ? form.name : '') };
     formBar('PDF form ready', true);
   });
@@ -1346,6 +1348,7 @@
           f.put({ key: k, data: data }); s.put(rec);
         };
       });
+      form.done = true;
       formBar('Saved in ' + curItem.group + ' \u203A Saved Forms', false);
       render().catch(function () {});
     } catch (err) { formBar(err && err.name === 'QuotaExceededError' ? 'Not saved: no free space' : 'Not saved: ' + (err && err.message || err), false); }

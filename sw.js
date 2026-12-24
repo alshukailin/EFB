@@ -110,10 +110,36 @@ function shim(g) {
       if (blob.type === 'application/pdf') yes();
       else if (!blob.type && blob.slice) blob.slice(0, 5).text().then(function (t) { if (t === '%PDF-') yes(); }).catch(function () {});
     };
+    // The file's name, when the program has not handed it over yet: from a download link that points at the file,
+    // or from the one file name ending in .pdf that the program shows on screen (its "PDF ready" box).
+    var look = function (u, b) {
+      try {
+        var links = document.querySelectorAll('a[download]'), i;
+        for (i = 0; i < links.length; i++) if (links[i].href === u && links[i].download) { tell(b, links[i].download); return; }
+        var found = {}, walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), node;
+        while ((node = walk.nextNode())) {
+          var t = node.nodeValue.trim(), box = node.parentElement;
+          if (t.length > 4 && t.length < 160 && /\.pdf$/i.test(t) && !/[\\/\n]/.test(t) && box && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(box.tagName) && box.getClientRects().length) found[t] = 1;
+        }
+        var names = Object.keys(found);
+        if (names.length === 1) tell(b, names[0]);
+      } catch (e) {}
+    };
+    // a program that wraps its PDF in a named File gives the name that way
+    try {
+      var RealFile = window.File;
+      var NamedFile = function (parts, name, opts) {
+        var f = new RealFile(parts, name, opts);
+        try { isPdf(f, function () { tell(f, name); }); } catch (e) {}
+        return f;
+      };
+      NamedFile.prototype = RealFile.prototype;
+      window.File = NamedFile;
+    } catch (e) {}
     var make = URL.createObjectURL;
     URL.createObjectURL = function (b) {
       var u = make.apply(URL, arguments);
-      try { if (b instanceof Blob) { made[u] = b; isPdf(b, function () { tell(b); }); } } catch (e) {}
+      try { if (b instanceof Blob) { made[u] = b; isPdf(b, function () { tell(b); setTimeout(function () { look(u, b); }, 300); setTimeout(function () { look(u, b); }, 1500); }); } } catch (e) {}
       return u;
     };
     if (navigator.share) {
