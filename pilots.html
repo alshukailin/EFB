@@ -152,6 +152,48 @@
   #update span { flex:1; min-width:0; }
   #update button { flex:none; height:44px; padding:0 16px; border:0; border-radius:8px; background:var(--mar); color:#fff; font-weight:600; }
   .badge { display:inline-block; margin-left:4px; padding:1px 8px; border-radius:999px; background:var(--mar); color:#fff; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; vertical-align:2px; }
+  /* fleet versions: what the crew should have, compared with what is on this iPad */
+  .upbar { display:flex; align-items:center; gap:12px; margin:0 0 12px; padding:12px 14px; border:1px solid var(--gold); border-radius:12px; background:var(--goldl); color:var(--chip); font-weight:600; }
+  .upbar span { flex:1; min-width:0; }
+  .upbar button { flex:none; height:44px; padding:0 16px; border:0; border-radius:8px; background:var(--mar); color:#fff; font-weight:600; }
+  .upbar .x { width:44px; padding:0; background:none; color:inherit; font-size:22px; font-weight:400; }
+  .upbar.req { background:#fbe6e3; border-color:#b3261e; color:#7a1410; }
+  .upbar.req button { background:#b3261e; }
+  .tag { display:inline-block; margin-left:4px; padding:1px 8px; border-radius:999px; background:var(--goldl); border:1px solid var(--gold); color:var(--chip); font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; vertical-align:2px; }
+  .tag.rq { background:#b3261e; border-color:#b3261e; color:#fff; }
+  [data-look="dark"] .upbar.req { background:#4a1512; color:#ffd9d4; }
+  #fleetBox { margin:16px 0 0; }
+  /* the versions table: one table, every column centred, status pills all one width, notes in a strip under their row */
+  .vt { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; background:var(--surface); border:1px solid var(--line); border-top:4px solid var(--gold); border-radius:14px; overflow:hidden; font-size:15px; }
+  .vt th { padding:10px 8px; color:var(--muted); font-size:12px; letter-spacing:.06em; text-transform:uppercase; text-align:center; }
+  .vt td { padding:11px 8px; border-top:1px solid var(--line); text-align:center; vertical-align:middle; overflow-wrap:anywhere; }
+  .vt td.pn { font-weight:600; }
+  .vt td b { display:block; font-weight:600; }
+  .vt td small { display:block; margin-top:1px; color:var(--muted); font-size:12px; letter-spacing:.03em; }
+  .vt tr.nt td { border-top:0; padding:0 14px 10px; text-align:left; }
+  .vt tr.nt div { padding:8px 12px; border-radius:8px; border-left:4px solid var(--gold); background:var(--bg); color:var(--muted); font-size:14px; }
+  .vt tr.nt.rq div { border-left-color:#b3261e; }
+  .vt tr.nt p { margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vt tr.nt p::before { content:"\2022"; margin-right:8px; }
+  .chip { display:inline-block; width:104px; max-width:100%; padding:4px 0; border-radius:999px; font-size:12px; font-weight:700; text-align:center; white-space:nowrap; }
+  .chip.rq { background:#b3261e; color:#fff; } .chip.old { background:var(--goldl); border:1px solid var(--gold); color:var(--chip); }
+  .chip.miss { background:#ece6e1; color:#6b5a5d; } .chip.okk { background:#e3f1e7; color:#1e6b3a; }
+  [data-look="dark"] .chip.miss { background:#3a3033; color:#d6c7c9; } [data-look="dark"] .chip.okk { background:#17361f; color:#8fdcaa; }
+  #fleetNote { margin:8px 2px 0; color:var(--muted); font-size:15px; }
+  #pubBox { width:min(640px, calc(100vw - 40px)); max-height:calc(100vh - 40px); overflow:auto; -webkit-overflow-scrolling:touch; }
+  #pubBox, #pinBox { border-top:5px solid var(--gold); }
+  #pubTitle, #pinTitle { font:700 20px/1.25 var(--head); letter-spacing:0; text-transform:none; margin:0 0 10px; padding-bottom:8px; border-bottom:1px solid var(--gold); }
+  #pinIn { width:100%; height:52px; padding:0 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font:inherit; font-size:22px; letter-spacing:.3em; text-align:center; }
+  #pinMsg { min-height:20px; margin:8px 0 0; color:#b3261e; font-size:15px; font-weight:600; }
+  .drow #pinGo { background:var(--mar); border-color:var(--mar); color:#fff; }
+  #pubHelp { margin:0 0 6px; color:var(--muted); font-size:15px; }
+  .prow { padding:12px 0; border-top:1px solid var(--line); }
+  .prow .ph { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .prow b { font-weight:600; } .prow small { display:block; color:var(--muted); font-size:13px; }
+  .prow label { display:flex; align-items:center; gap:8px; flex:none; font-size:14px; font-weight:600; }
+  .prow textarea { display:block; width:100%; margin-top:8px; min-height:44px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); font:inherit; font-size:15px; resize:vertical; }
+  #pubMsg { min-height:20px; margin:8px 0 0; color:var(--muted); font-size:15px; }
+  .drow #pubCopy { background:var(--mar); border-color:var(--mar); color:#fff; }
   #store { margin:16px 0 0; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
   #store p { margin:0 0 4px; }
   #store .sub { font-size:15px; }
@@ -249,6 +291,7 @@
   </nav>
   <section id="pane">
     <div id="update" role="status" hidden><span>A newer version of this app is ready.</span><button type="button" id="updateGo">Update now</button></div>
+    <div id="fleetBars"></div>
     <div id="remind" role="status" hidden><span>No backup has been made for 30 days.</span><button type="button" id="remindGo">Back up now</button><button type="button" id="remindLater">Later</button></div>
     <div class="pk" id="paneKick">Library</div>
     <h2 id="paneTitle">All items</h2>
@@ -283,6 +326,11 @@
     </div>
     <p id="empty" hidden>Nothing added yet. Tap Files or Folder at the bottom left to add your programs. What you add stays on this iPad and is not uploaded.</p>
     <div id="admin" hidden>
+      <div id="fleetBox">
+        <table class="vt" id="fleetTable" aria-label="Program versions"></table>
+        <p id="fleetNote"></p>
+        <div class="brow"><button type="button" id="pubOpen">Publish Versions</button></div>
+      </div>
       <div id="store">
         <p id="storeSum"></p>
         <p id="storeDev" class="sub"></p>
@@ -333,6 +381,28 @@
   <div id="about"></div>
   <div class="drow">
     <button type="button" id="setClose">Done</button>
+  </div>
+</dialog>
+
+<dialog id="pinBox" aria-labelledby="pinTitle">
+  <h2 id="pinTitle">Owner PIN</h2>
+  <input id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-labelledby="pinTitle" aria-describedby="pinMsg">
+  <p id="pinMsg" role="alert"></p>
+  <div class="drow">
+    <button type="button" id="pinGo">Unlock</button>
+    <button type="button" id="pinCancel">Cancel</button>
+  </div>
+</dialog>
+
+<dialog id="pubBox" aria-labelledby="pubTitle">
+  <h2 id="pubTitle">Publish Versions</h2>
+  <p id="pubHelp">Tick Required where an update must not be skipped. Notes: one per line.</p>
+  <div id="pubRows"></div>
+  <p id="pubMsg" role="status"></p>
+  <div class="drow">
+    <button type="button" id="pubCopy">Copy list</button>
+    <a id="pubSave">Save as file</a>
+    <button type="button" id="pubClose">Close</button>
   </div>
 </dialog>
 
@@ -400,7 +470,7 @@
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
-  var BUILD = { n: 19, date: '24 December 2026' };
+  var BUILD = { n: 20, date: '24 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -446,11 +516,13 @@
   }
   // A date in the file name, like "23 December 2026" or "23-Dec-2026", is shown beside the version.
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  // dates on screen are short: 18 DEC 26
+  function shortDate(d, mo, y) { return d + ' ' + MONTHS[mo].slice(0, 3).toUpperCase() + ' ' + ('0' + y % 100).slice(-2); }
   function dated(name) {
     var m = /(^|[\s(\[-])(\d{1,2})[ -](jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[ -](\d{4})(?=$|[\s)\]])/i.exec(name);
     if (!m) return null;
     var month = MONTHS.filter(function (x) { return x.slice(0, 3).toLowerCase() === m[3].toLowerCase(); })[0];
-    return { date: +m[2] + ' ' + month + ' ' + m[4], when: Date.UTC(+m[4], MONTHS.indexOf(month), +m[2]), name: tidy(name.slice(0, m.index) + m[1] + ' ' + name.slice(m.index + m[0].length)) || name };
+    return { date: shortDate(+m[2], MONTHS.indexOf(month), +m[4]), long: +m[2] + ' ' + month + ' ' + m[4], when: Date.UTC(+m[4], MONTHS.indexOf(month), +m[2]), name: tidy(name.slice(0, m.index) + m[1] + ' ' + name.slice(m.index + m[0].length)) || name };
   }
   // Navigation data (AIRAC) cycles start every 28 days; cycle 2601 started on 22 January 2026.
   function airac(d) {
@@ -512,7 +584,7 @@
           // kept in "Saved Forms" beside the program, so the folder is the one above that
           var parts = h.split('/'), when = (p.marks && p.marks[h]) || p.added, d = new Date(when), two = function (n) { return (n < 10 ? '0' : '') + n; };
           progs.push({ id: p.id, path: h, added: when, pdf: true, saved: true, name: nice(parts[parts.length - 1]),
-            date: 'Saved ' + day(when) + ', ' + two(d.getHours()) + '.' + two(d.getMinutes()), group: parts.length > 2 ? parts[0].trim() : p.name });
+            date: 'Saved ' + shortDate(d.getDate(), d.getMonth(), d.getFullYear()) + ', ' + two(d.getHours()) + '.' + two(d.getMinutes()), group: parts.length > 2 ? parts[0].trim() : p.name });
         });
         p.htmls.concat(p.docs || [], p.pics || []).forEach(function (h) {
           var parts = h.split('/'), last = parts[parts.length - 1], main = /^index\.html?$/i.test(last);
@@ -524,7 +596,7 @@
       progs.forEach(function (p) {
         if (p.saved) return; // a saved form keeps the name it was given
         var d = dated(p.name);
-        if (d) { p.date = d.date; p.when = d.when; p.name = d.name; }
+        if (d) { p.date = d.date; p.long = d.long; p.when = d.when; p.name = d.name; }
         var v = version(p.name);
         if (v) { p.ver = v.ver; p.name = v.name; }
       });
@@ -537,6 +609,7 @@
         taken[k] = 1;
       });
       if (first && prefs.ui) applyUi(false);
+      applyFleet();
       sortProgs();
       draw();
       if (first) { first = false; if (ui().start === 'last' && prefs.last && prefs.last.top) setTop(prefs.last.top); }
@@ -627,7 +700,7 @@
       // saved forms show inside their folder's Saved Forms, in Favourites and Recent, and in search results
       if (!q && (folder ? !!p.saved !== sub : !sel && p.saved)) return false;
       return (!sel || (sel === FAV ? isFav(p) : sel === REC ? isRec(p) : p.group === sel)) &&
-        (!q || (p.name + ' ' + p.group + (p.ver ? ' v' + p.ver + ' version ' + p.ver : '') + ' ' + (p.date || '')).toLowerCase().includes(q));
+        (!q || (p.name + ' ' + p.group + (p.ver ? ' v' + p.ver + ' version ' + p.ver : '') + ' ' + (p.date || '') + ' ' + (p.long || '')).toLowerCase().includes(q));
     });
     // All items and Favourites each keep an order of their own
     var mine = !folder && sel !== REC && prefs.sort === 'order' && order[viewKey()];
@@ -673,14 +746,10 @@
       var li = el('li'), b = el(selecting ? 'button' : 'div', 'card'), info = el('span', 'info');
       var nm = el('span', 'name', p.name), tag = badge(p);
       if (tag) nm.append(' ', el('span', 'badge', tag));
+      if (p.fleet && p.fleet.state !== 'ok') nm.append(' ', el('span', p.fleet.state === 'req' ? 'tag rq' : 'tag', p.fleet.state === 'req' ? 'Required' : 'Update'));
       info.append(nm);
       var line = [p.ver ? 'Version ' + p.ver : '', p.date || ''].filter(Boolean).join(' \u00B7 '); // version and date only; the folder is in the sidebar
       if (line) info.append(el('span', 'sub', line));
-      var cycle = p.nav && airac(new Date());
-      if (cycle && +cycle > +p.nav) { // its navigation data is older than the cycle now in force
-        nm.append(' ', el('span', 'badge due', 'Update due'));
-        info.append(el('span', 'sub nav', '\u26A0 Nav data AIRAC ' + p.nav + ' \u00B7 current cycle ' + cycle + ' \u00B7 update due'));
-      }
       if (selecting) {
         b.type = 'button'; b.dataset.k = pk(p);
         b.setAttribute('aria-pressed', !!picked[pk(p)]);
@@ -737,7 +806,8 @@
       li.append(info, d); $('saved').append(li);
     });
     $('none').hidden = all.length > 0;
-    if (admin) fillStore();
+    if (admin) { fillStore(); fillFleet(); }
+    fleetBars();
   }
   function fillStore() {
     var bytes = all.reduce(function (n, p) { return n + (p.entry ? p.bytes : p.html.length); }, 0);
@@ -745,8 +815,8 @@
     $('storeBak').textContent = prefs.backup ? 'Last backup: ' + day(prefs.backup) + '.' : 'No backup made yet.';
     if (!navigator.storage || !navigator.storage.estimate) { $('storeDev').textContent = ''; return; }
     Promise.all([navigator.storage.estimate(), navigator.storage.persisted ? navigator.storage.persisted() : false]).then(function (r) {
-      var room = r[0].quota ? 'Room left for this app on this iPad: about ' + size(Math.max(0, r[0].quota - (r[0].usage || 0))) + '. ' : '';
-      $('storeDev').textContent = room + (r[1] ? 'This storage is protected from automatic clearing.' : 'iPadOS has not confirmed that this storage is protected, so keep a backup.');
+      var room = r[0].quota ? 'Room left: about ' + size(Math.max(0, r[0].quota - (r[0].usage || 0))) + '. ' : '';
+      $('storeDev').textContent = room + (r[1] ? 'Storage protected.' : 'Keep a backup.');
     }).catch(function () {});
   }
   $('search').oninput = draw;
@@ -1512,6 +1582,166 @@
 
   // ---- updates: look for a newer copy of this app on the web and offer it, instead of waiting for a second launch
   var newer = null, looked = 0;
+  // ---- fleet versions: the list of current program versions that the fleet publishes (fleet-<app>.json beside this page).
+  // It holds names, versions and dates only. Each iPad compares it with its own library and shows what is behind.
+  var fleet = null, fleetAt = 0, fleetHide = false, fleetMissing = [];
+  function cmpVer(a, b) {
+    var x = String(a || '').split('.'), y = String(b || '').split('.');
+    for (var i = 0; i < Math.max(x.length, y.length); i++) { var d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; }
+    return 0;
+  }
+  function listed(p) { return !p.saved && !p.pic && !!p.path; } // programs and PDFs; not pictures or saved forms
+  function applyFleet() {
+    fleetMissing = [];
+    progs.forEach(function (p) { delete p.fleet; });
+    if (!fleet || !Array.isArray(fleet.items)) return;
+    fleet.items.forEach(function (it) {
+      var mine = progs.filter(function (p) { return listed(p) && !!p.pdf === (it.kind === 'pdf') && same(p.name, it.name); });
+      if (!mine.length) { fleetMissing.push(it); return; }
+      mine.forEach(function (p) {
+        var behind = it.ver && p.ver ? cmpVer(p.ver, it.ver) < 0 : it.ver && !p.ver ? true : false;
+        if (!behind && it.when && cmpVer(p.ver, it.ver) === 0) behind = !p.when || p.when < it.when;
+        p.fleet = { state: behind ? (it.required ? 'req' : 'old') : 'ok', item: it };
+      });
+    });
+  }
+  function fleetBars() {
+    var box = $('fleetBars');
+    box.textContent = '';
+    if (admin || !fleet) return;
+    var names = function (st) { var seen = {}; progs.forEach(function (p) { if (p.fleet && p.fleet.state === st) seen[p.fleet.item.name + (p.fleet.item.ver ? ' ' + p.fleet.item.ver : '')] = 1; }); return Object.keys(seen); };
+    var req = names('req'), old = names('old');
+    var bar = function (cls, text, canHide) {
+      var d = el('div', 'upbar' + cls), v = el('button', '', 'View');
+      d.setAttribute('role', 'status'); v.type = 'button';
+      v.onclick = function () { admin = true; selecting = false; picked = {}; draw(); setTop(0); $('fleetTable').scrollIntoView(); };
+      d.append(el('span', '', text), v);
+      if (canHide) { var x = el('button', 'x', '\u00D7'); x.type = 'button'; x.setAttribute('aria-label', 'Hide until the app is opened again'); x.onclick = function () { fleetHide = true; fleetBars(); }; d.append(x); }
+      box.append(d);
+    };
+    if (req.length) bar(' req', req.length === 1 ? 'Required update: ' + req[0] + '.' : plural(req.length, 'required update') + ': ' + req.join(', ') + '.', false);
+    if (!fleetHide && (old.length || fleetMissing.length)) bar('', [old.length ? plural(old.length, 'program') + (old.length === 1 ? ' has' : ' have') + ' a newer version' : '',
+      fleetMissing.length ? plural(fleetMissing.length, 'program') + (fleetMissing.length === 1 ? ' is' : ' are') + ' not on this iPad' : ''].filter(Boolean).join('; ') + '.', true);
+  }
+  function fillFleet() {
+    var t = $('fleetTable');
+    t.textContent = '';
+    if (!fleet) { $('fleetNote').textContent = 'No fleet list published yet.'; t.hidden = true; return; }
+    t.hidden = false;
+    var cols = el('colgroup');
+    ['36%', '18%', '18%', '28%'].forEach(function (w) { var c = el('col'); c.style.width = w; cols.append(c); });
+    var head = el('tr');
+    ['Program', 'Installed', 'Latest', 'Status'].forEach(function (h) { var th = el('th', '', h); th.scope = 'col'; head.append(th); });
+    t.append(cols, head);
+    // version on top, its date small underneath; the date alone when there is no version number
+    var cell = function (v, d) {
+      var td = el('td');
+      if (!v && !d) td.textContent = '\u2014';
+      else { td.append(el('b', '', v || d)); if (v && d) td.append(el('small', '', d)); }
+      return td;
+    };
+    var when = function (it) { if (!it.when) return it.date || ''; var d = new Date(it.when); return shortDate(d.getUTCDate(), d.getUTCMonth(), d.getUTCFullYear()); };
+    var rows = [], rank = { req: 0, old: 1, miss: 2, ok: 3 };
+    progs.forEach(function (p) { if (p.fleet) rows.push({ name: p.name + (p.pdf ? ' (PDF)' : ''), mine: [p.ver, p.date], it: p.fleet.item, st: p.fleet.state }); });
+    fleetMissing.forEach(function (it) { rows.push({ name: it.name + (it.kind === 'pdf' ? ' (PDF)' : ''), mine: ['', ''], it: it, st: 'miss' }); });
+    rows.sort(function (a, b) { return rank[a.st] - rank[b.st] || a.name.localeCompare(b.name); });
+    var pill = { req: ['rq', 'Required'], old: ['old', 'Update'], miss: ['miss', 'Missing'], ok: ['okk', '\u2713 Up to date'] };
+    rows.forEach(function (r) {
+      var tr = el('tr'), st = el('td'), notes = r.st === 'ok' ? [] : r.it.notes || [];
+      st.append(el('span', 'chip ' + pill[r.st][0], pill[r.st][1]));
+      tr.append(el('td', 'pn', r.name), cell(r.mine[0], r.mine[1]), cell(r.it.ver, when(r.it)), st);
+      t.append(tr);
+      if (notes.length) { // each note on one line, in a strip across the table
+        var nt = el('tr', 'nt' + (r.st === 'req' ? ' rq' : '')), td = el('td'), box = el('div');
+        td.colSpan = 4;
+        notes.forEach(function (n) { box.append(el('p', '', n)); });
+        td.append(box); nt.append(td); t.append(nt);
+      }
+    });
+    $('fleetNote').textContent = 'Fleet list of ' + day(fleet.made) + (fleetAt ? ', checked ' + (day(fleetAt) === day(Date.now()) ? 'today' : day(fleetAt)) : '') + '.';
+  }
+  // Each app has its own list. The Checklist program is the one that both apps carry: anything in a folder or with a
+  // name containing "checklist" is marked as shared when it is published, and the other app takes it from this app's list.
+  var OTHER = APP === 'acm' ? 'pilots' : 'acm';
+  function checkFleet() {
+    if (navigator.onLine === false) return;
+    var get = function (app) {
+      return fetch('fleet-' + app + '.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { return j && Array.isArray(j.items) ? j : null; }).catch(function () { return null; });
+    };
+    Promise.all([get(APP), get(OTHER)]).then(function (got) {
+      var own = got[0], other = got[1];
+      if (!own && !other) return;
+      var items = own ? own.items.slice() : [];
+      (other ? other.items : []).forEach(function (it) {
+        if (it.both && !items.some(function (x) { return x.kind === it.kind && same(x.name, it.name); })) items.push(it);
+      });
+      if (!items.length) return;
+      fleet = { made: Math.max(own ? own.made : 0, other ? other.made : 0), items: items }; fleetAt = Date.now();
+      run('readwrite', function (s, f) { return f.put({ key: '~fleet/' + APP, fleet: fleet, at: fleetAt }); }).catch(function () {});
+      applyFleet(); draw();
+    });
+  }
+  // Publishing: build the list from this iPad's library; Required and notes are set here and carried over from the last list.
+  var pubItems = [];
+  function pubText() {
+    Array.from(document.querySelectorAll('#pubRows .prow')).forEach(function (row, i) {
+      pubItems[i].required = row.querySelector('.rq').checked;
+      pubItems[i].notes = row.querySelector('textarea').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+    });
+    return JSON.stringify({ app: APP, made: Date.now(), items: pubItems }, null, 1);
+  }
+  // Publishing is for the owner: it opens only with the owner PIN. The PIN itself is not written here, only its fingerprint.
+  var PIN = '4268b3bb265cf5cb4dc17a6f65527bf05cd59a2e27c5b5695a6a69a53cf918e9';
+  async function pinOk(v) {
+    var h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('efb-publish:' + v));
+    return Array.from(new Uint8Array(h)).map(function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('') === PIN;
+  }
+  $('pubOpen').onclick = function () { $('pinIn').value = ''; $('pinMsg').textContent = ''; openBox($('pinBox')); $('pinIn').focus(); };
+  $('pinCancel').onclick = function () { closeBox($('pinBox')); $('pubOpen').focus(); };
+  $('pinIn').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('pinGo').click(); } };
+  $('pinGo').onclick = async function () {
+    var good = false;
+    try { good = await pinOk($('pinIn').value.trim()); } catch (e) {}
+    if (!good) { $('pinMsg').textContent = 'Wrong PIN.'; $('pinIn').value = ''; $('pinIn').focus(); return; }
+    closeBox($('pinBox')); $('pinIn').value = '';
+    publish();
+  };
+  function publish() {
+    var seen = {};
+    pubItems = progs.filter(listed).sort(function (a, b) { return a.group.localeCompare(b.group) || a.name.localeCompare(b.name); }).filter(function (p) {
+      var k = (p.pdf ? 'pdf:' : '') + p.name.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true;
+    }).map(function (p) {
+      var was = fleet && (fleet.items || []).filter(function (it) { return (it.kind === 'pdf') === !!p.pdf && same(it.name, p.name); })[0];
+      var sameVer = was && cmpVer(was.ver, p.ver) === 0 && (was.when || 0) === (p.when || 0); // flags and notes belong to a release, so a new version starts clean
+      return { name: p.name, kind: p.pdf ? 'pdf' : 'html', folder: p.group, ver: p.ver || '', date: p.date || '', when: p.when || 0, required: !!(sameVer && was.required), both: /checklist/i.test(p.group + ' ' + p.name), notes: sameVer && was.notes || [] };
+    });
+    $('pubRows').textContent = '';
+    pubItems.forEach(function (it, i) {
+      var row = el('div', 'prow'), ph = el('div', 'ph'), left = el('span'), lab = el('label'), box = el('input', 'rq'), ta = el('textarea');
+      left.append(el('b', '', it.name + (it.kind === 'pdf' ? ' (PDF)' : '')), el('small', '', [it.ver ? 'Version ' + it.ver : '', it.date, it.folder].filter(Boolean).join(' \u00B7 ')));
+      box.type = 'checkbox'; box.checked = it.required; lab.append(box, 'Required');
+      ta.value = it.notes.join('\n'); ta.rows = 1; ta.placeholder = 'Notes, one per line'; ta.setAttribute('aria-label', 'Notes for ' + it.name);
+      ph.append(left, lab); row.append(ph, ta); $('pubRows').append(row);
+    });
+    $('pubMsg').textContent = plural(pubItems.length, 'program') + '.';
+    openBox($('pubBox'));
+  };
+  $('pubClose').onclick = function () { closeBox($('pubBox')); };
+  $('pubCopy').onclick = function () {
+    var text = pubText(), done = function () { $('pubMsg').textContent = 'Copied. Paste it in the chat.'; };
+    var old = function () { var ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { $('pubMsg').textContent = 'Not copied. Use Save as file.'; } ta.remove(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old); else old();
+  };
+  var pubUrl = null;
+  $('pubSave').onclick = function () {
+    if (pubUrl) URL.revokeObjectURL(pubUrl);
+    pubUrl = URL.createObjectURL(new Blob([pubText()], { type: 'application/json' }));
+    this.href = pubUrl; this.download = 'fleet-' + APP + '.json';
+    $('pubMsg').textContent = 'Saved. Attach it in the chat.';
+  };
+  $('pubSave').href = '#';
+
   function checkUpdate() {
     if (navigator.onLine === false || Date.now() - looked < 600000) return;
     looked = Date.now();
@@ -1528,7 +1758,7 @@
     } catch (e) {}
     location.reload();
   };
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { checkUpdate(); checkFleet(); } });
   // Coming back from another app, iPadOS sometimes keeps an old screen size and shows only the top half.
   // Setting the viewport again makes it measure the screen afresh.
   function refit() {
@@ -1547,6 +1777,10 @@
   $('library').hidden = false;
   render().catch(fail);
   checkUpdate();
+  // the list kept from the last time online is used at once, so the alerts also show in the aircraft
+  run('readonly', function (s, f) { return f.get('~fleet/' + APP); }).then(function (g) {
+    if (g && g.fleet && !fleet) { fleet = g.fleet; fleetAt = g.at; applyFleet(); draw(); }
+  }).catch(function () {}).then(checkFleet);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
