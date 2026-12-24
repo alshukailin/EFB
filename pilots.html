@@ -11,12 +11,31 @@
 <link rel="apple-touch-icon" href="icon-pilots.png?v=2">
 <link rel="icon" href="icon-pilots.png?v=2">
 <title>EFB Pilots</title>
+<script>
+// Theme colour and light/dark look, applied before the page is drawn so it never flashes the wrong colours.
+(function () {
+  var T = { maroon: ['#7b1c2c', '#5a1320', '#8a2232', '150,48,66', '90,19,32'], navy: ['#1f3a5f', '#14294a', '#2c5080', '52,92,150', '20,41,74'],
+    charcoal: ['#3d4046', '#27292d', '#53575f', '96,100,108', '39,41,45'] };
+  window.efbLook = function (ui) {
+    ui = ui || {};
+    var t = T[ui.theme] || T.maroon, root = document.documentElement, st = root.style;
+    var dark = ui.look === 'dark' || (ui.look !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    root.setAttribute('data-look', dark ? 'dark' : 'light');
+    root.setAttribute('data-text', ui.text === 'large' ? 'large' : 'std');
+    if (ui.lock) root.setAttribute('data-lock', ''); else root.removeAttribute('data-lock');
+    st.setProperty('--mar', dark ? t[2] : t[0]); st.setProperty('--mar2', t[1]);
+    st.setProperty('--side1', t[0]); st.setProperty('--side2', t[1]); st.setProperty('--g1', t[3]); st.setProperty('--g2', t[4]);
+    var meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = t[0];
+  };
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem('~efb-ui:' + document.title) || '{}'); } catch (e) {}
+  window.efbLook(saved);
+})();
+</script>
 <style>
-  :root { --bg:#f7f3ef; --surface:#fff; --ink:#2a1a1d; --muted:#7a6064; --line:#e4d7cf; --title:#1d1416; --mar:#7b1c2c; --mar2:#5a1320; --gold:#d6a738; --goldl:#f5ecd6; --chip:#5a1320; --bad:#c62828; --focus:#1d4ed8;
+  :root { --bg:#f7f3ef; --surface:#fff; --ink:#2a1a1d; --muted:#7a6064; --line:#e4d7cf; --title:#1d1416; --mar:#7b1c2c; --mar2:#5a1320; --side1:#7b1c2c; --side2:#5a1320; --g1:150,48,66; --g2:90,19,32; --gold:#d6a738; --goldl:#f5ecd6; --chip:var(--side2); --bad:#c62828; --focus:#1d4ed8;
     --head:-apple-system, system-ui, sans-serif; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#161012; --surface:#221a1c; --ink:#f1e7e8; --muted:#c2a7ab; --line:#3e2c30; --title:#f1e7e8; --mar:#8a2232; --goldl:#3a301c; --chip:#f1dfb0; --bad:#ff8a7a; --focus:#8db4ff; }
-  }
+  html[data-look="dark"] { --bg:#161012; --surface:#221a1c; --ink:#f1e7e8; --muted:#c2a7ab; --line:#3e2c30; --title:#f1e7e8; --goldl:#3a301c; --chip:#f1dfb0; --bad:#ff8a7a; --focus:#8db4ff; color-scheme:dark; }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
   html, body { margin:0; height:100%; }
@@ -27,7 +46,7 @@
   #side :focus-visible { outline-color:#fff; }
   #library { display:flex; flex-wrap:wrap; min-height:100vh; min-height:100dvh; }
   #side { flex:1 0 270px; max-width:300px; display:flex; flex-direction:column; gap:20px; color:#fff;
-    background:linear-gradient(160deg, #7b1c2c 0%, #5a1320 100%); border-right:4px solid var(--gold);
+    background:linear-gradient(160deg, var(--side1) 0%, var(--side2) 100%); border-right:4px solid var(--gold);
     padding:calc(env(safe-area-inset-top) + 28px) 16px calc(env(safe-area-inset-bottom) + 20px); }
   .brand { text-align:center; }
   #crest { display:block; width:88px; height:auto; margin:0 auto 10px; filter:drop-shadow(0 3px 6px #0006); }
@@ -37,7 +56,8 @@
   .mv:disabled { opacity:.3; }
   .srow { position:relative; display:flex; align-items:center; gap:10px; margin-top:6px; }
   #reorder, #selectBtn { flex:none; display:flex; align-items:center; justify-content:center; min-width:48px; height:48px; padding:0 12px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--mar2); font-weight:600; }
-  @media (prefers-color-scheme: dark) { #reorder, #selectBtn { color:var(--ink); } .star { color:var(--gold); } }
+  [data-look="dark"] #reorder, [data-look="dark"] #selectBtn { color:var(--ink); }
+  [data-look="dark"] .star { color:var(--gold); }
   .acts { flex:none; display:flex; align-items:center; gap:10px; }
   .star { flex:none; width:44px; height:44px; padding:0; border:0; background:none; color:#a8842f; display:flex; align-items:center; justify-content:center; }
   .star[aria-pressed="true"] svg { fill:currentColor; }
@@ -61,10 +81,10 @@
   #sortMenu button:disabled { opacity:.4; }
   .mcap { padding:10px 14px 2px; color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
   .msep { height:1px; margin:6px 0 0; background:var(--line); }
-  @media (prefers-color-scheme: dark) { #sortMenu button::before { color:var(--gold); } }
+  [data-look="dark"] #sortMenu button::before { color:var(--gold); }
   #list.tiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:14px; }
   .tiles .card { position:relative; flex-direction:column; align-items:stretch; gap:10px; height:100%; padding:0 0 12px; overflow:hidden; }
-  .tiles .mono { width:auto; height:70px; border:0; border-bottom:3px solid var(--gold); border-radius:0; background:linear-gradient(135deg, #7b1c2c 0%, #5a1320 100%); color:#fff; font-size:22px; }
+  .tiles .mono { width:auto; height:70px; border:0; border-bottom:3px solid var(--gold); border-radius:0; background:linear-gradient(135deg, var(--side1) 0%, var(--side2) 100%); color:#fff; font-size:22px; }
   .tiles .mono.pdf { font-size:18px; }
   .tiles .info { flex:1; padding:0 14px; }
   .tiles .acts { justify-content:space-between; padding:0 12px 0 6px; }
@@ -78,12 +98,13 @@
   .fold span:first-child { min-width:0; overflow-wrap:anywhere; }
   .fold .n { color:var(--gold); }
   .fold { background:rgba(255,255,255,.07); border:1px solid rgba(214,167,56,.32); }
-  .fold[aria-pressed="true"] { border-color:#f5ecd6; background:#f5ecd6; color:#5a1320; font-weight:600; }
-  .fold[aria-pressed="true"] .n { color:#5a1320; }
-  .tools { display:flex; flex-direction:column; gap:8px; }
-  .tools button { min-height:46px; border-radius:8px; border:1px solid var(--gold); background:#f5ecd6; color:#5a1320; font-weight:600; }
-  .tools #manage { background:none; color:#fff; border-color:#ffffff55; }
-  .tools #manage[aria-pressed="true"] { background:#0000003d; border-color:var(--gold); }
+  .fold[aria-pressed="true"] { border-color:#f5ecd6; background:#f5ecd6; color:var(--side2); font-weight:600; }
+  .fold[aria-pressed="true"] .n { color:var(--side2); }
+  /* the four actions sit in one row of icons, leaving the height for folders */
+  .tools { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+  .tools button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:0; min-height:56px; padding:4px 0;
+    border-radius:10px; border:1px solid rgba(214,167,56,.5); background:rgba(255,255,255,.07); color:#fff; font-size:11px; font-weight:600; }
+  .tools #manage[aria-pressed="true"] { background:#f5ecd6; border-color:#f5ecd6; color:var(--side2); }
   #pane { flex:999 1 430px; min-width:0; padding:calc(env(safe-area-inset-top) + 28px) 24px calc(env(safe-area-inset-bottom) + 40px); }
   .pk { color:var(--muted); font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; }
   h2 { margin:2px 0; color:var(--title); font:700 27px/1.15 var(--head); letter-spacing:.5px; text-transform:uppercase; overflow-wrap:anywhere; }
@@ -111,17 +132,58 @@
   }
   @media (max-width: 699px) {
     #side { max-width:none; border-right:0; border-bottom:4px solid var(--gold); }
-    #folders { flex-grow:0; } .tools { flex-direction:row; flex-wrap:wrap; } .tools button { flex:1 1 140px; }
+    #folders { flex-grow:0; }
     #pane { padding-top:20px; padding-left:16px; padding-right:16px; }
   }
   dialog { width:min(440px, calc(100vw - 40px)); padding:22px; border:1px solid var(--line); border-radius:16px; background:var(--surface); color:var(--ink); }
   dialog::backdrop { background:rgba(20,10,12,.55); }
-  #nameTitle { font:700 20px/1.25 var(--head); letter-spacing:0; text-transform:none; }
+  #nameTitle, #backupTitle, #setTitle { font:700 20px/1.25 var(--head); letter-spacing:0; text-transform:none; }
   #nameHelp { margin:8px 0 12px; color:var(--muted); }
   #nameIn { width:100%; height:48px; padding:0 14px; font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:10px; }
   .drow { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
   .drow button, .drow a { flex:1 1 auto; white-space:nowrap; display:flex; align-items:center; justify-content:center; min-height:48px; padding:0 16px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font-weight:600; text-decoration:none; }
   .drow #nameSave { background:var(--mar); border-color:var(--mar); color:#fff; }
+  #ver { margin-top:-8px; text-align:center; color:#e9d9a8; font-size:12px; }
+  #update { display:flex; align-items:center; gap:12px; margin:0 0 16px; padding:12px 14px; border:1px solid var(--gold); border-radius:12px; background:var(--goldl); color:var(--chip); font-weight:600; }
+  #update span { flex:1; min-width:0; }
+  #update button { flex:none; height:44px; padding:0 16px; border:0; border-radius:8px; background:var(--mar); color:#fff; font-weight:600; }
+  .badge { display:inline-block; margin-left:4px; padding:1px 8px; border-radius:999px; background:var(--mar); color:#fff; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; vertical-align:2px; }
+  #store { margin:16px 0 0; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+  #store p { margin:0 0 4px; }
+  #store .sub { font-size:15px; }
+  .brow { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  .brow button { flex:1 1 auto; min-height:46px; padding:0 16px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font-weight:600; }
+  .brow #backup, .drow #backupSave { background:var(--mar); border-color:var(--mar); color:#fff; }
+  #backupInfo { margin:8px 0 0; color:var(--muted); overflow-wrap:anywhere; }
+  #setBox { width:min(560px, calc(100vw - 40px)); max-height:calc(100vh - 40px); overflow:auto; -webkit-overflow-scrolling:touch; }
+  #setBox .mcap { margin-top:10px; }
+  .seg { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; padding:6px 0 4px; }
+  .seg.two { grid-template-columns:repeat(2, 1fr); }
+  .opt { display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:54px; padding:8px 0; border-top:1px solid var(--line); }
+  .mcap + .opt { border-top:0; }
+  .opt b { display:block; font-weight:600; }
+  .opt small { display:block; margin-top:1px; color:var(--muted); font-size:13px; }
+  .sw { flex:none; position:relative; width:52px; height:32px; padding:0; border:0; border-radius:16px; background:#8d7f79; }
+  .sw::after { content:""; position:absolute; top:3px; left:3px; width:26px; height:26px; border-radius:50%; background:#fff; box-shadow:0 1px 3px #0005; transition:left .15s; }
+  .sw[aria-checked="true"] { background:var(--mar); }
+  .sw[aria-checked="true"]::after { left:23px; }
+  #about { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; text-align:center; }
+  html[data-text="large"] .name { font-size:20px; }
+  html[data-text="large"] .sub { font-size:16px; }
+  html[data-text="large"] .fold { font-size:18px; }
+  html[data-lock] .del, html[data-lock] #selRemove { display:none; }
+  #frame.night iframe { filter:invert(1) hue-rotate(180deg); }
+  #remind { display:flex; align-items:center; gap:10px; margin:0 0 16px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface); font-weight:600; }
+  #remind span { flex:1; min-width:0; }
+  #remind button { flex:none; height:44px; padding:0 14px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); font-weight:600; }
+  #remind #remindGo { background:var(--mar); border-color:var(--mar); color:#fff; }
+  .seg button { min-width:0; display:flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:0 8px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font-weight:600; }
+  .seg button[aria-pressed="true"] { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+  .dot { flex:none; width:20px; height:20px; border-radius:50%; border:2px solid var(--gold); }
+  #setBox .mcap { padding-left:0; }
+  /* iPads older than iPadOS 15.4 have no built-in dialog, so the boxes are shown as plain panels there */
+  dialog:not([open]) { display:none; }
+  dialog.plain[open] { display:block; position:fixed; z-index:30; top:12%; left:50%; transform:translateX(-50%); box-shadow:0 0 0 100vmax rgba(20,10,12,.55); }
   #viewer { position:fixed; inset:0; background:#fff; }
   #viewer iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
   /* the floating menu button: it can be dragged to any corner, edge middle or the centre */
@@ -136,7 +198,7 @@
   .dock.drag { right:auto; bottom:auto; transform:none; transition:none; }
   #ctl { display:flex; align-items:center; gap:2px; padding:4px; border-radius:26px; border:1px solid #d6a738; color:#fff; transition:opacity .3s;
     /* deep glass maroon: mostly maroon, blurring what is behind it, with a soft shine on the top edge */
-    background:linear-gradient(180deg, rgba(150,48,66,.82), rgba(90,19,32,.86));
+    background:linear-gradient(180deg, rgba(var(--g1),.82), rgba(var(--g2),.86));
     -webkit-backdrop-filter:blur(18px) saturate(180%); backdrop-filter:blur(18px) saturate(180%);
     box-shadow:0 8px 24px rgba(42,26,29,.32), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -1px 0 rgba(0,0,0,.25); }
   #ctl[data-pos$="l"] { flex-direction:row-reverse; }
@@ -144,7 +206,7 @@
   #ctl #menu { color:#f5ecd6; letter-spacing:1px; }
   #ctl.idle { opacity:.45; }
   #peek { width:48px; height:44px; padding:0; border:0; background:none; display:flex; align-items:center; justify-content:center; }
-  #peek span { width:30px; height:6px; border-radius:3px; background:rgba(123,28,44,.55); border:1px solid rgba(214,167,56,.9); }
+  #peek span { width:30px; height:6px; border-radius:3px; background:rgba(var(--g2),.55); border:1px solid rgba(214,167,56,.9); }
 </style>
 </head>
 <body>
@@ -161,12 +223,16 @@
     <div class="flabel">Folders</div>
     <div id="folders"></div>
     <div class="tools">
-      <button type="button" id="add">+ Add files or ZIP</button>
-      <button type="button" id="addDir">+ Add folder</button>
-      <button type="button" id="manage" aria-pressed="false">Manage folders</button>
+      <button type="button" id="add" aria-label="Add files or ZIP" title="Add files or ZIP"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 12v6M9 15h6"/></svg>Files</button>
+      <button type="button" id="addDir" aria-label="Add folder" title="Add folder"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 11v5M9.5 13.5h5"/></svg>Folder</button>
+      <button type="button" id="manage" aria-label="Manage folders" title="Manage folders" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Manage</button>
+      <button type="button" id="settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
     </div>
+    <div id="ver"></div>
   </nav>
   <section id="pane">
+    <div id="update" role="status" hidden><span>A newer version of this app is ready.</span><button type="button" id="updateGo">Update now</button></div>
+    <div id="remind" role="status" hidden><span>No backup has been made for 30 days.</span><button type="button" id="remindGo">Back up now</button><button type="button" id="remindLater">Later</button></div>
     <div class="pk" id="paneKick">Library</div>
     <h2 id="paneTitle">All items</h2>
     <div id="paneCount"></div>
@@ -193,14 +259,23 @@
       <button type="button" id="selDone">Done</button>
     </div>
     <ul id="list"></ul>
-    <p id="nofav" hidden>No favourites yet. Tap the star on any item to keep it here.</p>
+    <p id="nofav" hidden></p>
     <div id="selacts" hidden>
       <button type="button" id="selFav"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4l5.9.8l-4.3 4.1l1 5.9L12 16.9l-5.2 2.8l1-5.9l-4.3-4.1l5.9-.8z"/></svg><span>Favourite</span></button>
       <button type="button" id="selRemove"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Remove</span></button>
     </div>
-    <p id="empty" hidden>Nothing added yet. Tap Add folder, or Add files or ZIP. What you add stays on this iPad and is not uploaded.</p>
+    <p id="empty" hidden>Nothing added yet. Tap Files or Folder at the bottom left to add your programs. What you add stays on this iPad and is not uploaded.</p>
     <div id="admin" hidden>
-      <p class="hint">Deleting here only removes the copy inside this app. To update a program, add it again under the same name.</p>
+      <div id="store">
+        <p id="storeSum"></p>
+        <p id="storeDev" class="sub"></p>
+        <p id="storeBak" class="sub"></p>
+        <div class="brow">
+          <button type="button" id="backup">Back up library</button>
+          <button type="button" id="restore">Restore from backup</button>
+        </div>
+      </div>
+      <p class="hint" id="adminHint"></p>
       <ul id="saved"></ul>
       <p id="none" hidden>Nothing saved yet.</p>
     </div>
@@ -208,6 +283,7 @@
   <!-- No "accept" filter: iPad Files can grey out .html files when one is set -->
   <input type="file" id="file" multiple hidden>
   <input type="file" id="dir" webkitdirectory multiple hidden>
+  <input type="file" id="restoreFile" hidden>
 </main>
 
 <dialog id="nameBox" aria-labelledby="nameTitle">
@@ -218,6 +294,38 @@
   <div class="drow">
     <button type="button" id="nameSave">Save</button>
     <button type="button" id="nameCancel">Cancel</button>
+  </div>
+</dialog>
+
+<dialog id="setBox" aria-labelledby="setTitle">
+  <h2 id="setTitle">Settings</h2>
+  <div class="mcap" id="lookCap">App Theme</div>
+  <div class="seg" id="looks" role="group" aria-labelledby="lookCap"></div>
+  <div class="mcap" id="themeCap">Colour</div>
+  <div class="seg" id="themes" role="group" aria-labelledby="themeCap"></div>
+  <div class="mcap">Display</div>
+  <div class="opt"><span id="sizeL"><b>Text Size</b><small>Size of the names in the lists</small></span></div>
+  <div class="seg two" id="sizes" role="group" aria-labelledby="sizeL"></div>
+  <div class="opt"><span id="nightL"><b>Night Reading</b><small>Dark pages for PDFs in low light</small></span><button type="button" class="sw" role="switch" aria-labelledby="nightL" data-k="night"></button></div>
+  <div class="mcap">Library</div>
+  <div class="opt"><span id="startL"><b>Open the App on</b><small>What you see first after launch</small></span></div>
+  <div class="seg" id="starts" role="group" aria-labelledby="startL"></div>
+  <div class="opt"><span id="focusL"><b>Focus View</b><small>Show favourites only, hide everything else</small></span><button type="button" class="sw" role="switch" aria-labelledby="focusL" data-k="focus"></button></div>
+  <div class="mcap">Protection</div>
+  <div class="opt"><span id="lockL"><b>Lock Library</b><small>Hides Delete and Remove, so nothing is lost by accident</small></span><button type="button" class="sw" role="switch" aria-labelledby="lockL" data-k="lock"></button></div>
+  <div class="opt"><span id="remindL"><b>Backup Reminder</b><small>Reminds you after 30 days without a backup</small></span><button type="button" class="sw" role="switch" aria-labelledby="remindL" data-k="remind"></button></div>
+  <div id="about"></div>
+  <div class="drow">
+    <button type="button" id="setClose">Done</button>
+  </div>
+</dialog>
+
+<dialog id="backupBox" aria-labelledby="backupTitle">
+  <h2 id="backupTitle">Preparing backup…</h2>
+  <p id="backupInfo"></p>
+  <div class="drow">
+    <a id="backupSave" hidden>Save backup file</a>
+    <button type="button" id="backupClose">Close</button>
   </div>
 </dialog>
 
@@ -273,12 +381,37 @@
 
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
+  // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
+  var BUILD = { n: 12, date: '24 December 2026' };
+  var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
-  function fail(e) { say('Not saved or changed: ' + (e && e.message || e)); }
+  function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
+  function closeBox(b) { if (b.showModal) { if (b.open) b.close(); } else b.removeAttribute('open'); }
+  function fail(e) {
+    say(e && e.name === 'QuotaExceededError' ? 'Not saved: there is not enough free space on this iPad. Free some space or delete a folder, then try again.'
+      : 'Not saved or changed: ' + (e && e.message || e));
+  }
 
   var all = [], progs = [], sel = null, admin = false, order = {}, sorting = false;
-  var prefs = { view: 'list', sort: 'order', fav: [] }, selecting = false, picked = {}, visible = [], canOrder = false;
-  var FAV = '\u2605'; // the Favourites row in the sidebar
+  function fresh() { return { view: 'list', sort: 'order', fav: [], recent: [], seen: {} }; }
+  var prefs = fresh(), selecting = false, picked = {}, visible = [], canOrder = false, first = true, busy = false;
+  var FAV = '\u2605', REC = '\u25F7'; // the Favourites and Recent rows in the sidebar
+  function same(a, b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); }
+  function day(t) { var d = new Date(t); return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+  // On a wide screen only the list scrolls; on a narrow one the whole page does.
+  function wide() { return matchMedia('(min-width: 700px)').matches; }
+  function getTop() { return wide() ? $('pane').scrollTop : document.scrollingElement.scrollTop; }
+  function setTop(y) { if (wide()) $('pane').scrollTop = y; else document.scrollingElement.scrollTop = y; }
+  // The folder and place you were at are remembered, so the app reopens where you left it.
+  var noting;
+  function remember() {
+    clearTimeout(noting);
+    noting = setTimeout(function () {
+      if ($('library').hidden || admin) return;
+      prefs.last = { sel: sel, top: Math.round(getTop()) };
+      savePrefs();
+    }, 400);
+  }
   function nice(x) { return x.replace(/\.[^.\/]+$/, '').replace(/_+/g, ' ').trim(); }
   function mono(g) {
     var w = g.split(/[^A-Za-z0-9]+/).filter(Boolean);
@@ -311,7 +444,9 @@
     ]).then(function (got) {
       var pages = got[0];
       order = (got[1] && got[1].order) || {};
-      prefs = Object.assign({ view: 'list', sort: 'order', fav: [] }, got[2] && got[2].prefs);
+      prefs = Object.assign(fresh(), got[2] && got[2].prefs);
+      var start = ui().start;
+      if (first) sel = start === 'fav' ? FAV : start === 'all' || !prefs.last || prefs.last.sel == null ? null : prefs.last.sel;
       all = pages.filter(function (p) { return !p.app || p.app === APP; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
       ready = null;
       // Folders saved by an earlier version get their PDF list filled in here, once.
@@ -329,7 +464,7 @@
         // Every HTML page and every PDF is an item; its first folder is the group it sits in.
         p.htmls.concat(p.docs || []).forEach(function (h) {
           var parts = h.split('/'), last = parts[parts.length - 1], main = /^index\.html?$/i.test(last);
-          progs.push({ id: p.id, path: h, added: p.added, pdf: isDoc.test(h), main: main,
+          progs.push({ id: p.id, path: h, added: (p.marks && p.marks[h]) || p.added, upd: p.upd === true || !!(p.upd && p.upd[h]), pdf: isDoc.test(h), main: main,
             name: main ? (parts.length > 1 ? parts[parts.length - 2].trim() : p.name) : nice(last),
             group: parts.length > 1 ? parts[0].trim() : p.name });
         });
@@ -340,12 +475,36 @@
         var v = version(p.name);
         if (v) { p.ver = v.ver; p.name = v.name; }
       });
+      // The key is the name without version and date. If two items in one saved folder share a name,
+      // the later ones also carry their path, so each has its own star and place.
+      var taken = {};
+      progs.slice().sort(function (a, b) { return (a.path || '').localeCompare(b.path || ''); }).forEach(function (p) {
+        var k = p.id + '|' + (p.pdf ? 'pdf:' : '') + p.name.toLowerCase();
+        p.k = taken[k] ? k + '|' + p.path : k;
+        taken[k] = 1;
+      });
+      if (first && prefs.ui) applyUi(false);
       sortProgs();
       draw();
+      if (first) { first = false; if (ui().start === 'last' && prefs.last && prefs.last.top) setTop(prefs.last.top); }
+      checkRemind();
     });
   }
+  // "New" or "Updated" shows for three days after an item is added, until it has been opened once.
+  function badge(p) {
+    if (!p.added || Date.now() - p.added > FRESH || (prefs.seen[pk(p)] || 0) >= p.added) return '';
+    return p.upd ? 'Updated' : 'New';
+  }
+  function isRec(p) { return prefs.recent.indexOf(key(p)) >= 0; }
+  function opened(p) {
+    var k = key(p), now = Date.now();
+    prefs.recent = [k].concat(prefs.recent.filter(function (x) { return x !== k; })).slice(0, 5);
+    Object.keys(prefs.seen).forEach(function (x) { if (now - prefs.seen[x] > KEEP) delete prefs.seen[x]; });
+    prefs.seen[pk(p)] = now;
+    savePrefs();
+  }
   // The order you choose inside each folder is remembered on this iPad. Until you choose, index.html comes first.
-  function key(p) { return p.id + '|' + (p.pdf ? 'pdf:' : '') + p.name.toLowerCase(); } // by name, so a new version keeps its place
+  function key(p) { return p.k; } // by name, so a new version keeps its place; set in render()
   function place(p) { var i = (order[p.group] || []).indexOf(key(p)); return i < 0 ? 1e6 : i; }
   function byOrder(a, b) { return a.group.localeCompare(b.group) || place(a) - place(b) || !!b.main - !!a.main || !!a.pdf - !!b.pdf || a.name.localeCompare(b.name); }
   function sortProgs() {
@@ -357,7 +516,7 @@
       return byOrder(a, b);
     });
   }
-  function viewKey() { return sel === null ? '*all' : sel === FAV ? '*fav' : sel; }
+  function viewKey() { return sel === null ? '*all' : sel === FAV ? '*fav' : sel === REC ? '*rec' : sel; }
   function vkey(p) { return key(p) + '|' + p.group; }
   function spot(list, p) { var at = list.indexOf(vkey(p)); return at < 0 ? 1e6 : at; }
   function move(p, step) {
@@ -389,28 +548,36 @@
   function chosen() { return visible.filter(function (p) { return picked[pk(p)]; }); }
   function draw() {
     var groups = {};
-    progs.forEach(function (p) { groups[p.group] = (groups[p.group] || 0) + 1; });
-    if (sel && sel !== FAV && !groups[sel]) sel = null;
-    var rows = [[null, 'All items', progs.length], [FAV, '\u2605 Favourites', progs.filter(isFav).length]]
+    var focus = ui().focus, pool = focus ? progs.filter(isFav) : progs; // Focus View leaves only the favourites
+    pool.forEach(function (p) { groups[p.group] = (groups[p.group] || 0) + 1; });
+    if (sel && sel !== FAV && sel !== REC && !groups[sel]) sel = null;
+    var rows = [[null, 'All items', pool.length], [FAV, '\u2605 Favourites', progs.filter(isFav).length], [REC, 'Recent', pool.filter(isRec).length]]
       .concat(Object.keys(groups).sort(function (a, b) { return a.localeCompare(b); }).map(function (n) { return [n, n, groups[n]]; }));
     $('folders').textContent = '';
     rows.forEach(function (g) {
       var b = el('button', 'fold'); b.type = 'button';
       b.append(el('span', '', g[1]), el('span', 'n', g[2]));
       b.setAttribute('aria-pressed', !admin && sel === g[0]);
-      b.onclick = function () { sel = g[0]; admin = false; sorting = false; selecting = false; picked = {}; $('search').value = ''; say(''); closeMenu(); draw(); };
+      b.onclick = function () {
+        sel = g[0]; admin = false; sorting = false; selecting = false; picked = {}; $('search').value = ''; say(''); closeMenu(); draw();
+        setTop(0); prefs.last = { sel: sel, top: 0 }; savePrefs(); // saved at once, in case a program is opened straight after
+        var again = $('folders').querySelector('[aria-pressed="true"]'); // the list was rebuilt, so put the focus back
+        if (again) again.focus({ preventScroll: true });
+      };
       $('folders').append(b);
     });
-    var q = $('search').value.trim().toLowerCase(), folder = !!sel && sel !== FAV;
-    var shown = progs.filter(function (p) {
-      return (!sel || (sel === FAV ? isFav(p) : p.group === sel)) &&
+    var q = $('search').value.trim().toLowerCase(), folder = !!sel && sel !== FAV && sel !== REC;
+    var shown = pool.filter(function (p) {
+      return (!sel || (sel === FAV ? isFav(p) : sel === REC ? isRec(p) : p.group === sel)) &&
         (!q || (p.name + ' ' + p.group + (p.ver ? ' v' + p.ver + ' version ' + p.ver : '') + ' ' + (p.date || '')).toLowerCase().includes(q));
     });
     // All items and Favourites each keep an order of their own
-    var mine = !folder && prefs.sort === 'order' && order[viewKey()];
+    var mine = !folder && sel !== REC && prefs.sort === 'order' && order[viewKey()];
     if (mine) shown.sort(function (a, b) { return spot(mine, a) - spot(mine, b); });
+    // Recent always runs from the last one opened
+    if (sel === REC) shown.sort(function (a, b) { return prefs.recent.indexOf(key(a)) - prefs.recent.indexOf(key(b)); });
     visible = shown;
-    canOrder = !admin && !q && shown.length > 1;
+    canOrder = !admin && !q && sel !== REC && shown.length > 1;
     if (!canOrder) sorting = false;
     if (admin || !shown.length) { selecting = false; picked = {}; }
     $('srow').hidden = admin || !progs.length || selecting;
@@ -423,9 +590,13 @@
     $('manage').setAttribute('aria-pressed', admin);
     $('admin').hidden = !admin; $('list').hidden = admin;
     $('empty').hidden = admin || progs.length > 0;
-    $('nofav').hidden = admin || sel !== FAV || shown.length > 0 || !!q;
-    $('paneKick').textContent = !admin && folder ? 'Folder' : 'Library';
-    $('paneTitle').textContent = admin ? 'Manage folders' : sel === FAV ? 'Favourites' : sel || 'All items';
+    $('nofav').hidden = admin || !progs.length || (sel !== FAV && sel !== REC && !(focus && !pool.length)) || shown.length > 0 || !!q;
+    $('nofav').textContent = focus && !pool.length ? 'Focus View is on and there are no favourites yet. Turn it off in Settings to see everything.'
+      : sel === REC ? 'Nothing opened yet. The last five items you open are kept here.' : 'No favourites yet. Tap the star on any item to keep it here.';
+    $('paneKick').textContent = (!admin && folder ? 'Folder' : 'Library') + (focus && !admin ? ' \u00B7 Focus View' : '');
+    $('adminHint').textContent = ui().lock ? 'The library is locked, so nothing can be deleted. Turn off Lock Library in Settings to delete.'
+      : 'Deleting here only removes the copy inside this app. To update a program, add it again under the same name.';
+    $('paneTitle').textContent = admin ? 'Manage folders' : sel === FAV ? 'Favourites' : sel === REC ? 'Recently opened' : sel || 'All items';
     $('paneCount').textContent = admin ? plural(all.length, 'saved item') : plural(shown.length, 'item');
     var n = chosen().length;
     $('selCount').textContent = n + ' selected';
@@ -435,7 +606,9 @@
     $('list').textContent = '';
     shown.forEach(function (p) {
       var li = el('li'), b = el(selecting ? 'button' : 'div', 'card'), info = el('span', 'info');
-      info.append(el('span', 'name', p.name));
+      var nm = el('span', 'name', p.name), tag = badge(p);
+      if (tag) nm.append(' ', el('span', 'badge', tag));
+      info.append(nm);
       var line = [p.ver ? 'Version ' + p.ver : '', p.date || '', folder ? '' : p.group].filter(Boolean).join(' \u00B7 ');
       if (line) info.append(el('span', 'sub', line));
       if (selecting) {
@@ -475,7 +648,7 @@
     all.forEach(function (p) {
       var li = el('li', 'row'), info = el('span', 'info'), d = el('button', 'del', 'Delete');
       info.append(el('span', 'name', p.name), el('span', 'sub', (p.entry ? 'Folder, ' + plural(p.count, 'file') + ', ' : 'Single page, ') +
-        size(p.entry ? p.bytes : p.html.length) + ', added ' + new Date(p.added).toLocaleDateString()));
+        size(p.entry ? p.bytes : p.html.length) + ', added ' + day(p.added)));
       d.type = 'button'; d.setAttribute('aria-label', 'Delete ' + p.name);
       d.onclick = function () {
         if (confirm('Delete "' + p.name + '" from this app? Your original files are not touched.'))
@@ -484,6 +657,17 @@
       li.append(info, d); $('saved').append(li);
     });
     $('none').hidden = all.length > 0;
+    if (admin) fillStore();
+  }
+  function fillStore() {
+    var bytes = all.reduce(function (n, p) { return n + (p.entry ? p.bytes : p.html.length); }, 0);
+    $('storeSum').textContent = 'Library: ' + plural(all.length, 'saved folder') + ', ' + size(bytes) + '.';
+    $('storeBak').textContent = prefs.backup ? 'Last backup: ' + day(prefs.backup) + '.' : 'No backup made yet.';
+    if (!navigator.storage || !navigator.storage.estimate) { $('storeDev').textContent = ''; return; }
+    Promise.all([navigator.storage.estimate(), navigator.storage.persisted ? navigator.storage.persisted() : false]).then(function (r) {
+      var room = r[0].quota ? 'Room left for this app on this iPad: about ' + size(Math.max(0, r[0].quota - (r[0].usage || 0))) + '. ' : '';
+      $('storeDev').textContent = room + (r[1] ? 'This storage is protected from automatic clearing.' : 'iPadOS has not confirmed that this storage is protected, so keep a backup.');
+    }).catch(function () {});
   }
   $('search').oninput = draw;
   $('manage').onclick = function () { admin = !admin; draw(); };
@@ -533,10 +717,50 @@
   $('selRemove').onclick = function () {
     var items = chosen();
     if (!confirm('Remove ' + plural(items.length, 'item') + ' from this app? Your original files are not touched.')) return;
-    removeItems(items).then(function () { endSelect(); return render(); }).then(function () { say(plural(items.length, 'item') + ' removed.'); }).catch(fail);
+    removeItems(items).then(function () { endSelect(); return render(); }).then(function () {
+      say(plural(items.length, 'item') + ' removed' + (cleared ? ', with ' + plural(cleared, 'file') + ' that only ' + (items.length === 1 ? 'it' : 'they') + ' used.' : '.'));
+    }).catch(fail);
   };
   // Take single items out of a saved folder; when nothing is left to open, the whole folder goes.
+  var cleared = 0, isText = /\.(html?|xhtml|js|mjs|css|json|svg|xml|txt|csv|md|webmanifest)$/i;
+  // Files that only the removed pages used. A file goes only when a removed page names it
+  // (directly or through its scripts and styles) and nothing that stays names it.
+  async function orphans(rec, gone, keep) {
+    var keys = await run('readonly', function (s, f) { return f.getAllKeys(range(rec.id)); });
+    var others = keys.map(function (k) { return k.slice(rec.id.length + 1); }).filter(function (x) { return gone.indexOf(x) < 0 && keep.indexOf(x) < 0; });
+    if (!others.length) return [];
+    var texts = {}, blind = false;
+    async function text(path) {
+      if (!(path in texts)) {
+        texts[path] = '';
+        if (isText.test(path)) {
+          var got = await run('readonly', function (s, f) { return f.get(rec.id + '/' + path); });
+          if (got && got.data.byteLength > 8e6) blind = true; // too large to read through, so nothing is assumed
+          else if (got) texts[path] = new TextDecoder().decode(got.data);
+        }
+      }
+      return texts[path];
+    }
+    async function reach(roots) {
+      var seen = {}, todo = roots.slice();
+      while (todo.length) {
+        var t = await text(todo.pop());
+        if (!t) continue;
+        others.forEach(function (o) {
+          var b = o.split('/').pop();
+          if (!seen[o] && (t.indexOf(b) >= 0 || t.indexOf(encodeURI(b)) >= 0)) { seen[o] = 1; todo.push(o); }
+        });
+      }
+      return seen;
+    }
+    var kept = await reach(keep);
+    if (blind) return [];
+    var dead = await reach(gone);
+    if (blind) return [];
+    return Object.keys(dead).filter(function (o) { return !kept[o]; });
+  }
   async function removeItems(items) {
+    cleared = 0;
     var byId = {};
     items.forEach(function (p) { (byId[p.id] = byId[p.id] || []).push(p.path); });
     for (var id of Object.keys(byId)) {
@@ -548,8 +772,10 @@
         await run('readwrite', function (s, f) { if (rec.entry) f.delete(range(id)); return s.delete(id); });
         continue;
       }
+      var extra = await orphans(rec, gone, htmls.concat(docs));
+      cleared += extra.length;
       await run('readwrite', function (s, f) {
-        gone.forEach(function (x) {
+        gone.concat(extra).forEach(function (x) {
           var k = id + '/' + x, q = f.get(k);
           q.onsuccess = function () { if (q.result) { rec.bytes -= q.result.data.byteLength; rec.count--; f.delete(k); } };
         });
@@ -561,11 +787,21 @@
   var crest = $('crest');
   crest.onload = function () { crest.hidden = false; };
   if (crest.complete && crest.naturalWidth) crest.hidden = false;
-  function size(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function size(b) { return b > 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
   function range(k) { return IDBKeyRange.bound(k + '/', k + '/\uffff'); }
   var isHtml = /\.(html?|xhtml)$/i, isDoc = /\.pdf$/i;
 
-  // files: [{ path, data: ArrayBuffer }]
+  // files: [{ path, size, get() -> ArrayBuffer }]; each file is read only when it is written
+  var BIG = 48 * 1048576, PART = 24 * 1048576;
+  function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  // After a large folder is saved under a new id, its stars, order and Recent entries follow it.
+  async function moveKeys(a, b) {
+    var swap = function (k) { return k.indexOf(a + '|') === 0 ? b + k.slice(a.length) : k; };
+    prefs.fav = prefs.fav.map(swap); prefs.recent = prefs.recent.map(swap);
+    var seen = {}; Object.keys(prefs.seen).forEach(function (k) { seen[swap(k)] = prefs.seen[k]; }); prefs.seen = seen;
+    Object.keys(order).forEach(function (g) { order[g] = order[g].map(swap); });
+    await run('readwrite', function (s, f) { f.put({ key: '~order/' + APP, order: order }); return f.put({ key: '~prefs/' + APP, prefs: prefs }); });
+  }
   async function saveFolder(name, files) {
     files = files.filter(function (f) { return !/(^|\/)(__MACOSX\/|\.DS_Store$|\._)/.test(f.path); });
     files.forEach(function (f) { f.path = f.path.replace(/\\/g, '/').replace(/^(\.?\/)+/, '').normalize('NFC'); });
@@ -581,18 +817,60 @@
     });
     var docs = files.map(function (f) { return f.path; }).filter(function (x) { return isDoc.test(x); }).sort(function (a, b) { return a.localeCompare(b); });
     if (!htmls.length && !docs.length) throw new Error('"' + name + '" has no HTML or PDF file inside, so there is nothing to open.');
-    var all = await run('readonly', function (s) { return s.getAll(); });
-    var old = all.find(function (p) { return p.name === name && p.entry && (!p.app || p.app === APP); });
-    var key = old ? old.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    await run('readwrite', function (s, f) {
-      f.delete(range(key));
-      files.forEach(function (x) { f.put({ key: key + '/' + x.path, data: x.data }); });
-      return s.put({ app: APP, id: key, name: name, entry: htmls[0] || docs[0], htmls: htmls, docs: docs,
-        count: files.length, bytes: files.reduce(function (n, x) { return n + x.data.byteLength; }, 0), added: Date.now() });
-    });
+    var saved = await run('readonly', function (s) { return s.getAll(); });
+    var old = saved.find(function (p) { return same(p.name, name) && p.entry && (!p.app || p.app === APP); });
+    if (old) {
+      var was = label(old.entry), now = label(htmls[0] || docs[0]);
+      if (!confirm('"' + old.name + '" is already saved.\n\nSaved now: ' + (was.text || 'no version in the file name') + ', added ' + day(old.added) +
+        '\nNew copy: ' + (now.text || 'no version in the file name') + '\n\nReplace the saved folder with the new copy?')) return '"' + old.name + '" was left as it is. ';
+      name = old.name;
+    }
+    var total = files.reduce(function (n, x) { return n + (x.size || 0); }, 0), bytes = 0;
+    var rec = function (id) { return { app: APP, id: id, name: name, entry: htmls[0] || docs[0], htmls: htmls, docs: docs, count: files.length, bytes: bytes, added: Date.now(), upd: !!old }; };
+    if (total <= BIG) {
+      // small enough to save in one step, which either happens completely or not at all
+      var key = old ? old.id : newId(), datas = [];
+      for (var x of files) { var d = await x.get(); datas.push(d); bytes += d.byteLength; }
+      await run('readwrite', function (s, f) {
+        f.delete(range(key));
+        files.forEach(function (x, i) { f.put({ key: key + '/' + x.path, data: datas[i] }); });
+        return s.put(rec(key));
+      });
+    } else {
+      // a large folder is written in parts under a new id; the saved copy is only swapped out once all of it is in
+      var nid = newId(), batch = [], held = 0;
+      var flush = function () {
+        var now = batch; batch = []; held = 0;
+        return run('readwrite', function (s, f) { now.forEach(function (b) { f.put(b); }); });
+      };
+      try {
+        for (var y of files) {
+          var part = await y.get();
+          batch.push({ key: nid + '/' + y.path, data: part }); held += part.byteLength; bytes += part.byteLength;
+          if (held >= PART) { await flush(); say('Saving\u2026 ' + Math.min(99, Math.round(bytes / total * 100)) + '%'); }
+        }
+        await flush();
+        await run('readwrite', function (s, f) {
+          if (old) { f.delete(range(old.id)); s.delete(old.id); }
+          return s.put(rec(nid));
+        });
+      } catch (e) {
+        await run('readwrite', function (s, f) { f.delete(range(nid)); }).catch(function () {});
+        throw e;
+      }
+      if (old) await moveKeys(old.id, nid);
+    }
     return '"' + name + '" saved with ' + files.length + (files.length === 1 ? ' file. ' : ' files. ');
   }
 
+  // The name, version and date that a file name carries
+  function label(path) {
+    var n = nice(path.split('/').pop()), d = dated(n);
+    if (d) n = d.name;
+    var v = version(n);
+    if (v) n = v.name;
+    return { name: n, text: [v ? 'version ' + v.ver : '', d ? d.date : ''].filter(Boolean).join(', ') };
+  }
   function cleanName(file) {
     var n = nice(file), d = dated(n);
     if (d) n = d.name;
@@ -606,23 +884,49 @@
       $('nameList').textContent = '';
       Object.keys(names).sort().forEach(function (n) { var o = document.createElement('option'); o.value = n; $('nameList').append(o); });
       input.value = guess;
-      function finish(value) { box.onclose = null; if (box.open) box.close(); done(value); }
+      function finish(value) { box.onclose = null; closeBox(box); done(value); }
       $('nameSave').onclick = function () { var v = input.value.replace(/[\\/]/g, '-').trim(); if (v) finish(v); else input.focus(); };
       $('nameCancel').onclick = function () { finish(null); };
       input.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('nameSave').click(); } };
       box.onclose = function () { done(null); }; // closed with Escape
-      box.showModal(); input.focus(); input.select();
+      openBox(box); input.focus(); input.select();
     });
   }
   // Chosen files go into the named folder. If that folder exists they are added to it,
   // replacing only files with the same name; everything else in the folder stays.
   async function addToFolder(name, files) {
     var saved = await run('readonly', function (s) { return s.getAll(); });
-    var old = saved.find(function (p) { return p.name === name && p.entry && (!p.app || p.app === APP); });
+    var old = saved.find(function (p) { return same(p.name, name) && p.entry && (!p.app || p.app === APP); });
     if (!old) return saveFolder(name, files);
-    var replaced = 0;
+    var replaced = 0, stamp = Date.now();
     files.forEach(function (f) { f.path = f.path.replace(/\\/g, '/').split('/').pop().normalize('NFC'); });
+    for (var one of files) one.data = await one.get();
+    // A new version usually has a new file name, so look for the older copy by its name without version and date.
+    var here = (await run('readonly', function (s, f) { return f.getAllKeys(range(old.id)); })).map(function (k) { return k.slice(old.id.length + 1); });
+    var exact = [], older = [];
+    files.forEach(function (x) {
+      if (here.indexOf(x.path) >= 0) { exact.push(x.path); return; }
+      var pdf = isDoc.test(x.path);
+      if (!pdf && !isHtml.test(x.path)) return;
+      var mine = label(x.path);
+      here.forEach(function (h) {
+        if (h.indexOf('/') < 0 && (pdf ? isDoc.test(h) : isHtml.test(h)) && same(label(h).name, mine.name) &&
+          older.every(function (o) { return o.old !== h; })) older.push({ old: h, was: label(h), now: mine });
+      });
+    });
+    if (exact.length || older.length) {
+      var lines = older.map(function (o) { return '\u2022 ' + o.now.name + ': ' + (o.was.text || 'saved copy') + ' \u2192 ' + (o.now.text || 'new copy'); })
+        .concat(exact.map(function (p) { return '\u2022 ' + p + ' (same file name)'; }));
+      if (!confirm('Already in "' + old.name + '":\n\n' + lines.join('\n') + '\n\nReplace with the new copy?')) return 'Nothing was added. ';
+    }
+    old.marks = old.marks || {};
+    if (old.upd !== true) old.upd = old.upd || {};
     await run('readwrite', function (s, f) {
+      older.forEach(function (o) {
+        var k = old.id + '/' + o.old, q = f.get(k);
+        q.onsuccess = function () { if (q.result) { old.bytes -= q.result.data.byteLength; old.count--; replaced++; f.delete(k); } };
+        delete old.marks[o.old];
+      });
       files.forEach(function (x) {
         var k = old.id + '/' + x.path, q = f.get(k);
         q.onsuccess = function () {
@@ -630,6 +934,8 @@
           old.bytes += x.data.byteLength;
           f.put({ key: k, data: x.data });
         };
+        old.marks[x.path] = stamp;
+        if (old.upd !== true && (exact.indexOf(x.path) >= 0 || older.some(function (o) { return same(o.now.name, label(x.path).name); }))) old.upd[x.path] = 1;
       });
     });
     var keys = await run('readonly', function (s, f) { return f.getAllKeys(range(old.id)); });
@@ -640,26 +946,119 @@
     old.docs = paths.filter(function (x) { return isDoc.test(x); }).sort(function (a, b) { return a.localeCompare(b); });
     old.entry = old.htmls[0] || old.docs[0];
     await run('readwrite', function (s) { return s.put(old); });
-    return plural(files.length, 'file') + ' added to "' + name + '"' + (replaced ? ', ' + replaced + ' of them replacing an older copy' : '') + '. ';
+    return plural(files.length, 'file') + ' added to "' + old.name + '"' + (replaced ? ', ' + replaced + ' of them replacing an older copy' : '') + '. ';
   }
-  async function unzip(buf) {
+  function unzip(buf) {
     var v = new DataView(buf), n = buf.byteLength, e = n - 22, out = [];
     while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
     if (e < 0) throw new Error('This ZIP file could not be read.');
     var count = v.getUint16(e + 10, true), at = v.getUint32(e + 16, true);
     if (count === 0xffff || at === 0xffffffff) throw new Error('This ZIP file is too large for the viewer.');
+    function entry(path, from, len, how, full) {
+      return { path: path, size: full, get: async function () {
+        var raw = buf.slice(from, from + len);
+        if (!how) return raw;
+        if (window.DecompressionStream) {
+          try { return await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(); } catch (err) {}
+        }
+        return inflate(new Uint8Array(raw), full).buffer; // iPadOS 15 and 16.0 to 16.3
+      } };
+    }
     for (var i = 0; i < count; i++) {
-      var flags = v.getUint16(at + 8, true), how = v.getUint16(at + 10, true), len = v.getUint32(at + 20, true);
+      var flags = v.getUint16(at + 8, true), how = v.getUint16(at + 10, true), len = v.getUint32(at + 20, true), full = v.getUint32(at + 24, true);
       var nl = v.getUint16(at + 28, true), xl = v.getUint16(at + 30, true), cl = v.getUint16(at + 32, true), loc = v.getUint32(at + 42, true);
       var path = new TextDecoder().decode(new Uint8Array(buf, at + 46, nl));
       at += 46 + nl + xl + cl;
       if (/[\/\\]$/.test(path)) continue;
       if (flags & 1) throw new Error('This ZIP file has a password. Unzip it first.');
-      var from = loc + 30 + v.getUint16(loc + 26, true) + v.getUint16(loc + 28, true), data = buf.slice(from, from + len);
-      if (how === 8) data = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
-      else if (how) throw new Error('This ZIP file uses a format the viewer cannot read.');
-      out.push({ path: path, data: data });
+      if (how && how !== 8) throw new Error('This ZIP file uses a format the viewer cannot read.');
+      out.push(entry(path, loc + 30 + v.getUint16(loc + 26, true) + v.getUint16(loc + 28, true), len, how, full));
     }
+    return out;
+  }
+  // Unpacks "deflate" data, the kind the Files app writes when it compresses a folder.
+  function inflate(src, size) {
+    var out = new Uint8Array(size), op = 0, ip = 0, hold = 0, have = 0;
+    var bad = function () { return new Error('This ZIP file is damaged and could not be unpacked.'); };
+    function bits(n) {
+      var val = hold;
+      while (have < n) { if (ip >= src.length) throw bad(); val |= src[ip++] << have; have += 8; }
+      hold = val >>> n; have -= n;
+      return val & ((1 << n) - 1);
+    }
+    function table(lens, from, n) {
+      var count = new Uint16Array(16), offs = new Uint16Array(16), sym = new Uint16Array(n), i;
+      for (i = 0; i < n; i++) count[lens[from + i]]++;
+      count[0] = 0;
+      for (i = 1; i < 15; i++) offs[i + 1] = offs[i] + count[i];
+      for (i = 0; i < n; i++) if (lens[from + i]) sym[offs[lens[from + i]]++] = i;
+      return { count: count, sym: sym };
+    }
+    function decode(h) {
+      var code = 0, first = 0, index = 0;
+      for (var len = 1; len <= 15; len++) {
+        code |= bits(1);
+        var c = h.count[len];
+        if (code - c < first) return h.sym[index + (code - first)];
+        index += c; first += c; first <<= 1; code <<= 1;
+      }
+      throw bad();
+    }
+    var LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258], LX = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+    var DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577], DX = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+    var ORD = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15], fixed = null, last, type, i;
+    do {
+      last = bits(1); type = bits(2);
+      if (type === 0) {
+        hold = 0; have = 0;
+        if (ip + 4 > src.length) throw bad();
+        var n = src[ip] | src[ip + 1] << 8; ip += 4;
+        if (ip + n > src.length || op + n > size) throw bad();
+        out.set(src.subarray(ip, ip + n), op); ip += n; op += n;
+        continue;
+      }
+      if (type === 3) throw bad();
+      var lit, dist;
+      if (type === 1) {
+        if (!fixed) {
+          var fl = new Uint8Array(320);
+          for (i = 0; i < 144; i++) fl[i] = 8;
+          for (; i < 256; i++) fl[i] = 9;
+          for (; i < 280; i++) fl[i] = 7;
+          for (; i < 288; i++) fl[i] = 8;
+          for (i = 288; i < 318; i++) fl[i] = 5;
+          fixed = [table(fl, 0, 288), table(fl, 288, 30)];
+        }
+        lit = fixed[0]; dist = fixed[1];
+      } else {
+        var nlen = bits(5) + 257, ndist = bits(5) + 1, ncode = bits(4) + 4, cl = new Uint8Array(19), lens = new Uint8Array(320);
+        for (i = 0; i < ncode; i++) cl[ORD[i]] = bits(3);
+        var ch = table(cl, 0, 19);
+        for (i = 0; i < nlen + ndist;) {
+          var sym = decode(ch), rep = 0, prev = 0;
+          if (sym < 16) { lens[i++] = sym; continue; }
+          if (sym === 16) { if (!i) throw bad(); prev = lens[i - 1]; rep = 3 + bits(2); }
+          else if (sym === 17) rep = 3 + bits(3);
+          else rep = 11 + bits(7);
+          if (i + rep > nlen + ndist) throw bad();
+          while (rep--) lens[i++] = prev;
+        }
+        lit = table(lens, 0, nlen); dist = table(lens, nlen, ndist);
+      }
+      for (;;) {
+        var s = decode(lit);
+        if (s < 256) { if (op >= size) throw bad(); out[op++] = s; continue; }
+        if (s === 256) break;
+        s -= 257;
+        if (s >= 29) throw bad();
+        var run = LB[s] + bits(LX[s]), ds = decode(dist);
+        if (ds >= 30) throw bad();
+        var back = DB[ds] + bits(DX[ds]);
+        if (back > op || op + run > size) throw bad();
+        while (run--) { out[op] = out[op - back]; op++; }
+      }
+    } while (!last);
+    if (op !== size) throw bad();
     return out;
   }
 
@@ -673,42 +1072,54 @@
   }
 
   function read(files) {
-    return Promise.all(files.map(async function (f) { return { path: f.webkitRelativePath || f.name, data: await f.arrayBuffer() }; }));
+    return files.map(function (f) { return { path: f.webkitRelativePath || f.name, size: f.size, get: function () { return f.arrayBuffer(); } }; });
   }
   $('add').onclick = function () { $('file').click(); };
   $('addDir').onclick = function () { $('dir').click(); };
-  $('file').onchange = async function () {
-    var files = Array.from(this.files), text = '';
-    this.value = '';
-    if (!files.length) return;
-    say('Saving…');
+  async function take(files, wantedFolder) {
+    var text = '';
+    if (!files.length || busy) return;
+    busy = true;
+    say('Saving\u2026');
     try {
       var zips = files.filter(function (f) { return /\.zip$/i.test(f.name); });
       var rest = files.filter(function (f) { return !zips.includes(f); });
-      for (var z of zips) text += await saveFolder(z.name.replace(/\.zip$/i, ''), await unzip(await z.arrayBuffer()));
+      for (var z of zips) text += await saveFolder(z.name.replace(/\.zip$/i, ''), unzip(await z.arrayBuffer()));
       if (rest.length) {
         var first = rest.find(function (f) { return /^index\.html?$/i.test(f.name); }) || rest.find(function (f) { return isHtml.test(f.name); }) ||
           rest.find(function (f) { return isDoc.test(f.name); });
         if (!first) throw new Error('No HTML or PDF file was selected.');
         // suggest the folder that is open, else the file's own name without its version and date
-        var guess = sel && sel !== FAV && sel !== 'Single files' ? sel : cleanName(first.name);
+        var guess = sel && sel !== FAV && sel !== REC && sel !== 'Single files' ? sel : cleanName(first.name);
         var name = await askName(guess);
         if (name === null) text += 'Nothing was added. ';
-        else text += await addToFolder(name, await read(rest));
+        else text += await addToFolder(name, read(rest));
       }
+      if (wantedFolder) text += 'This iPad gives the app loose files, not a whole folder. For a program with folders inside it, compress the folder in the Files app and add the ZIP.';
       say(text);
     } catch (e) { fail(e); }
+    busy = false;
     render().catch(fail);
+  }
+  $('file').onchange = function () {
+    var files = Array.from(this.files);
+    this.value = '';
+    take(files, false);
   };
   $('dir').onchange = async function () {
     var files = Array.from(this.files);
     this.value = '';
-    if (!files.length) return;
-    say('Saving…');
+    if (!files.length || busy) return;
+    // Older iPads (before iPadOS 18) cannot hand over a folder: the picker returns loose files with no folder name.
+    // Those are saved under a name you choose, instead of all landing in one folder called "Folder".
+    if (!files.some(function (f) { return (f.webkitRelativePath || '').indexOf('/') > 0; })) { take(files, true); return; }
+    busy = true;
+    say('Saving\u2026');
     try {
-      var top = (files[0].webkitRelativePath || '').split('/')[0] || 'Folder';
-      say(await saveFolder(top, await read(files)));
+      var top = files[0].webkitRelativePath.split('/')[0] || 'Folder';
+      say(await saveFolder(top, read(files)));
     } catch (e) { fail(e); }
+    busy = false;
     render().catch(fail);
   };
   function menu(open) {
@@ -718,14 +1129,17 @@
     clearTimeout(timer);
     timer = setTimeout(function () { if (open) menu(false); else $('ctl').classList.add('idle'); }, open ? 6000 : 2000);
   }
+  var keepTop = 0;
   async function view(pageId, start, item) {
     if (start) {
       // Folders are served by sw.js, so it has to be running first.
       var ready = 'serviceWorker' in navigator && await Promise.race([
         navigator.serviceWorker.ready, new Promise(function (ok) { setTimeout(ok, 8000); })]);
-      if (!ready) { say('Folders need sw.js. Check that it is uploaded next to index.html, then reopen this app.'); return; }
+      if (!ready) { say('This program could not be opened yet. Close the app, open it again, and try once more.'); return; }
     }
+    if (!$('library').hidden) { keepTop = getTop(); if (!admin) prefs.last = { sel: sel, top: Math.round(keepTop) }; }
     current = pageId; entry = start; curItem = item || null;
+    if (item) opened(item); else savePrefs();
     var f = document.createElement('iframe');
     f.title = 'Saved page';
     f.allow = 'camera; microphone; geolocation; fullscreen; autoplay; accelerometer; gyroscope; magnetometer; clipboard-read; clipboard-write; web-share';
@@ -734,6 +1148,7 @@
     $('frame').replaceChildren(f);
     $('library').hidden = true; $('viewer').hidden = false; $('ctl').hidden = false; $('peek').hidden = true; dock(prefs.ctl);
     document.body.classList.add('viewing');
+    $('frame').classList.toggle('night', !!(item && item.pdf && ui().night));
     menu(false);
   }
   $('menu').onclick = function () { menu($('back').hidden); };
@@ -779,10 +1194,183 @@
     $('frame').replaceChildren(); // removing the page also stops its camera
     $('viewer').hidden = true; $('library').hidden = false;
     document.body.classList.remove('viewing');
+    draw(); setTop(keepTop); // Recent and the New marks may have changed
   };
+
+  // ---- backup: the whole library, its order and favourites, and what the programs saved, in one file
+  var MAGIC = 'EFBBAK1\n', bakUrl = null;
+  $('backupClose').onclick = function () { closeBox($('backupBox')); };
+  $('backup').onclick = async function () {
+    var a = $('backupSave');
+    $('backupTitle').textContent = 'Preparing backup\u2026'; $('backupInfo').textContent = ''; a.hidden = true;
+    if (bakUrl) { URL.revokeObjectURL(bakUrl); bakUrl = null; }
+    openBox($('backupBox'));
+    try {
+      var list = [], parts = [], at = 0, done = 0;
+      var total = all.reduce(function (n, p) { return n + (p.entry ? p.bytes : 0); }, 0) || 1;
+      for (var p of all) {
+        if (!p.entry) continue;
+        var keys = await run('readonly', function (s, f) { return f.getAllKeys(range(p.id)); });
+        for (var k of keys) {
+          var rec = await run('readonly', function (s, f) { return f.get(k); });
+          if (!rec) continue;
+          list.push({ key: k, at: at, size: rec.data.byteLength }); parts.push(new Blob([rec.data]));
+          at += rec.data.byteLength; done += rec.data.byteLength;
+          $('backupTitle').textContent = 'Preparing backup\u2026 ' + Math.min(99, Math.round(done / total * 100)) + '%';
+        }
+      }
+      var local = {};
+      try { for (var i = 0; i < localStorage.length; i++) local[localStorage.key(i)] = localStorage.getItem(localStorage.key(i)); } catch (e) {}
+      var head = new TextEncoder().encode(JSON.stringify({ app: APP, made: Date.now(), build: BUILD.n, pages: all, files: list, order: order, prefs: prefs, local: local }));
+      var len = new Uint8Array(4); new DataView(len.buffer).setUint32(0, head.length, true);
+      var blob = new Blob([MAGIC, len, head].concat(parts), { type: 'application/octet-stream' });
+      bakUrl = URL.createObjectURL(blob);
+      a.href = bakUrl; a.download = document.title + ' backup ' + day(Date.now()) + '.efbbackup'; a.hidden = false;
+      a.onclick = function () { prefs.backup = Date.now(); savePrefs(); fillStore(); checkRemind(); };
+      $('backupTitle').textContent = 'Backup ready';
+      $('backupInfo').textContent = plural(all.length, 'folder') + ', ' + size(blob.size) + '. Tap Save backup file and keep it in the Files app. ' +
+        'To bring it back on this or another iPad, use Restore from backup.';
+      a.focus();
+    } catch (e) {
+      $('backupTitle').textContent = 'Backup not made';
+      $('backupInfo').textContent = String(e && e.message || e);
+    }
+  };
+  $('restore').onclick = function () { $('restoreFile').click(); };
+  $('restoreFile').onchange = async function () {
+    var file = this.files[0];
+    this.value = '';
+    if (!file || busy) return;
+    busy = true;
+    try {
+      var text = await restoreBackup(file);
+      await render();
+      say(text);
+    } catch (e) { fail(e); }
+    busy = false;
+  };
+  async function restoreBackup(file) {
+    var top = await file.slice(0, 12).arrayBuffer();
+    if (top.byteLength < 12 || new TextDecoder().decode(top.slice(0, 8)) !== MAGIC) throw new Error('that is not an EFB backup file.');
+    var n = new DataView(top).getUint32(8, true), base = 12 + n, h;
+    try { h = JSON.parse(new TextDecoder().decode(await file.slice(12, base).arrayBuffer())); } catch (e) { throw new Error('the backup file is damaged.'); }
+    if (!h || !Array.isArray(h.pages) || !Array.isArray(h.files)) throw new Error('the backup file is damaged.');
+    if (h.app !== APP) throw new Error('that backup was made by the other EFB app, so it cannot be restored in this one.');
+    var end = h.files.reduce(function (m, f) { return Math.max(m, f.at + f.size); }, 0);
+    if (base + end > file.size) throw new Error('the backup file is incomplete.');
+    var pages = h.pages.filter(function (p) { return p && typeof p.id === 'string' && typeof p.name === 'string'; });
+    if (!confirm('Restore ' + plural(pages.length, 'folder') + ' from the backup made on ' + day(h.made) + '?\n\n' +
+      'Folders with the same name are replaced by the backup copy. Other folders stay as they are.')) return 'Nothing was restored.';
+    say('Restoring\u2026');
+    var saved = await run('readonly', function (s) { return s.getAll(); });
+    var wasEmpty = !saved.some(function (x) { return !x.app || x.app === APP; });
+    for (var p of pages) {
+      p.app = APP;
+      var olds = saved.filter(function (x) { return (!x.app || x.app === APP) && !!x.entry === !!p.entry && (x.id === p.id || same(x.name, p.name)); });
+      var mine = h.files.filter(function (f) { return f.key.indexOf(p.id + '/') === 0; }), batch = [], held = 0;
+      var flush = function () {
+        var now = batch; batch = []; held = 0;
+        return run('readwrite', function (s, f) { now.forEach(function (b) { f.put(b); }); });
+      };
+      await run('readwrite', function (s, f) {
+        olds.forEach(function (o) { if (o.entry) f.delete(range(o.id)); s.delete(o.id); });
+        if (p.entry) f.delete(range(p.id));
+      });
+      for (var m of mine) {
+        var d = await file.slice(base + m.at, base + m.at + m.size).arrayBuffer();
+        batch.push({ key: m.key, data: d }); held += d.byteLength;
+        if (held >= PART) await flush();
+      }
+      await flush();
+      await run('readwrite', function (s) { return s.put(p); });
+    }
+    // Order and favourites: taken whole on an empty app, otherwise added to what is here.
+    var bp = h.prefs || {}, bo = h.order || {};
+    if (wasEmpty) { order = bo; prefs = Object.assign(fresh(), bp, prefs.ctl ? { ctl: prefs.ctl } : {}); delete prefs.last; }
+    else {
+      Object.keys(bo).forEach(function (k) { if (!order[k]) order[k] = bo[k]; });
+      (bp.fav || []).forEach(function (k) { if (prefs.fav.indexOf(k) < 0) prefs.fav.push(k); });
+    }
+    await run('readwrite', function (s, f) { f.put({ key: '~order/' + APP, order: order }); return f.put({ key: '~prefs/' + APP, prefs: prefs }); });
+    // What the programs themselves saved is put back only where this iPad has nothing, so newer entries are never overwritten.
+    try { Object.keys(h.local || {}).forEach(function (k) { if (k.indexOf('~efb') && localStorage.getItem(k) === null) localStorage.setItem(k, h.local[k]); }); } catch (e) {}
+    applyUi(false);
+    return plural(pages.length, 'folder') + ' restored from the backup of ' + day(h.made) + '.';
+  }
+
+  // ---- settings: theme colour and light or dark look
+  var THEMES = [['maroon', 'Maroon', '#7b1c2c'], ['navy', 'Navy', '#1f3a5f'], ['charcoal', 'Charcoal', '#3d4046']];
+  var LOOKS = [['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']];
+  var SEGS = [['looks', LOOKS, 'look'], ['themes', THEMES, 'theme'], ['sizes', [['std', 'Standard'], ['large', 'Large']], 'text'],
+    ['starts', [['last', 'Last Place'], ['all', 'All Items'], ['fav', 'Favourites']], 'start']];
+  function ui() { return Object.assign({ theme: 'maroon', look: 'auto', text: 'std', night: false, start: 'last', focus: false, lock: false, remind: true }, prefs.ui); }
+  function applyUi(keep) {
+    var u = ui();
+    window.efbLook(u);
+    try { localStorage.setItem('~efb-ui:' + document.title, JSON.stringify(u)); } catch (e) {}
+    if (keep) savePrefs();
+    SEGS.forEach(function (row) {
+      $(row[0]).textContent = '';
+      row[1].forEach(function (o) {
+        var b = el('button'); b.type = 'button';
+        if (o[2]) { var dot = el('span', 'dot'); dot.style.background = o[2]; b.append(dot); }
+        b.append(o[1]);
+        b.setAttribute('aria-pressed', u[row[2]] === o[0]);
+        b.onclick = function () {
+          prefs.ui = ui(); prefs.ui[row[2]] = o[0]; applyUi(true);
+          Array.from($(row[0]).children).filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; })[0].focus();
+        };
+        $(row[0]).append(b);
+      });
+    });
+    Array.from(document.querySelectorAll('#setBox .sw')).forEach(function (b) {
+      b.setAttribute('aria-checked', !!u[b.dataset.k]);
+      b.onclick = function () { prefs.ui = ui(); prefs.ui[b.dataset.k] = !prefs.ui[b.dataset.k]; applyUi(true); draw(); checkRemind(); };
+    });
+    $('about').textContent = 'App version ' + BUILD.n + ' \u00B7 ' + BUILD.date;
+  }
+  // A reminder when the library has gone 30 days without a backup
+  var later = false;
+  function checkRemind() {
+    var u = ui(), now = Date.now();
+    if (all.length && !prefs.since) { prefs.since = now; savePrefs(); }
+    $('remind').hidden = later || !u.remind || !all.length || now - Math.max(prefs.backup || 0, prefs.since || now) < 30 * 864e5;
+  }
+  $('remindLater').onclick = function () { later = true; checkRemind(); };
+  $('remindGo').onclick = function () { later = true; checkRemind(); admin = true; draw(); $('backup').click(); };
+  $('settings').onclick = function () { applyUi(false); openBox($('setBox')); };
+  $('setClose').onclick = function () { closeBox($('setBox')); $('settings').focus(); };
+  (function () { // follow the iPad when it switches between light and dark by itself
+    var mq = matchMedia('(prefers-color-scheme: dark)'), again = function () { window.efbLook(ui()); };
+    if (mq.addEventListener) mq.addEventListener('change', again); else if (mq.addListener) mq.addListener(again);
+  })();
+
+  // ---- updates: look for a newer copy of this app on the web and offer it, instead of waiting for a second launch
+  var newer = null, looked = 0;
+  function checkUpdate() {
+    if (navigator.onLine === false || Date.now() - looked < 600000) return;
+    looked = Date.now();
+    fetch(location.pathname + '?t=' + looked, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var m = /var BUILD = \{ n: (\d+)/.exec(t);
+      if (m && +m[1] > BUILD.n) { newer = t; $('update').hidden = false; }
+    }).catch(function () {});
+  }
+  $('updateGo').onclick = async function () {
+    try {
+      var name = (await caches.keys()).filter(function (x) { return x.indexOf('html-viewer-') === 0; })[0];
+      if (name && newer) await (await caches.open(name)).put(location.origin + location.pathname,
+        new Response(newer, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+    } catch (e) {}
+    location.reload();
+  };
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
+  $('pane').addEventListener('scroll', remember, { passive: true });
+  addEventListener('scroll', remember, { passive: true });
+  $('ver').textContent = 'App version ' + BUILD.n + ' \u00B7 ' + BUILD.date;
 
   $('library').hidden = false;
   render().catch(fail);
+  checkUpdate();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();

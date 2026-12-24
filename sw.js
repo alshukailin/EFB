@@ -1,6 +1,6 @@
 // Serves the folders saved in HTML Viewer, and keeps the viewer working offline.
 // This file is required: upload it next to acm.html and pilots.html.
-const CACHE = 'html-viewer-4';
+const CACHE = 'html-viewer-5';
 const SCOPE = self.registration.scope, PROGRAMS = SCOPE + 'p/';
 const TYPES = {
   html:'text/html; charset=utf-8', htm:'text/html; charset=utf-8', xhtml:'application/xhtml+xml',
@@ -43,6 +43,81 @@ function split(url) {
   return i < 0 ? [rest, ''] : [rest.slice(0, i), rest.slice(i + 1)];
 }
 const plain = p => { try { p = decodeURIComponent(p); } catch (e) {} return p.normalize('NFC'); };
+// Each program keeps its own saved data. All programs live at one web address, so without this two programs
+// that used the same storage name would overwrite each other. The small script below is added to every saved
+// HTML page: it gives the page a "localStorage" that is private to its folder. Data saved before this existed
+// stays readable by every program until that program changes or removes it.
+function shim(g) {
+  try {
+    var raw = window.localStorage, P = 'efb:' + g + ':', GONE = '\u0000efb-removed';
+    var plain = function (k) { return k.indexOf('efb:') !== 0 && k.indexOf('~efb') !== 0; };
+    var get = function (k) {
+      k = String(k);
+      var v = raw.getItem(P + k);
+      if (v !== null) return v === GONE ? null : v;
+      return plain(k) ? raw.getItem(k) : null;
+    };
+    var set = function (k, v) { raw.setItem(P + String(k), String(v)); };
+    var del = function (k) {
+      k = String(k);
+      if (plain(k) && raw.getItem(k) !== null) raw.setItem(P + k, GONE); else raw.removeItem(P + k);
+    };
+    var keys = function () {
+      var out = [], mine = {}, i, k;
+      for (i = 0; i < raw.length; i++) {
+        k = raw.key(i);
+        if (k.indexOf(P) === 0) { mine[k.slice(P.length)] = 1; if (raw.getItem(k) !== GONE) out.push(k.slice(P.length)); }
+      }
+      for (i = 0; i < raw.length; i++) { k = raw.key(i); if (plain(k) && !mine[k]) out.push(k); }
+      return out;
+    };
+    var api = {
+      getItem: get, setItem: set, removeItem: del,
+      clear: function () { keys().forEach(del); },
+      key: function (i) { var k = keys()[i]; return k === undefined ? null : k; }
+    };
+    var has = Object.prototype.hasOwnProperty;
+    var box = new Proxy({}, {
+      get: function (t, k) {
+        if (k === 'length') return keys().length;
+        if (typeof k !== 'string') return undefined;
+        if (has.call(api, k)) return api[k];
+        var v = get(k);
+        return v === null ? undefined : v;
+      },
+      set: function (t, k, v) { set(k, v); return true; },
+      has: function (t, k) { return k === 'length' || has.call(api, k) || (typeof k === 'string' && get(k) !== null); },
+      deleteProperty: function (t, k) { del(k); return true; },
+      ownKeys: function () { return keys(); },
+      getOwnPropertyDescriptor: function (t, k) {
+        var v = typeof k === 'string' ? get(k) : null;
+        return v === null ? undefined : { value: v, writable: true, enumerable: true, configurable: true };
+      }
+    });
+    Object.defineProperty(window, 'localStorage', { configurable: true, get: function () { return box; } });
+  } catch (e) {}
+}
+async function group(id, path) {
+  const parts = path.split('/');
+  if (parts.length > 1) return parts[0].trim().toLowerCase();
+  const d = await db();
+  try { const p = await ask(d.transaction('pages').objectStore('pages').get(id)); return (p && p.name || id).trim().toLowerCase(); }
+  finally { d.close(); }
+}
+function withShim(buf, g) {
+  let t;
+  try { t = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { return buf; } // not UTF-8: leave the page untouched
+  const tag = '<script>(' + shim + ')(' + JSON.stringify(g).replace(/</g, '\\u003c') + ')</' + 'script>';
+  const m = /<head(\s[^>]*)?>/i.exec(t) || /<html(\s[^>]*)?>/i.exec(t) || /<!doctype[^>]*>/i.exec(t);
+  const at = m ? m.index + m[0].length : 0;
+  return new TextEncoder().encode(t.slice(0, at) + tag + t.slice(at)).buffer;
+}
+async function serve(f, req, id, path) {
+  if (/\.x?html?$/i.test(f.key) && !req.headers.get('range')) {
+    try { f = { key: f.key, data: withShim(f.data, await group(id, path || f.key.slice(id.length + 1))) }; } catch (e) {}
+  }
+  return reply(f, req);
+}
 function reply(f, req) {
   const ext = f.key.split('.').pop().toLowerCase(), size = f.data.byteLength;
   const headers = { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': 'no-store', 'Accept-Ranges': 'bytes' };
@@ -68,7 +143,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   if (url.startsWith(PROGRAMS)) {
     const [id, path] = split(url);
-    e.respondWith(find(id, plain(path)).then(f => f ? reply(f, req) :
+    e.respondWith(find(id, plain(path)).then(f => f ? serve(f, req, id) :
       new Response('Not found in this folder: ' + plain(path), { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })));
     return;
   }
@@ -77,20 +152,18 @@ self.addEventListener('fetch', e => {
     const [id, from] = split(ref), want = plain(new URL(url).pathname.slice(1)), first = plain(from).split('/');
     // look at the top of what was saved, then at the top of the program's own folder
     e.respondWith(find(id, want).then(f => f || (first.length > 1 ? find(id, first[0] + '/' + want) : null))
-      .then(f => f ? reply(f, req) : fetch(req)));
+      .then(f => f ? serve(f, req, id) : fetch(req)));
     return;
   }
-  const bare = url.split(/[?#]/)[0];
-  if (bare.startsWith(SCOPE) && /^[^/]+\.png$/.test(bare.slice(SCOPE.length))) { // crest and icons, kept for offline
-    e.respondWith(fetch(req).then(r => {
-      if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(bare, copy))); }
-      return r;
-    }).catch(() => caches.match(bare).then(m => m || Response.error())));
-    return;
-  }
-  if (req.mode !== 'navigate' || !(bare === SCOPE || /^[^/]+\.html$/.test(bare.slice(SCOPE.length)))) return;
-  e.respondWith(fetch(req).then(r => {
-    if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(bare, copy))); }
-    return r;
-  }).catch(() => caches.match(bare).then(m => m || Response.error())));
+  const bare = url.split(/[?#]/)[0], name = bare.startsWith(SCOPE) ? bare.slice(SCOPE.length) : '/';
+  const page = req.mode === 'navigate' && (name === '' || /^[^/]+\.html$/.test(name));
+  if (!page && !/^[^/]+\.png$/.test(name)) return;
+  // The app itself, the crest and the icons: the saved copy is used at once, so the app opens straight away
+  // with a weak connection or none. A newer copy is fetched behind it and used from the next launch.
+  const update = fetch(bare, { cache: 'no-cache' }).then(r =>
+    r.ok ? caches.open(CACHE).then(c => c.put(bare, r.clone())).then(() => r) : r);
+  e.respondWith(caches.match(bare).then(m => {
+    if (m) { e.waitUntil(update.catch(() => {})); return m; }
+    return update;
+  }).catch(() => Response.error()));
 });
