@@ -1,0 +1,155 @@
+{
+ "app": "pilots",
+ "made": 1798144902669,
+ "items": [
+  {
+   "name": "Cabin Pressurization Calculator",
+   "kind": "html",
+   "folder": "Cabin Pressurization ",
+   "ver": "1.0",
+   "date": "17 DEC 26",
+   "when": 1797465600000,
+   "required": false,
+   "both": false,
+   "notes": []
+  },
+  {
+   "name": "ORF130J-1CL-1 Checklist Viewer",
+   "kind": "html",
+   "folder": "Checklist",
+   "ver": "1.0",
+   "date": "17 DEC 26",
+   "when": 1797465600000,
+   "required": false,
+   "both": true,
+   "notes": []
+  },
+  {
+   "name": "ORF130J-1CL-1 User Guide",
+   "kind": "pdf",
+   "folder": "Checklist",
+   "ver": "1.0",
+   "date": "23 DEC 26",
+   "when": 1797984000000,
+   "required": false,
+   "both": true,
+   "notes": []
+  },
+  {
+   "name": "NavLog Editor",
+   "kind": "html",
+   "folder": "Navlog Editor ",
+   "ver": "4.12",
+   "date": "14 DEC 26",
+   "when": 1797206400000,
+   "required": false,
+   "both": false,
+   "notes": []
+  },
+  {
+   "name": "OPC Form 004",
+   "kind": "html",
+   "folder": "OPC Form",
+   "ver": "1.0",
+   "date": "18 DEC 26",
+   "when": 1797552000000,
+   "required": false,
+   "both": false,
+   "notes": []
+  },
+  {
+   "name": "OPC FORM 004",
+   "kind": "pdf",
+   "folder": "OPC Form",
+   "ver": "",
+   "date": "",
+   "when": 0,
+   "required": false,
+   "both": false,
+   "notes": []
+  },
+  {
+   "name": "Overseas Flights Log",
+   "kind": "html",
+   "folder": "Overseas Flights Log",
+   "ver": "1.0",
+   "date": "22 DEC 26",
+   "when": 1797897600000,
+   "required": false,
+   "both": false,
+   "notes": []
+  },
+  {
+   "name": "PIC Planning Requirements",
+   "kind": "html",
+   "folder": "PIC Planning Req.",
+   "ver": "1.0",
+   "date": "22 DEC 26",
+   "when": 1797897600000,
+   "required": false,
+   "both": false,
+   "notes": []
+  },
+  {
+   "name": "RBG Form",
+   "kind": "pdf",
+   "folder": "Route Briefing Guide",
+   "ver": "",
+   "date": "",
+   "when": 0,
+   "required": false,
+   "both": false,
+   "notes": []
+  },
+  {
+   "name": "Route Briefing Guide",
+   "kind": "html",
+   "folder": "Route Briefing Guide",
+   "ver": "1.4",
+   "date": "24 DEC 26",
+   "when": 1798070400000,
+   "required": true,
+   "both": false,
+   "notes": [
+    "Navigation Data Alert added",
+    "Airports Editor added",
+    "Data updated to AIRAC 2613"
+   ]
+  },
+  {
+   "name": "OPS720 SOP",
+   "kind": "html",
+   "folder": "SIM Profiles",
+   "ver": "",
+   "date": "",
+   "when": 0,
+   "required": false,
+   "both": false,
+   "notes": []
+  },
+  {
+   "name": "ORF130J-1CL-1 Viewer",
+   "kind": "html",
+   "folder": "SIM Profiles",
+   "ver": "",
+   "date": "",
+   "when": 0,
+   "required": false,
+   "both": false,
+   "notes": []
+  },
+  {
+   "name": "SIM Training Profiles",
+   "kind": "html",
+   "folder": "SIM Profiles",
+   "ver": "1.0",
+   "date": "18 DEC 26",
+   "when": 1797552000000,
+   "required": false,
+   "both": false,
+   "notes": [
+    "The update include bug fixes"
+   ]
+  }
+ ]
+}
