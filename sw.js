@@ -1,6 +1,8 @@
 // Serves the folders saved in HTML Viewer, and keeps the viewer working offline.
 // This file is required: upload it next to acm.html and pilots.html.
-const CACHE = 'html-viewer-5';
+const CACHE = 'html-viewer-6';
+// The PDF viewer page and the PDF.js library it uses. Saved when the app is installed, so PDFs open offline.
+const PDF = ["pdf.html", "pdfjs/iccs/CGATS001Compat-v2-micro.icc", "pdfjs/pdf.min.mjs", "pdfjs/pdf.worker.min.mjs", "pdfjs/standard_fonts/FoxitDingbats.pfb", "pdfjs/standard_fonts/FoxitFixed.pfb", "pdfjs/standard_fonts/FoxitFixedBold.pfb", "pdfjs/standard_fonts/FoxitFixedBoldItalic.pfb", "pdfjs/standard_fonts/FoxitFixedItalic.pfb", "pdfjs/standard_fonts/FoxitSerif.pfb", "pdfjs/standard_fonts/FoxitSerifBold.pfb", "pdfjs/standard_fonts/FoxitSerifBoldItalic.pfb", "pdfjs/standard_fonts/FoxitSerifItalic.pfb", "pdfjs/standard_fonts/FoxitSymbol.pfb", "pdfjs/standard_fonts/LiberationSans-Bold.ttf", "pdfjs/standard_fonts/LiberationSans-BoldItalic.ttf", "pdfjs/standard_fonts/LiberationSans-Italic.ttf", "pdfjs/standard_fonts/LiberationSans-Regular.ttf", "pdfjs/wasm/jbig2.wasm", "pdfjs/wasm/jbig2_nowasm_fallback.js", "pdfjs/wasm/openjpeg.wasm", "pdfjs/wasm/openjpeg_nowasm_fallback.js", "pdfjs/wasm/qcms_bg.wasm"];
 const SCOPE = self.registration.scope, PROGRAMS = SCOPE + 'p/';
 const TYPES = {
   html:'text/html; charset=utf-8', htm:'text/html; charset=utf-8', xhtml:'application/xhtml+xml',
@@ -131,7 +133,7 @@ function reply(f, req) {
   return new Response(f.data, { headers });
 }
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(['acm.html', 'pilots.html', 'crest.png'].map(u =>
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(['acm.html', 'pilots.html', 'crest.png'].concat(PDF).map(u =>
     c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -157,7 +159,7 @@ self.addEventListener('fetch', e => {
   }
   const bare = url.split(/[?#]/)[0], name = bare.startsWith(SCOPE) ? bare.slice(SCOPE.length) : '/';
   const page = req.mode === 'navigate' && (name === '' || /^[^/]+\.html$/.test(name));
-  if (!page && !/^[^/]+\.png$/.test(name)) return;
+  if (!page && !/^[^/]+\.png$/.test(name) && !name.startsWith('pdfjs/')) return;
   // The app itself, the crest and the icons: the saved copy is used at once, so the app opens straight away
   // with a weak connection or none. A newer copy is fetched behind it and used from the next launch.
   const update = fetch(bare, { cache: 'no-cache' }).then(r =>

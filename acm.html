@@ -172,7 +172,6 @@
   html[data-text="large"] .sub { font-size:16px; }
   html[data-text="large"] .fold { font-size:18px; }
   html[data-lock] .del, html[data-lock] #selRemove { display:none; }
-  #frame.night iframe { filter:brightness(.55); }
   #remind { display:flex; align-items:center; gap:10px; margin:0 0 16px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface); font-weight:600; }
   #remind span { flex:1; min-width:0; }
   #remind button { flex:none; height:44px; padding:0 14px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); font-weight:600; }
@@ -308,7 +307,6 @@
   <div class="mcap">Display</div>
   <div class="opt"><span id="sizeL"><b>Text Size</b><small>Size of the names in the lists</small></span></div>
   <div class="seg two" id="sizes" role="group" aria-labelledby="sizeL"></div>
-  <div class="opt"><span id="nightL"><b>Night Reading</b><small>Dims PDFs for low light, colours stay true</small></span><button type="button" class="sw" role="switch" aria-labelledby="nightL" data-k="night"></button></div>
   <div class="mcap">Library</div>
   <div class="opt"><span id="startL"><b>Open the App on</b><small>What you see first after launch</small></span></div>
   <div class="seg" id="starts" role="group" aria-labelledby="startL"></div>
@@ -384,7 +382,7 @@
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'acm', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
-  var BUILD = { n: 14, date: '24 December 2026' };
+  var BUILD = { n: 15, date: '24 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -1164,11 +1162,14 @@
       f.srcdoc = '<!DOCTYPE html><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;min-height:100%;background:#1a1416}' +
         'img{display:block;margin:0 auto;max-width:100%;max-height:100vh;cursor:zoom-in}img.full{max-width:none;max-height:none;cursor:zoom-out}</style>' +
         '<img src="' + addr.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '" alt="" onclick="this.classList.toggle(\'full\')">';
+    } else if (item && item.pdf) {
+      // PDFs are shown by the app's own viewer page (pdf.html): every page, fitted to the width.
+      // Night reading is a button on that page's bar. The PDF file itself is never changed.
+      f.src = 'pdf.html?file=' + encodeURIComponent(addr);
     } else f.src = addr;
     $('frame').replaceChildren(f);
     $('library').hidden = true; $('viewer').hidden = false; $('ctl').hidden = false; $('peek').hidden = true; dock(prefs.ctl);
     document.body.classList.add('viewing');
-    $('frame').classList.toggle('night', !!(item && item.pdf && ui().night));
     menu(false);
   }
   $('menu').onclick = function () { menu($('back').hidden); };
@@ -1323,7 +1324,7 @@
   var LOOKS = [['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']];
   var SEGS = [['looks', LOOKS, 'look'], ['themes', THEMES, 'theme'], ['sizes', [['std', 'Standard'], ['large', 'Large']], 'text'],
     ['starts', [['last', 'Last Place'], ['all', 'All Items'], ['fav', 'Favourites']], 'start']];
-  function ui() { return Object.assign({ theme: 'maroon', look: 'auto', text: 'std', night: false, start: 'last', focus: false, lock: false, remind: true }, prefs.ui); }
+  function ui() { return Object.assign({ theme: 'maroon', look: 'auto', text: 'std', start: 'last', focus: false, lock: false, remind: true }, prefs.ui); }
   function applyUi(keep) {
     var u = ui();
     window.efbLook(u);
