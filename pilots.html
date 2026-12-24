@@ -192,7 +192,7 @@
   .prow .ph { display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .prow b { font-weight:600; } .prow small { display:block; color:var(--muted); font-size:13px; }
   .prow label { display:flex; align-items:center; gap:8px; flex:none; font-size:14px; font-weight:600; }
-  .prow textarea { display:block; width:100%; margin-top:8px; min-height:44px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); font:inherit; font-size:15px; resize:vertical; }
+  .prow textarea { display:block; width:100%; margin-top:8px; min-height:44px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); font:inherit; font-size:15px; line-height:1.4; resize:none; overflow:hidden; }
   #pubMsg { min-height:20px; margin:8px 0 0; color:var(--muted); font-size:15px; }
   .drow #pubCopy { background:var(--mar); border-color:var(--mar); color:#fff; }
   #store { margin:16px 0 0; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
@@ -471,7 +471,7 @@
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
-  var BUILD = { n: 22, date: '25 December 2026' };
+  var BUILD = { n: 23, date: '25 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -1724,6 +1724,8 @@
     closeBox($('pinBox')); $('pinIn').value = '';
     publish();
   };
+  // a notes box is as tall as its lines, so every note can be seen without scrolling inside it
+  function fitNotes(ta) { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; }
   function publish() {
     var seen = {};
     pubItems = progs.filter(listed).sort(function (a, b) { return a.group.localeCompare(b.group) || a.name.localeCompare(b.name); }).filter(function (p) {
@@ -1740,9 +1742,11 @@
       box.type = 'checkbox'; box.checked = it.required; lab.append(box, 'Required');
       ta.value = it.notes.join('\n'); ta.rows = 1; ta.placeholder = 'Notes, one per line'; ta.setAttribute('aria-label', 'Notes for ' + it.name);
       ph.append(left, lab); row.append(ph, ta); $('pubRows').append(row);
+      ta.oninput = function () { fitNotes(ta); };
     });
     $('pubMsg').textContent = plural(pubItems.length, 'program') + '.';
     openBox($('pubBox'));
+    Array.from(document.querySelectorAll('#pubRows textarea')).forEach(fitNotes); // once the window is on screen, so the heights can be measured
   };
   $('pubClose').onclick = function () { closeBox($('pubBox')); };
   $('pubCopy').onclick = function () {
