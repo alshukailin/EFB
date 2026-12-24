@@ -382,7 +382,7 @@
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
-  var BUILD = { n: 12, date: '24 December 2026' };
+  var BUILD = { n: 13, date: '24 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -462,9 +462,9 @@
       all.forEach(function (p) {
         if (!p.entry) { progs.push({ id: p.id, path: null, added: p.added, name: nice(p.name), group: 'Single files' }); return; }
         // Every HTML page and every PDF is an item; its first folder is the group it sits in.
-        p.htmls.concat(p.docs || []).forEach(function (h) {
+        p.htmls.concat(p.docs || [], p.pics || []).forEach(function (h) {
           var parts = h.split('/'), last = parts[parts.length - 1], main = /^index\.html?$/i.test(last);
-          progs.push({ id: p.id, path: h, added: (p.marks && p.marks[h]) || p.added, upd: p.upd === true || !!(p.upd && p.upd[h]), pdf: isDoc.test(h), main: main,
+          progs.push({ id: p.id, path: h, added: (p.marks && p.marks[h]) || p.added, upd: p.upd === true || !!(p.upd && p.upd[h]), pdf: isDoc.test(h), pic: isPic.test(h), main: main,
             name: main ? (parts.length > 1 ? parts[parts.length - 2].trim() : p.name) : nice(last),
             group: parts.length > 1 ? parts[0].trim() : p.name });
         });
@@ -479,7 +479,7 @@
       // the later ones also carry their path, so each has its own star and place.
       var taken = {};
       progs.slice().sort(function (a, b) { return (a.path || '').localeCompare(b.path || ''); }).forEach(function (p) {
-        var k = p.id + '|' + (p.pdf ? 'pdf:' : '') + p.name.toLowerCase();
+        var k = p.id + '|' + (p.pdf ? 'pdf:' : p.pic ? 'img:' : '') + p.name.toLowerCase();
         p.k = taken[k] ? k + '|' + p.path : k;
         taken[k] = 1;
       });
@@ -609,7 +609,7 @@
       var nm = el('span', 'name', p.name), tag = badge(p);
       if (tag) nm.append(' ', el('span', 'badge', tag));
       info.append(nm);
-      var line = [p.ver ? 'Version ' + p.ver : '', p.date || '', folder ? '' : p.group].filter(Boolean).join(' \u00B7 ');
+      var line = [p.ver ? 'Version ' + p.ver : '', p.date || ''].filter(Boolean).join(' \u00B7 '); // version and date only; the folder is in the sidebar
       if (line) info.append(el('span', 'sub', line));
       if (selecting) {
         b.type = 'button'; b.dataset.k = pk(p);
@@ -620,7 +620,7 @@
           draw(); refocus('.card', pk(p));
         };
       }
-      b.append(el('span', p.pdf ? 'mono pdf' : 'mono', p.pdf ? 'PDF' : mono(p.group)), info);
+      b.append(el('span', p.pdf || p.pic ? 'mono pdf' : 'mono', p.pdf ? 'PDF' : p.pic ? 'IMG' : mono(p.group)), info);
       if (sorting) {
         [[-1, '\u25B2', 'up'], [1, '\u25BC', 'down']].forEach(function (m) {
           var a = el('button', 'mv', m[1]), at = shown.indexOf(p) + m[0];
@@ -768,11 +768,12 @@
       if (!rec) continue;
       var htmls = rec.entry ? rec.htmls.filter(function (h) { return gone.indexOf(h) < 0; }) : [];
       var docs = rec.entry ? (rec.docs || []).filter(function (h) { return gone.indexOf(h) < 0; }) : [];
-      if (!htmls.length && !docs.length) {
+      var pics = rec.entry ? (rec.pics || []).filter(function (h) { return gone.indexOf(h) < 0; }) : [];
+      if (!htmls.length && !docs.length && !pics.length) {
         await run('readwrite', function (s, f) { if (rec.entry) f.delete(range(id)); return s.delete(id); });
         continue;
       }
-      var extra = await orphans(rec, gone, htmls.concat(docs));
+      var extra = await orphans(rec, gone, htmls.concat(docs, pics));
       cleared += extra.length;
       await run('readwrite', function (s, f) {
         gone.concat(extra).forEach(function (x) {
@@ -780,7 +781,7 @@
           q.onsuccess = function () { if (q.result) { rec.bytes -= q.result.data.byteLength; rec.count--; f.delete(k); } };
         });
       });
-      rec.htmls = htmls; rec.docs = docs; rec.entry = htmls[0] || docs[0];
+      rec.htmls = htmls; rec.docs = docs; rec.pics = pics; rec.entry = htmls[0] || docs[0] || pics[0];
       await run('readwrite', function (s) { return s.put(rec); });
     }
   }
@@ -789,7 +790,7 @@
   if (crest.complete && crest.naturalWidth) crest.hidden = false;
   function size(b) { return b > 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
   function range(k) { return IDBKeyRange.bound(k + '/', k + '/\uffff'); }
-  var isHtml = /\.(html?|xhtml)$/i, isDoc = /\.pdf$/i;
+  var isHtml = /\.(html?|xhtml)$/i, isDoc = /\.pdf$/i, isPic = /\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i;
 
   // files: [{ path, size, get() -> ArrayBuffer }]; each file is read only when it is written
   var BIG = 48 * 1048576, PART = 24 * 1048576;
@@ -816,17 +817,18 @@
       return depth(a) - depth(b) || /(^|\/)index\.html?$/i.test(b) - /(^|\/)index\.html?$/i.test(a) || a.localeCompare(b);
     });
     var docs = files.map(function (f) { return f.path; }).filter(function (x) { return isDoc.test(x); }).sort(function (a, b) { return a.localeCompare(b); });
-    if (!htmls.length && !docs.length) throw new Error('"' + name + '" has no HTML or PDF file inside, so there is nothing to open.');
+    var pics = htmls.length ? [] : files.map(function (f) { return f.path; }).filter(function (x) { return isPic.test(x); }).sort(function (a, b) { return a.localeCompare(b); });
+    if (!htmls.length && !docs.length && !pics.length) throw new Error('"' + name + '" has no HTML, PDF or picture inside, so there is nothing to open.');
     var saved = await run('readonly', function (s) { return s.getAll(); });
     var old = saved.find(function (p) { return same(p.name, name) && p.entry && (!p.app || p.app === APP); });
     if (old) {
-      var was = label(old.entry), now = label(htmls[0] || docs[0]);
+      var was = label(old.entry), now = label(htmls[0] || docs[0] || pics[0]);
       if (!confirm('"' + old.name + '" is already saved.\n\nSaved now: ' + (was.text || 'no version in the file name') + ', added ' + day(old.added) +
         '\nNew copy: ' + (now.text || 'no version in the file name') + '\n\nReplace the saved folder with the new copy?')) return '"' + old.name + '" was left as it is. ';
       name = old.name;
     }
     var total = files.reduce(function (n, x) { return n + (x.size || 0); }, 0), bytes = 0;
-    var rec = function (id) { return { app: APP, id: id, name: name, entry: htmls[0] || docs[0], htmls: htmls, docs: docs, count: files.length, bytes: bytes, added: Date.now(), upd: !!old }; };
+    var rec = function (id) { return { app: APP, id: id, name: name, entry: htmls[0] || docs[0] || pics[0], htmls: htmls, docs: docs, pics: pics, count: files.length, bytes: bytes, added: Date.now(), upd: !!old }; };
     if (total <= BIG) {
       // small enough to save in one step, which either happens completely or not at all
       var key = old ? old.id : newId(), datas = [];
@@ -944,7 +946,10 @@
       return depth(a) - depth(b) || /(^|\/)index\.html?$/i.test(b) - /(^|\/)index\.html?$/i.test(a) || a.localeCompare(b);
     });
     old.docs = paths.filter(function (x) { return isDoc.test(x); }).sort(function (a, b) { return a.localeCompare(b); });
-    old.entry = old.htmls[0] || old.docs[0];
+    var had = old.pics || [];
+    files.forEach(function (x) { if (isPic.test(x.path) && had.indexOf(x.path) < 0 && here.indexOf(x.path) < 0) had.push(x.path); });
+    old.pics = had.filter(function (x) { return paths.indexOf(x) >= 0; }).sort(function (a, b) { return a.localeCompare(b); });
+    old.entry = old.htmls[0] || old.docs[0] || old.pics[0];
     await run('readwrite', function (s) { return s.put(old); });
     return plural(files.length, 'file') + ' added to "' + old.name + '"' + (replaced ? ', ' + replaced + ' of them replacing an older copy' : '') + '. ';
   }
@@ -1071,8 +1076,15 @@
     });
   }
 
+  var shot = 0;
+  function photoName(f) {
+    if (!/^image\.\w+$/i.test(f.name)) return f.name;
+    var d = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; };
+    return 'Photo ' + two(d.getHours()) + '.' + two(d.getMinutes()) + '.' + two(d.getSeconds()) + (shot++ ? ' (' + shot + ')' : '') + ' ' + day(d) + f.name.slice(f.name.lastIndexOf('.')).toLowerCase();
+  }
   function read(files) {
-    return files.map(function (f) { return { path: f.webkitRelativePath || f.name, size: f.size, get: function () { return f.arrayBuffer(); } }; });
+    shot = 0;
+    return files.map(function (f) { return { path: f.webkitRelativePath || photoName(f), size: f.size, get: function () { return f.arrayBuffer(); } }; });
   }
   $('add').onclick = function () { $('file').click(); };
   $('addDir').onclick = function () { $('dir').click(); };
@@ -1087,10 +1099,10 @@
       for (var z of zips) text += await saveFolder(z.name.replace(/\.zip$/i, ''), unzip(await z.arrayBuffer()));
       if (rest.length) {
         var first = rest.find(function (f) { return /^index\.html?$/i.test(f.name); }) || rest.find(function (f) { return isHtml.test(f.name); }) ||
-          rest.find(function (f) { return isDoc.test(f.name); });
-        if (!first) throw new Error('No HTML or PDF file was selected.');
+          rest.find(function (f) { return isDoc.test(f.name); }) || rest.find(function (f) { return isPic.test(f.name); });
+        if (!first) throw new Error('No HTML, PDF or picture was selected.');
         // suggest the folder that is open, else the file's own name without its version and date
-        var guess = sel && sel !== FAV && sel !== REC && sel !== 'Single files' ? sel : cleanName(first.name);
+        var guess = sel && sel !== FAV && sel !== REC && sel !== 'Single files' ? sel : isPic.test(first.name) ? 'Photos' : cleanName(first.name);
         var name = await askName(guess);
         if (name === null) text += 'Nothing was added. ';
         else text += await addToFolder(name, read(rest));
@@ -1143,8 +1155,14 @@
     var f = document.createElement('iframe');
     f.title = 'Saved page';
     f.allow = 'camera; microphone; geolocation; fullscreen; autoplay; accelerometer; gyroscope; magnetometer; clipboard-read; clipboard-write; web-share';
-    f.src = start ? new URL('p/' + pageId + '/' + start.split('/').map(encodeURIComponent).join('/'), new URL('./', location.href)).href
+    var addr = start ? new URL('p/' + pageId + '/' + start.split('/').map(encodeURIComponent).join('/'), new URL('./', location.href)).href
       : location.pathname + '?doc=' + encodeURIComponent(pageId);
+    if (item && item.pic) {
+      // a picture is shown fitted to the screen; a tap switches to full size, which can be scrolled
+      f.srcdoc = '<!DOCTYPE html><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;min-height:100%;background:#1a1416}' +
+        'img{display:block;margin:0 auto;max-width:100%;max-height:100vh;cursor:zoom-in}img.full{max-width:none;max-height:none;cursor:zoom-out}</style>' +
+        '<img src="' + addr.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '" alt="" onclick="this.classList.toggle(\'full\')">';
+    } else f.src = addr;
     $('frame').replaceChildren(f);
     $('library').hidden = true; $('viewer').hidden = false; $('ctl').hidden = false; $('peek').hidden = true; dock(prefs.ctl);
     document.body.classList.add('viewing');
