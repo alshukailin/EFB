@@ -172,13 +172,15 @@
   html[data-text="large"] .sub { font-size:16px; }
   html[data-text="large"] .fold { font-size:18px; }
   html[data-lock] .del, html[data-lock] #selRemove { display:none; }
-  #frame.night iframe { filter:invert(1) hue-rotate(180deg); }
+  #frame.night iframe { filter:brightness(.55); }
   #remind { display:flex; align-items:center; gap:10px; margin:0 0 16px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface); font-weight:600; }
   #remind span { flex:1; min-width:0; }
   #remind button { flex:none; height:44px; padding:0 14px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); font-weight:600; }
   #remind #remindGo { background:var(--mar); border-color:var(--mar); color:#fff; }
   .seg button { min-width:0; display:flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:0 8px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font-weight:600; }
-  .seg button[aria-pressed="true"] { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+  .seg button[aria-pressed="true"] { background:var(--goldl); border:2px solid var(--gold); color:var(--chip); }
+  .seg button[aria-pressed="true"]::before { content:"\2713"; font-weight:800; }
+  .drow #setClose { background:var(--mar); border-color:var(--mar); color:#fff; }
   .dot { flex:none; width:20px; height:20px; border-radius:50%; border:2px solid var(--gold); }
   #setBox .mcap { padding-left:0; }
   /* iPads older than iPadOS 15.4 have no built-in dialog, so the boxes are shown as plain panels there */
@@ -306,7 +308,7 @@
   <div class="mcap">Display</div>
   <div class="opt"><span id="sizeL"><b>Text Size</b><small>Size of the names in the lists</small></span></div>
   <div class="seg two" id="sizes" role="group" aria-labelledby="sizeL"></div>
-  <div class="opt"><span id="nightL"><b>Night Reading</b><small>Dark pages for PDFs in low light</small></span><button type="button" class="sw" role="switch" aria-labelledby="nightL" data-k="night"></button></div>
+  <div class="opt"><span id="nightL"><b>Night Reading</b><small>Dims PDFs for low light, colours stay true</small></span><button type="button" class="sw" role="switch" aria-labelledby="nightL" data-k="night"></button></div>
   <div class="mcap">Library</div>
   <div class="opt"><span id="startL"><b>Open the App on</b><small>What you see first after launch</small></span></div>
   <div class="seg" id="starts" role="group" aria-labelledby="startL"></div>
@@ -382,7 +384,7 @@
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
-  var BUILD = { n: 13, date: '24 December 2026' };
+  var BUILD = { n: 14, date: '24 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
