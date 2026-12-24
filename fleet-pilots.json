@@ -1,6 +1,6 @@
 {
  "app": "pilots",
- "made": 1798144902669,
+ "made": 1798145361184,
  "items": [
   {
    "name": "Cabin Pressurization Calculator",
@@ -142,13 +142,13 @@
    "name": "SIM Training Profiles",
    "kind": "html",
    "folder": "SIM Profiles",
-   "ver": "1.0",
-   "date": "18 DEC 26",
-   "when": 1797552000000,
+   "ver": "1.1",
+   "date": "24 DEC 26",
+   "when": 1798070400000,
    "required": false,
    "both": false,
    "notes": [
-    "The update include bug fixes"
+    "The update includes bug fixes"
    ]
   }
  ]
