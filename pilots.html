@@ -168,6 +168,7 @@
   .vt th { padding:10px 8px; color:var(--muted); font-size:12px; letter-spacing:.06em; text-transform:uppercase; text-align:center; }
   .vt td { padding:11px 8px; border-top:1px solid var(--line); text-align:center; vertical-align:middle; overflow-wrap:anywhere; }
   .vt td.pn { font-weight:600; }
+  .vt td.pn small { font-weight:400; letter-spacing:0; font-size:13px; }
   .vt td b { display:block; font-weight:600; }
   .vt td small { display:block; margin-top:1px; color:var(--muted); font-size:12px; letter-spacing:.03em; }
   .vt tr.nt td { border-top:0; padding:0 14px 10px; text-align:left; }
@@ -470,7 +471,7 @@
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
-  var BUILD = { n: 21, date: '25 December 2026' };
+  var BUILD = { n: 22, date: '25 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -1642,14 +1643,25 @@
     };
     var when = function (it) { if (!it.when) return it.date || ''; var d = new Date(it.when); return shortDate(d.getUTCDate(), d.getUTCMonth(), d.getUTCFullYear()); };
     var rows = [], rank = { req: 0, old: 1, miss: 2, ok: 3 };
-    progs.forEach(function (p) { if (p.fleet) rows.push({ name: p.name + (p.pdf ? ' (PDF)' : ''), mine: [p.ver, p.date], it: p.fleet.item, st: p.fleet.state }); });
+    // the same program kept in two folders, at the same version, is one row that names both folders
+    progs.forEach(function (p) {
+      if (!p.fleet) return;
+      var name = p.name + (p.pdf ? ' (PDF)' : '');
+      var twin = rows.filter(function (x) { return x.name === name && x.st === p.fleet.state && x.mine[0] === p.ver && x.mine[1] === p.date; })[0];
+      if (twin) { if (twin.where.indexOf(p.group) < 0) twin.where.push(p.group); }
+      else rows.push({ name: name, mine: [p.ver, p.date], it: p.fleet.item, st: p.fleet.state, where: [p.group] });
+    });
+    var often = {}; rows.forEach(function (x) { often[x.name] = (often[x.name] || 0) + 1; });
     fleetMissing.forEach(function (it) { rows.push({ name: it.name + (it.kind === 'pdf' ? ' (PDF)' : ''), mine: ['', ''], it: it, st: 'miss' }); });
     rows.sort(function (a, b) { return rank[a.st] - rank[b.st] || a.name.localeCompare(b.name); });
     var pill = { req: ['rq', 'Required'], old: ['old', 'Update'], miss: ['miss', 'Missing'], ok: ['okk', '\u2713 Up to date'] };
     rows.forEach(function (r) {
       var tr = el('tr'), st = el('td'), notes = r.st === 'ok' ? [] : r.it.notes || [];
       st.append(el('span', 'chip ' + pill[r.st][0], pill[r.st][1]));
-      tr.append(el('td', 'pn', r.name), cell(r.mine[0], r.mine[1]), cell(r.it.ver, when(r.it)), st);
+      var pn = el('td', 'pn', r.name);
+      // folders are named only where it helps: a merged row, or two copies at different versions
+      if (r.where && (r.where.length > 1 || often[r.name] > 1)) pn.append(el('small', '', 'In ' + r.where.join(' and ')));
+      tr.append(pn, cell(r.mine[0], r.mine[1]), cell(r.it.ver, when(r.it)), st);
       t.append(tr);
       if (notes.length) { // each note on one line, in a strip across the table
         var nt = el('tr', 'nt' + (r.st === 'req' ? ' rq' : '')), td = el('td'), box = el('div');
