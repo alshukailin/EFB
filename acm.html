@@ -44,7 +44,7 @@
   button { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation; }
   :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
   #side :focus-visible { outline-color:#fff; }
-  #library { display:flex; flex-wrap:wrap; min-height:100vh; min-height:100dvh; }
+  #library { display:flex; flex-wrap:wrap; min-height:100%; }
   #side { flex:1 0 270px; max-width:300px; display:flex; flex-direction:column; gap:20px; color:#fff;
     background:linear-gradient(160deg, var(--side1) 0%, var(--side2) 100%); border-right:4px solid var(--gold);
     padding:calc(env(safe-area-inset-top) + 28px) 16px calc(env(safe-area-inset-bottom) + 20px); }
@@ -128,7 +128,8 @@
   #empty, #none, .hint { color:var(--muted); margin:16px 0 0; }
   /* side by side: the sidebar stays put and only the list on the right scrolls */
   @media (min-width: 700px) {
-    #library { height:100vh; height:100dvh; overflow:hidden; }
+    /* pinned to the edges of the screen instead of measured from its height, which iPadOS can report wrongly after switching apps */
+    #library { position:fixed; top:0; right:0; bottom:0; left:0; overflow:hidden; }
     #side { height:100%; min-height:0; }
     #folders { min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
     #pane { height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
@@ -385,7 +386,7 @@
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'acm', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
-  var BUILD = { n: 16, date: '24 December 2026' };
+  var BUILD = { n: 17, date: '24 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -1420,6 +1421,17 @@
     location.reload();
   };
   document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
+  // Coming back from another app, iPadOS sometimes keeps an old screen size and shows only the top half.
+  // Setting the viewport again makes it measure the screen afresh.
+  function refit() {
+    var m = document.querySelector('meta[name=viewport]'), was = 'width=device-width, initial-scale=1, viewport-fit=cover';
+    m.setAttribute('content', was + ', height=device-height');
+    requestAnimationFrame(function () { m.setAttribute('content', was); });
+  }
+  function refitSoon() { refit(); setTimeout(refit, 350); setTimeout(refit, 1000); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refitSoon(); });
+  addEventListener('pageshow', refitSoon);
+  addEventListener('orientationchange', refitSoon);
   $('pane').addEventListener('scroll', remember, { passive: true });
   addEventListener('scroll', remember, { passive: true });
   $('ver').textContent = 'App version ' + BUILD.n + ' \u00B7 ' + BUILD.date;
