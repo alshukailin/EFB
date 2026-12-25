@@ -381,6 +381,10 @@
   [data-theme="dusk"] #ver { color:var(--chip); }
   @media (max-width: 699px) { [data-theme="dusk"] #side { border-right:0; border-bottom:1px solid var(--gold); } }
   /* main folders are headings in the left bar; the folders under them keep their boxes */
+  .mline { display:flex; align-items:stretch; } .mline .mainf { flex:1; min-width:0; }
+  .plus { flex:none; width:44px; margin-top:4px; padding:0; border:0; border-bottom:1px solid var(--gold); background:none; color:var(--gold); font-size:26px; line-height:1; }
+  .pair { display:flex; gap:8px; } #folders .pair .into { flex:1; width:auto; min-width:0; }
+  .pen { flex:none; display:inline-flex; align-items:center; justify-content:center; }
   #folders .into { justify-content:center; border-style:dashed; color:var(--gold); font-weight:600; }
   #nameMainRow { display:flex; align-items:center; gap:12px; margin-top:12px; } #nameMainRow label { flex:none; font-size:14px; color:var(--muted); }
   #nameMain { flex:1; min-width:0; height:46px; padding:0 10px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); font:inherit; font-size:16px; }
@@ -400,6 +404,7 @@
   .arow b { flex:1; min-width:0; font-weight:600; overflow-wrap:anywhere; }
   .arow button { flex:none; width:44px; height:42px; padding:0; border:1px solid var(--line); border-radius:9px; background:var(--bg); color:var(--ink); font-size:15px; }
   .arow button:disabled { opacity:.3; }
+  .ahead .pen { color:var(--ink); }
   .arow select { flex:none; max-width:44%; height:42px; padding:0 8px; border:1px solid var(--line); border-radius:9px; background:var(--bg); color:var(--ink); font:inherit; font-size:14px; font-weight:600; }
   [data-theme="dusk"] .arow { background:var(--glass); border-color:rgba(226,184,92,.55); }
   [data-theme="dusk"] .arow button, [data-theme="dusk"] .arow select { background:rgba(6,12,28,.55); border-color:rgba(226,184,92,.6); color:var(--chip); }
@@ -477,7 +482,7 @@
       <div id="curAdmin" hidden><p id="curSum"></p><div class="brow"><button type="button" id="curRemove">Remove Currency Card</button></div></div>
       <div id="arrangeBox" hidden>
         <div class="mcap" id="arrangeCap">Arrange Folders</div>
-        <p class="hint" id="arrangeHelp">The order here is the order in the left bar.</p>
+        <p class="hint" id="arrangeHelp">The order here is the order in the left bar. The pencil renames a folder.</p>
         <div id="arrange"></div>
         <div class="brow"><button type="button" id="mainAdd">Add Main Folder</button></div>
       </div>
@@ -646,7 +651,7 @@
   var APP = 'acm', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
-  var BUILD = { n: 37, v: '4.6', date: '26 December 2026' };
+  var BUILD = { n: 38, v: '4.7', date: '26 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -793,7 +798,7 @@
         p.htmls.concat(p.docs || [], p.pics || []).forEach(function (h) {
           var parts = h.split('/'), last = parts[parts.length - 1], main = /^index\.html?$/i.test(last);
           progs.push({ id: p.id, path: h, added: (p.marks && p.marks[h]) || p.added, upd: p.upd === true || !!(p.upd && p.upd[h]), pdf: isDoc.test(h), pic: isPic.test(h), main: main, nav: (p.nav && p.nav[h]) || '',
-            name: main ? (parts.length > 1 ? parts[parts.length - 2].trim() : p.name) : nice(last),
+            name: main ? p.titles && p.titles[h] ? p.titles[h] : (parts.length > 1 ? parts[parts.length - 2].trim() : p.name) : nice(last),
             group: parts.length > 1 ? parts[0].trim() : p.name });
         });
       });
@@ -909,7 +914,7 @@
     tree.forEach(function (t) {
       if (!t.folders.length && MAINS.indexOf(t.main) >= 0) return; // Programs and Documents show once they hold something
       rows.push({ main: t.main, n: t.folders.length });
-      if (!t.folders.length && !focus && !prefs.mains.shut[t.main]) rows.push({ into: t.main });
+      if ((adding === t.main || (!t.folders.length && !focus)) && !prefs.mains.shut[t.main]) rows.push({ into: t.main });
       if (!prefs.mains.shut[t.main]) t.folders.forEach(function (n) { rows.push([n, n, groups[n]]); });
     });
     $('folders').textContent = '';
@@ -921,14 +926,24 @@
         var cnt = el('span', 'n', g.n); cnt.append(el('i', 'arw', shut ? '\u25B8' : '\u25BE')); h.append(nm, cnt);
         h.setAttribute('aria-expanded', !shut);
         h.onclick = function () { if (shut) delete prefs.mains.shut[g.main]; else prefs.mains.shut[g.main] = 1; savePrefs(); draw(); var again = Array.from(document.querySelectorAll('.mainf')).filter(function (x) { return x.dataset.main === g.main; })[0]; if (again) again.focus({ preventScroll: true }); };
-        $('folders').append(h);
+        var line = el('div', 'mline'), plus = el('button', 'plus', adding === g.main ? '\u00D7' : '+'); plus.type = 'button'; plus.dataset.main = g.main;
+        plus.setAttribute('aria-label', (adding === g.main ? 'Close adding to ' : 'Add to ') + g.main); plus.setAttribute('aria-expanded', adding === g.main);
+        plus.onclick = function () {
+          adding = adding === g.main ? '' : g.main; if (adding && shut) { delete prefs.mains.shut[g.main]; savePrefs(); } draw();
+          var again = Array.from(document.querySelectorAll('.plus')).filter(function (x) { return x.dataset.main === g.main; })[0]; if (again) again.focus({ preventScroll: true });
+        };
+        line.append(h, plus); $('folders').append(line);
         return;
       }
-      if (g.into) { // an empty main folder offers to add files to it
-        var ad = el('button', 'fold into', '+ Add Files'); ad.type = 'button';
-        ad.setAttribute('aria-label', 'Add files to ' + g.into);
-        ad.onclick = function () { if (busy) return; addTo = g.into; $('file').click(); };
-        $('folders').append(ad);
+      if (g.into) { // files or a whole folder, straight into this main folder
+        var pair = el('div', 'pair');
+        [['+ Files', 'file', 'files'], ['+ Folder', 'dir', 'a folder']].forEach(function (x) {
+          var ad = el('button', 'fold into', x[0]); ad.type = 'button';
+          ad.setAttribute('aria-label', 'Add ' + x[2] + ' to ' + g.into);
+          ad.onclick = function () { if (busy) return; adding = ''; addTo = g.into; $(x[1]).click(); };
+          pair.append(ad);
+        });
+        $('folders').append(pair);
         return;
       }
       var b = el('button', 'fold'); b.type = 'button';
@@ -1208,7 +1223,85 @@
 
   // ---- main folders: Programs and Documents are always there, and more can be added in Manage.
   // A folder with a program in it goes under Programs and a folder of PDFs or pictures under Documents, unless it has been moved.
-  var MAINS = ['Programs', 'Documents'], tree = [];
+  var MAINS = ['Programs', 'Documents'], tree = [], adding = ''; // adding: the main folder whose + is open
+  var PEN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>';
+  function pen(what, act) { var b = el('button', 'pen'); b.type = 'button'; b.innerHTML = PEN; b.setAttribute('aria-label', 'Rename ' + what); b.onclick = function () { if (!busy) act(); }; return b; }
+  async function renameMain(from) {
+    var to = await askName(from, 'Rename Main Folder', 'The folders in it stay as they are.');
+    if (to === null || to === from) return;
+    if (mains().some(function (m) { return m !== from && same(m, to); })) { say('There is already a main folder called "' + to + '".'); return; }
+    var m = prefs.mains;
+    m.list = m.list.map(function (x) { return x === from ? to : x; });
+    Object.keys(m.of).forEach(function (k) { if (m.of[k] === from) m.of[k] = to; });
+    [m.order, m.shut].forEach(function (o) { if (from in o) { o[to] = o[from]; delete o[from]; } });
+    savePrefs(); draw(); say('Main folder renamed to "' + to + '".');
+  }
+  // Renames a folder of the left bar. It is either a saved folder, or a folder inside one. The files themselves are not changed.
+  async function renameFolder(from) {
+    var to = await askName(from, 'Rename Folder', 'The files in it, their saved entries and Saved Forms stay with it.');
+    if (to === null) return;
+    to = to.normalize('NFC');
+    if (to === from) return;
+    var clash = !same(to, from) && (groupNamed(to) || all.some(function (p) { return p.entry && same(p.name, to); }));
+    if (clash) { say('There is already a folder called "' + to + '".'); return; }
+    busy = true;
+    try {
+      var here = progs.filter(function (p) { return p.group === from && p.path; }), ids = {}, seenMap = {};
+      here.forEach(function (p) { ids[p.id] = ids[p.id] || { top: false, dirs: {} }; if (p.path.split('/').length > (p.saved ? 2 : 1)) ids[p.id].dirs[p.path.split('/')[0]] = 1; else ids[p.id].top = true; });
+      // a program that calls files in this folder by the folder's name would stop working, so that is looked for first
+      for (var id of Object.keys(ids)) {
+        var dirs = Object.keys(ids[id].dirs);
+        if (!dirs.length) continue;
+        var keys = await run('readonly', function (s, f) { return f.getAllKeys(range(id)); });
+        for (var k of keys) if (isText.test(k)) {
+          var got = await run('readonly', function (s, f) { return f.get(k); }), t = new TextDecoder().decode(got.data);
+          if (dirs.some(function (d) { return t.indexOf('/' + d + '/') >= 0 || t.indexOf('"' + d + '/') >= 0 || t.indexOf("'" + d + '/') >= 0 || t.indexOf(encodeURIComponent(d) + '/') >= 0; }))
+            throw new Error('a program in "' + from + '" uses this folder name, so it must stay.');
+        }
+      }
+      for (var rid of Object.keys(ids)) {
+        var rec = Object.assign({}, all.find(function (x) { return x.id === rid; })), what = ids[rid];
+        var turn = function (x) { var i = x.indexOf('/'), d = i < 0 ? '' : x.slice(0, i); return d && what.dirs[d] ? to + x.slice(i) : x; };
+        rec.titles = Object.assign({}, rec.titles);
+        // an index.html is named after its folder: the program keeps the name it had
+        rec.htmls.forEach(function (h) { var a = h.split('/'); if (!rec.titles[h] && /^index\.html?$/i.test(a[a.length - 1]) && (a.length === 1 ? what.top : a.length === 2 && what.dirs[a[0]])) rec.titles[h] = a.length === 1 ? rec.name : a[0].trim(); });
+        if (what.top) rec.name = to;
+        ['htmls', 'docs', 'pics', 'saved'].forEach(function (x) { if (rec[x]) rec[x] = rec[x].map(turn); });
+        ['marks', 'nav', 'titles'].forEach(function (x) { if (rec[x]) { var o = {}; Object.keys(rec[x]).forEach(function (y) { o[turn(y)] = rec[x][y]; }); rec[x] = o; } });
+        if (rec.upd && rec.upd !== true) { var u = {}; Object.keys(rec.upd).forEach(function (y) { u[turn(y)] = rec.upd[y]; }); rec.upd = u; }
+        rec.entry = turn(rec.entry);
+        var names = Object.keys(what.dirs).length ? await run('readonly', function (s, f) { return f.getAllKeys(range(rid)); }) : [];
+        await run('readwrite', function (s, f) { // all of this folder at once, or nothing
+          names.forEach(function (key) {
+            var n = rid + '/' + turn(key.slice(rid.length + 1));
+            if (n === key) return;
+            seenMap[rid + '|' + key.slice(rid.length + 1)] = rid + '|' + n.slice(rid.length + 1);
+            var q = f.get(key); q.onsuccess = function () { f.put({ key: n, data: q.result.data }); f.delete(key); };
+          });
+          return s.put(rec);
+        });
+      }
+      // what the programs saved, the order, the main folder and the New marks go by the folder's name
+      var A = 'efb:' + from.trim().toLowerCase() + ':', B = 'efb:' + to.trim().toLowerCase() + ':';
+      if (A !== B) try {
+        var ks = []; for (var i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i));
+        ks.filter(function (x) { return x.indexOf(B) === 0; }).forEach(function (x) { localStorage.removeItem(x); }); // left by a folder that is gone
+        ks.filter(function (x) { return x.indexOf(A) === 0; }).forEach(function (x) { var v = localStorage.getItem(x); localStorage.removeItem(x); localStorage.setItem(B + x.slice(A.length), v); });
+      } catch (e) {}
+      var m = prefs.mains, tail = '|' + from, main = mainOf(from);
+      m.of[to] = main; if (to !== from) delete m.of[from];
+      m.order[main] = (tree.filter(function (x) { return x.main === main; })[0] || { folders: [] }).folders.map(function (x) { return x === from ? to : x; });
+      if (order[from]) { order[to] = order[from]; delete order[from]; }
+      ['*all', '*fav'].forEach(function (x) { if (order[x]) order[x] = order[x].map(function (y) { return y.slice(-tail.length) === tail ? y.slice(0, -tail.length) + '|' + to : y; }); });
+      var seen = {}; Object.keys(prefs.seen).forEach(function (x) { seen[seenMap[x] || x] = prefs.seen[x]; }); prefs.seen = seen;
+      if (sel === from) sel = to;
+      if (prefs.last && prefs.last.sel === from) prefs.last.sel = to;
+      await run('readwrite', function (s, f) { f.put({ key: '~order/' + APP, order: order }); return f.put({ key: '~prefs/' + APP, prefs: prefs }); });
+      say('Folder renamed to "' + to + '".');
+    } catch (e) { fail(e); }
+    busy = false;
+    render().catch(fail);
+  }
   var ICON_P = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';
   var ICON_D = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 0 2 2h12v-4"/></svg>';
   var ICON_F = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
@@ -1230,26 +1323,30 @@
     var m = prefs.mains, from = mainOf(name), dest = tree.filter(function (x) { return x.main === to; })[0];
     m.of[name] = to;
     m.order[from] = (m.order[from] || []).filter(function (x) { return x !== name; });
-    m.order[to] = (dest ? dest.folders : []).filter(function (x) { return x !== name; }).concat([name]); // it joins at the bottom
+    var list = dest ? dest.folders.slice() : [];
+    (m.order[to] || []).forEach(function (x) { if (m.of[x] === to && list.indexOf(x) < 0) list.push(x); }); // moved here a moment ago, before the bar was drawn again
+    m.order[to] = list.filter(function (x) { return x !== name; }).concat([name]); // it joins at the bottom
   }
   function fillArrange() {
     var box = $('arrange');
     box.textContent = '';
-    if (!tree.some(function (t) { return t.folders.length; })) { $('arrangeBox').hidden = true; return; }
     $('arrangeBox').hidden = false;
     var all = mains();
     tree.forEach(function (t) {
+      if (!t.folders.length && MAINS.indexOf(t.main) >= 0) return; // Programs and Documents show once they hold something
       var head = el('div', 'ahead', t.main);
+      if (MAINS.indexOf(t.main) < 0) head.append(pen('the main folder ' + t.main, function () { renameMain(t.main); }));
       if (MAINS.indexOf(t.main) < 0 && !t.folders.length) {
         var rm = el('button', '', 'Remove'); rm.type = 'button'; rm.setAttribute('aria-label', 'Remove the main folder ' + t.main);
         rm.onclick = function () { prefs.mains.list = prefs.mains.list.filter(function (x) { return x !== t.main; }); delete prefs.mains.order[t.main]; delete prefs.mains.shut[t.main]; savePrefs(); draw(); };
         head.append(rm);
       }
       box.append(head);
-      if (!t.folders.length) box.append(el('p', 'hint', 'Empty. Move a folder here with its "Move to" list, or tap Add Files under its name in the left bar.'));
+      if (!t.folders.length) box.append(el('p', 'hint', 'Empty. Move a folder here with its "Move to" list, or add files or a folder with the buttons under its name in the left bar.'));
       t.folders.forEach(function (name, i) {
         var row = el('div', 'arow'), pick = document.createElement('select');
         row.append(el('b', '', name));
+        if (!progs.some(function (p) { return p.group === name && !p.path; })) row.append(pen(name, function () { renameFolder(name); }));
         [[-1, '\u25B2', 'up'], [1, '\u25BC', 'down']].forEach(function (m) {
           var a = el('button', '', m[1]), to = i + m[0];
           a.type = 'button'; a.dataset.f = name; a.dataset.step = m[0];
@@ -1258,8 +1355,8 @@
           a.onclick = function () {
             var list = t.folders.slice(); list.splice(i, 1); list.splice(to, 0, name);
             prefs.mains.order[t.main] = list; savePrefs(); draw();
-            var again = Array.from(document.querySelectorAll('.arow button')).filter(function (x) { return x.dataset.f === name && +x.dataset.step === m[0]; })[0];
-            if (again) (again.disabled ? again.parentNode.querySelector('button:not(:disabled)') : again).focus({ preventScroll: true });
+            var again = Array.from(document.querySelectorAll('.arow button[data-step]')).filter(function (x) { return x.dataset.f === name && +x.dataset.step === m[0]; })[0];
+            if (again) (again.disabled ? again.parentNode.querySelector('button[data-step]:not(:disabled)') : again).focus({ preventScroll: true });
           };
           row.append(a);
         });
@@ -1272,7 +1369,7 @@
     });
   }
   $('mainAdd').onclick = async function () {
-    var name = await askName('', 'New Main Folder', 'Name it, then tap Add Files under its name in the left bar, or move folders into it with their "Move to" list.');
+    var name = await askName('', 'New Main Folder', 'Name it, then add files or a folder with the buttons under its name in the left bar, or move folders into it with their "Move to" list.');
     if (name === null) return;
     if (mains().some(function (m) { return same(m, name); })) { say('There is already a main folder called "' + name + '".'); return; }
     prefs.mains.list.push(name); savePrefs(); say(''); draw();
@@ -1418,7 +1515,7 @@
     Object.keys(order).forEach(function (g) { order[g] = order[g].map(swap); });
     await run('readwrite', function (s, f) { f.put({ key: '~order/' + APP, order: order }); return f.put({ key: '~prefs/' + APP, prefs: prefs }); });
   }
-  async function saveFolder(name, files) {
+  function tidyFiles(files) {
     files = files.filter(function (f) { return !/(^|\/)(__MACOSX\/|\.DS_Store$|\._)/.test(f.path); });
     files.forEach(function (f) { f.path = f.path.replace(/\\/g, '/').replace(/^(\.?\/)+/, '').normalize('NFC'); });
     // Drop outer folders that hold everything, so paths start where the program does.
@@ -1427,6 +1524,33 @@
       if (!files.every(function (f) { return f.path.startsWith(top); })) break;
       files.forEach(function (f) { f.path = f.path.slice(top.length); });
     }
+    return files;
+  }
+  function bare(n) { var d = dated(n); if (d) n = d.name; var v = version(n); return v ? v.name : n; }
+  function mineRec(p) { return p.entry && (!p.app || p.app === APP); }
+  // the saved folder a new copy belongs to: the same name, else the same name without version and date
+  function findRec(saved, name) {
+    return saved.find(function (p) { return mineRec(p) && same(p.name, name); }) || saved.find(function (p) { return mineRec(p) && same(bare(p.name), bare(name)); });
+  }
+  // A whole folder or a ZIP: a new copy of a saved folder replaces it; anything else is asked where it should go.
+  async function folderIn(top, files, want, goes) {
+    files = tidyFiles(files);
+    var saved = await run('readonly', function (s) { return s.getAll(); });
+    var opens = files.filter(function (f) { return isHtml.test(f.path) || isDoc.test(f.path) || isPic.test(f.path); });
+    if (!opens.length || findRec(saved, top)) return saveFolder(top, files);
+    var web = files.some(function (f) { return isHtml.test(f.path); }), subs = {};
+    opens.forEach(function (f) { if (f.path.indexOf('/') > 0 && !(web && isPic.test(f.path))) subs[f.path.split('/')[0]] = 1; });
+    var n = Object.keys(subs).length, put = { want: want, usual: web ? 'Programs' : 'Documents' };
+    var name = await askName(top, 'Save this folder as', 'Keep this name, type a new one, or type the name of a folder you already have to add to it.' +
+      (n ? ' It has ' + plural(n, 'folder') + ' inside; ' + (n === 1 ? 'it shows' : 'each shows') + ' as a folder of its own.' : ''), put);
+    if (name === null) return 'Nothing was added. ';
+    goes.push({ name: name, main: put.main, whole: true });
+    if (!saved.some(function (p) { return mineRec(p) && same(p.name, name); })) return saveFolder(name, files, true);
+    files.forEach(function (f) { f.dir = f.path.slice(0, f.path.lastIndexOf('/') + 1); f.part = web && isPic.test(f.path); });
+    return addToFolder(name, files);
+  }
+  async function saveFolder(name, files, asNew) {
+    files = tidyFiles(files);
     var depth = function (x) { return x.split('/').length; };
     var htmls = files.map(function (f) { return f.path; }).filter(function (x) { return isHtml.test(x); }).sort(function (a, b) {
       return depth(a) - depth(b) || /(^|\/)index\.html?$/i.test(b) - /(^|\/)index\.html?$/i.test(a) || a.localeCompare(b);
@@ -1435,8 +1559,7 @@
     var pics = htmls.length ? [] : files.map(function (f) { return f.path; }).filter(function (x) { return isPic.test(x); }).sort(function (a, b) { return a.localeCompare(b); });
     if (!htmls.length && !docs.length && !pics.length) throw new Error('"' + name + '" has no HTML, PDF or picture inside, so there is nothing to open.');
     var saved = await run('readonly', function (s) { return s.getAll(); });
-    var mine = function (p) { return p.entry && (!p.app || p.app === APP); }, bare = function (n) { var d = dated(n); if (d) n = d.name; var v = version(n); return v ? v.name : n; };
-    var old = saved.find(function (p) { return mine(p) && same(p.name, name); }) || saved.find(function (p) { return mine(p) && same(bare(p.name), bare(name)); });
+    var old = asNew ? null : findRec(saved, name);
     if (old) {
       var was = label(old.entry), now = label(htmls[0] || docs[0] || pics[0]);
       if (!confirm((isOlder(was, now) ? 'WARNING: the new copy is OLDER than the one saved.\n\n' : '') + '"' + old.name + '" is already saved.\n\nSaved now: ' + (was.text || 'no version in the file name') + ', added ' + day(old.added) +
@@ -1529,7 +1652,7 @@
       var box = $('nameBox'), input = $('nameIn'), names = {};
       $('nameTitle').textContent = title || 'Save in which folder?';
       $('nameHelp').textContent = help || 'Type a new folder name, or the name of a folder you already have to add to it.';
-      if (!title) all.forEach(function (p) { if (p.entry) names[p.name] = 1; });
+      if (put) progs.forEach(function (p) { if (p.path) names[p.group] = 1; });
       $('nameList').textContent = '';
       Object.keys(names).sort().forEach(function (n) { var o = document.createElement('option'); o.value = n; $('nameList').append(o); });
       input.value = guess;
@@ -1547,6 +1670,7 @@
         pick.onchange = function () { chose = true; };
         suggest();
       }
+      input.placeholder = put ? 'Folder name' : '';
       input.oninput = suggest;
       function finish(value) { if (put) put.main = pick.value; box.onclose = null; closeBox(box); done(value); }
       $('nameSave').onclick = function () { var v = input.value.replace(/[\\/]/g, '-').trim(); if (v) finish(v); else input.focus(); };
@@ -1617,7 +1741,7 @@
     });
     old.docs = paths.filter(function (x) { return isDoc.test(x); }).sort(function (a, b) { return a.localeCompare(b); });
     var had = old.pics || [];
-    files.forEach(function (x) { if (isPic.test(x.path) && had.indexOf(x.path) < 0 && here.indexOf(x.path) < 0) had.push(x.path); });
+    files.forEach(function (x) { if (!x.part && isPic.test(x.path) && had.indexOf(x.path) < 0 && here.indexOf(x.path) < 0) had.push(x.path); });
     old.pics = had.filter(function (x) { return paths.indexOf(x) >= 0; }).sort(function (a, b) { return a.localeCompare(b); });
     old.entry = old.htmls[0] || old.docs[0] || old.pics[0];
     await run('readwrite', function (s) { return s.put(old); });
@@ -1762,8 +1886,19 @@
   $('add').onclick = function () { addTo = ''; $('file').click(); };
   function groupNamed(n) { var p = progs.filter(function (x) { return same(x.group, n); })[0]; return p ? p.group : ''; }
   $('addDir').onclick = function () { addTo = ''; $('dir').click(); };
+  // After adding: new folders go under the main folder that was chosen; a folder already there moves only if another one was picked.
+  async function settle(had, goes, want) {
+    await render();
+    var moved = false, under = function (g, m) { if (g && mainOf(g) !== m) { toMain(g, m); moved = true; } }, whole = goes.filter(function (g) { return g.whole; })[0], fresh = [];
+    goes.forEach(function (g) { under(groupNamed(g.name), g.main); });
+    progs.forEach(function (p) { if (!had[p.group] && fresh.indexOf(p.group) < 0) fresh.push(p.group); });
+    fresh.sort(function (a, b) { return a.localeCompare(b); }).forEach(function (n) { if (!goes.some(function (g) { return same(g.name, n); }) && (whole || want)) under(n, whole ? whole.main : want); });
+    var show = goes.length && (want || whole) ? groupNamed(goes[0].name) || fresh[0] : '';
+    if (show) { sel = show; sub = admin = curOpen = selecting = sorting = false; picked = {}; $('search').value = ''; delete prefs.mains.shut[mainOf(show)]; moved = true; }
+    if (moved) { savePrefs(); draw(); }
+  }
   async function take(files, wantedFolder) {
-    var text = '', want = addTo, had = {}, goes = null;
+    var text = '', want = addTo, had = {}, goes = [];
     addTo = '';
     progs.forEach(function (p) { had[p.group] = 1; });
     if (!files.length || busy) return;
@@ -1783,7 +1918,7 @@
       }
       var zips = files.filter(function (f) { return /\.zip$/i.test(f.name); });
       var rest = files.filter(function (f) { return !zips.includes(f); });
-      for (var z of zips) text += await saveFolder(z.name.replace(/\.zip$/i, ''), unzip(await z.arrayBuffer()));
+      for (var z of zips) text += await folderIn(z.name.replace(/\.zip$/i, ''), unzip(await z.arrayBuffer()), want, goes);
       // A file that is a newer copy of something already saved goes to every folder that holds it, whichever folder is open.
       var homes = {};
       rest.slice().forEach(function (f) {
@@ -1807,28 +1942,23 @@
         if (!first) throw new Error('No HTML, PDF or picture was selected.');
         // suggest the folder that is open, else the file's own name without its version and date
         var guess = sel && sel !== FAV && sel !== REC && sel !== 'Single files' ? sel : isPic.test(first.name) ? 'Photos' : cleanName(first.name);
-        if (want && !(guess in had && mainOf(guess) === want)) guess = isPic.test(first.name) ? 'Photos' : cleanName(first.name);
+        if (want) guess = isPic.test(first.name) ? 'Photos' : cleanName(first.name);
+        // several different files: no single one of them gives the folder its name
+        var kinds = {}; rest.forEach(function (f) { if (isHtml.test(f.name) || isDoc.test(f.name)) kinds[cleanName(f.name).toLowerCase()] = 1; });
+        if (Object.keys(kinds).length > 1 && (want || guess !== sel)) guess = want || '';
         var put = { want: want, usual: rest.some(function (f) { return isHtml.test(f.name); }) ? 'Programs' : 'Documents' };
         var name = await askName(guess, '', '', put);
         if (name === null) text += 'Nothing was added. ';
         else {
           text += await addToFolder(name, read(rest));
-          goes = { name: name, main: put.main };
+          goes.push({ name: name, main: put.main });
         }
       }
       if (wantedFolder) text += 'This iPad gives the app loose files, not a whole folder. For a program with folders inside it, compress the folder in the Files app and add the ZIP.';
       say(text);
     } catch (e) { fail(e); }
     busy = false;
-    try {
-      await render();
-      // put new folders under the main folder that was chosen; a folder already there moves only if another one was picked
-      var moved = false, under = function (g, m) { if (g && mainOf(g) !== m) { toMain(g, m); moved = true; } };
-      if (goes) under(groupNamed(goes.name), goes.main);
-      if (want) progs.forEach(function (p) { if (!had[p.group] && !(goes && same(p.group, goes.name))) under(p.group, want); });
-      if (want && goes && groupNamed(goes.name)) { sel = groupNamed(goes.name); sub = admin = curOpen = false; $('search').value = ''; delete prefs.mains.shut[goes.main]; moved = true; }
-      if (moved) { savePrefs(); draw(); }
-    } catch (e) { fail(e); }
+    settle(had, goes, want).catch(fail);
   }
   $('file').onchange = function () {
     var files = Array.from(this.files);
@@ -1844,12 +1974,15 @@
     if (!files.some(function (f) { return (f.webkitRelativePath || '').indexOf('/') > 0; })) { take(files, true); return; }
     busy = true;
     say('Saving\u2026');
+    var want = addTo, had = {}, goes = [];
+    addTo = '';
+    progs.forEach(function (p) { had[p.group] = 1; });
     try {
       var top = files[0].webkitRelativePath.split('/')[0] || 'Folder';
-      say(await saveFolder(top, read(files)));
+      say(await folderIn(top, read(files), want, goes));
     } catch (e) { fail(e); }
     busy = false;
-    render().catch(fail);
+    settle(had, goes, want).catch(fail);
   };
   function menu(open) {
     ['back', 'reload', 'hide'].forEach(function (x) { $(x).hidden = !open; });
