@@ -1,0 +1,16 @@
+{
+ "app": "acm",
+ "made": 1798202814242,
+ "items": [
+  {"name": "ACM Pre and Post Flight Brief Form 055", "kind": "html", "folder": "ACM Brief", "ver": "1.0", "date": "22 DEC 26", "when": 1797897600000, "required": false, "both": false, "notes": []},
+  {"name": "ACM PRE-DEPARTURE BRIEF", "kind": "pdf", "folder": "ACM Brief", "ver": "", "date": "", "when": 0, "required": false, "both": false, "notes": []},
+  {"name": "ACM OPC Form 710", "kind": "html", "folder": "ACM OPC Form", "ver": "1.0", "date": "21 DEC 26", "when": 1797811200000, "required": false, "both": false, "notes": []},
+  {"name": "ORF130J-1CL-1 Checklist Viewer", "kind": "html", "folder": "Checklist", "ver": "1.0", "date": "17 DEC 26", "when": 1797465600000, "required": false, "both": true, "notes": []},
+  {"name": "ORF130J-1CL-1 User Guide", "kind": "pdf", "folder": "Checklist", "ver": "1.0", "date": "23 DEC 26", "when": 1797984000000, "required": false, "both": true, "notes": []},
+  {"name": "Flight Message", "kind": "html", "folder": "Flight Message ", "ver": "1.0", "date": "21 DEC 26", "when": 1797811200000, "required": false, "both": false, "notes": []},
+  {"name": "Fuel Manager", "kind": "html", "folder": "Fuel Manager", "ver": "1.4.2", "date": "13 DEC 26", "when": 1797120000000, "required": false, "both": false, "notes": []},
+  {"name": "Operations Return Form 012", "kind": "html", "folder": "OPS Return", "ver": "1.0", "date": "21 DEC 26", "when": 1797811200000, "required": false, "both": false, "notes": []},
+  {"name": "OPS RETURN", "kind": "pdf", "folder": "OPS Return", "ver": "", "date": "", "when": 0, "required": false, "both": false, "notes": []},
+  {"name": "Role Configurations", "kind": "html", "folder": "Role Configuration ", "ver": "1.0", "date": "22 DEC 26", "when": 1797897600000, "required": false, "both": false, "notes": []}
+ ]
+}
