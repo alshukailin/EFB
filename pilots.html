@@ -602,7 +602,7 @@
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
-  var BUILD = { n: 28, v: '2.0', date: '25 December 2026' };
+  var BUILD = { n: 29, v: '2.1', date: '25 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -1236,7 +1236,8 @@
     var pics = htmls.length ? [] : files.map(function (f) { return f.path; }).filter(function (x) { return isPic.test(x); }).sort(function (a, b) { return a.localeCompare(b); });
     if (!htmls.length && !docs.length && !pics.length) throw new Error('"' + name + '" has no HTML, PDF or picture inside, so there is nothing to open.');
     var saved = await run('readonly', function (s) { return s.getAll(); });
-    var old = saved.find(function (p) { return same(p.name, name) && p.entry && (!p.app || p.app === APP); });
+    var mine = function (p) { return p.entry && (!p.app || p.app === APP); }, bare = function (n) { var d = dated(n); if (d) n = d.name; var v = version(n); return v ? v.name : n; };
+    var old = saved.find(function (p) { return mine(p) && same(p.name, name); }) || saved.find(function (p) { return mine(p) && same(bare(p.name), bare(name)); });
     if (old) {
       var was = label(old.entry), now = label(htmls[0] || docs[0] || pics[0]);
       if (!confirm('"' + old.name + '" is already saved.\n\nSaved now: ' + (was.text || 'no version in the file name') + ', added ' + day(old.added) +
@@ -1334,12 +1335,19 @@
     var here = (await run('readonly', function (s, f) { return f.getAllKeys(range(old.id)); })).map(function (k) { return k.slice(old.id.length + 1); });
     var exact = [], older = [];
     files.forEach(function (x) {
-      if (here.indexOf(x.path) >= 0) { exact.push(x.path); return; }
       var pdf = isDoc.test(x.path);
+      if (here.indexOf(x.path) < 0 && (pdf || isHtml.test(x.path))) {
+        // the older copy may sit in a sub-folder of this folder: the new one then goes beside it
+        var lab = label(x.path).name, sub = here.filter(function (h) {
+          return h.indexOf('/') > 0 && !(old.saved || []).includes(h) && !/(^|\/)index\.html?$/i.test(h) && (pdf ? isDoc.test(h) : isHtml.test(h)) && same(label(h).name, lab);
+        })[0];
+        if (sub && !here.some(function (h) { return h.indexOf('/') < 0 && (pdf ? isDoc.test(h) : isHtml.test(h)) && same(label(h).name, lab); })) x.path = sub.slice(0, sub.lastIndexOf('/') + 1) + x.path;
+      }
+      if (here.indexOf(x.path) >= 0) { exact.push(x.path); return; }
       if (!pdf && !isHtml.test(x.path)) return;
-      var mine = label(x.path);
+      var mine = label(x.path), dir = x.path.slice(0, x.path.lastIndexOf('/') + 1);
       here.forEach(function (h) {
-        if (h.indexOf('/') < 0 && (pdf ? isDoc.test(h) : isHtml.test(h)) && same(label(h).name, mine.name) &&
+        if (h.slice(0, h.lastIndexOf('/') + 1) === dir && !(old.saved || []).includes(h) && (pdf ? isDoc.test(h) : isHtml.test(h)) && same(label(h).name, mine.name) &&
           older.every(function (o) { return o.old !== h; })) older.push({ old: h, was: label(h), now: mine });
       });
     });
@@ -1535,6 +1543,18 @@
       var zips = files.filter(function (f) { return /\.zip$/i.test(f.name); });
       var rest = files.filter(function (f) { return !zips.includes(f); });
       for (var z of zips) text += await saveFolder(z.name.replace(/\.zip$/i, ''), unzip(await z.arrayBuffer()));
+      // A file that is a newer copy of something already saved goes to the folder that holds it, whichever folder is open.
+      var homes = {};
+      rest.slice().forEach(function (f) {
+        if (!isHtml.test(f.name) && !isDoc.test(f.name)) return;
+        var lab = label(f.name).name, pdf = isDoc.test(f.name);
+        var at = progs.filter(function (p) { return !p.saved && !p.pic && p.path && !p.main && !!p.pdf === pdf && same(p.name, lab); })[0];
+        var home = at && all.filter(function (p) { return p.id === at.id; })[0];
+        if (!home) return;
+        (homes[home.name] = homes[home.name] || []).push(f);
+        rest = rest.filter(function (x) { return x !== f; });
+      });
+      for (var hn of Object.keys(homes)) text += await addToFolder(hn, read(homes[hn]));
       if (rest.length) {
         var first = rest.find(function (f) { return /^index\.html?$/i.test(f.name); }) || rest.find(function (f) { return isHtml.test(f.name); }) ||
           rest.find(function (f) { return isDoc.test(f.name); }) || rest.find(function (f) { return isPic.test(f.name); });
