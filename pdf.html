@@ -110,10 +110,13 @@ function plain() { location.replace(file.href); } // the iPad's own display, as 
 // Night reading is switched on the bar and remembered for the next PDF.
 const NIGHT = '~efb-pdf-night', moon = document.getElementById('night');
 function night(on) { document.body.classList.toggle('dim', on); moon.setAttribute('aria-pressed', on); }
-let dim = false;
+let dim = false, appDark = false;
 try { dim = localStorage.getItem(NIGHT) === '1'; } catch (e) {}
+// When the app itself is dark (Dark look, or Dusk Flight), a PDF always opens dimmed, so a bright page never breaks night vision.
+try { appDark = parent !== window && parent.document.documentElement.getAttribute('data-look') === 'dark'; } catch (e) {}
+if (appDark) dim = true;
 night(dim);
-moon.onclick = () => { dim = !dim; night(dim); try { localStorage.setItem(NIGHT, dim ? '1' : '0'); } catch (e) {} };
+moon.onclick = () => { dim = !dim; night(dim); if (!appDark) try { localStorage.setItem(NIGHT, dim ? '1' : '0'); } catch (e) {} };
 
 if (file.origin !== location.origin || !file.pathname.startsWith(base.pathname + 'p/')) {
   note.textContent = 'This file cannot be shown here.';
