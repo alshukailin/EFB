@@ -1,6 +1,6 @@
 {
  "app": "acm",
- "made": 1798203465845,
+ "made": 1798203799896,
  "items": [
   {
    "name": "ACM Pre and Post Flight Brief Form 055",
@@ -111,9 +111,9 @@
    "required": true,
    "both": false,
    "notes": [
-    "On AP1 to AP6, tap a sidewall seat in I to switch it between folded and extended.",
-    "Tap a sidewall seat in J to step through folded, extended and removed.",
-    "A right-hand seat beside a pallet without chains cannot be extended."
+    "AP1 to AP6: tap a sidewall seat in I to fold or extend it.",
+    "Tap a sidewall seat in J for folded, extended or removed.",
+    "A right-hand seat beside an unchained pallet cannot extend."
    ]
   }
  ]
