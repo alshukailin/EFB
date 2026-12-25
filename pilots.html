@@ -208,6 +208,7 @@
   #setBox .mcap { margin-top:10px; }
   .seg { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; padding:6px 0 4px; }
   .seg.two { grid-template-columns:repeat(2, 1fr); }
+  #themes { grid-template-columns:repeat(2, 1fr); } /* four colours: two in each row */
   .opt { display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:54px; padding:8px 0; border-top:1px solid var(--line); }
   .mcap + .opt { border-top:0; }
   .opt b { display:block; font-weight:600; }
@@ -599,7 +600,7 @@
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
-  var BUILD = { n: 24, date: '25 December 2026' };
+  var BUILD = { n: 25, date: '25 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
