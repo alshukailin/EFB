@@ -294,6 +294,7 @@
   :root { --cgt:#2e7d32; --cgb:#e3f1e7; --cyt:#a66a00; --cyb:#fff4c8; --crt:#c62828; --crb:#f7cfcf; }
   html[data-look="dark"] { --cgt:#8fdcaa; --cgb:#17361f; --cyt:#ffe06e; --cyb:#3d3312; --crt:#ff8a78; --crb:#4a1512; }
   .st { display:inline-block; margin-left:10px; padding:1px 10px; border-radius:99px; font-size:11px; font-weight:800; letter-spacing:.08em; vertical-align:1px; white-space:nowrap; }
+  #paneCount .st { margin:5px 0 0; }
   .st.ok { background:var(--cgb); color:var(--cgt); border:1px solid var(--cgt); }
   .st.no { background:var(--crb); color:var(--crt); border:1px solid var(--crt); }
   .ccnt { display:flex; gap:8px; margin-top:14px; }
@@ -364,7 +365,7 @@
   [data-theme="dusk"] .tag { background:transparent; color:var(--gold); } [data-theme="dusk"] .tag.rq { background:#c8402f; border-color:#c8402f; color:#fff; }
   [data-theme="dusk"] .badge, [data-theme="dusk"] #selrow #selDone, [data-theme="dusk"] .drow #nameSave, [data-theme="dusk"] .drow #pinGo, [data-theme="dusk"] .drow #pubCopy, [data-theme="dusk"] .brow #backup, [data-theme="dusk"] .drow #backupSave,
   [data-theme="dusk"] #remind #remindGo, [data-theme="dusk"] .drow #setClose, [data-theme="dusk"] .drow #curDone, [data-theme="dusk"] #reorder[aria-pressed="true"], [data-theme="dusk"] .card[aria-pressed="true"] .tick { color:#0a1428; }
-  [data-theme="dusk"] #curBtn[aria-pressed="true"] { background:var(--gold); color:#0a1428; }
+  [data-theme="dusk"] #curBtn[aria-pressed="true"] { background:linear-gradient(180deg, rgba(226,184,92,.5), rgba(226,184,92,.28)); border-color:var(--gold); color:#fff; } /* a soft see-through gold while the card is open */
   [data-theme="dusk"] .csec { color:var(--gold); font-weight:500; }
   [data-theme="dusk"] dialog { border-color:var(--gold); }
   [data-theme="dusk"] #ver { color:var(--chip); }
@@ -600,7 +601,7 @@
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'acm', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
-  var BUILD = { n: 25, date: '25 December 2026' };
+  var BUILD = { n: 26, date: '25 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -1003,7 +1004,7 @@
     ['srow', 'selrow', 'selacts', 'list', 'nofav', 'empty'].forEach(function (x) { $(x).hidden = true; });
     $('paneKick').textContent = D.role || 'Currency';
     $('paneTitle').textContent = D.name || 'Currency';
-    $('paneCount').textContent = D.fleet;
+    $('paneCount').textContent = ''; // the fleet is already named in the sidebar, so only the status sits under the name
     $('paneCount').append(el('span', c.nogo.length ? 'st no' : 'st ok', c.nogo.length ? 'NOT CLEAR TO FLY' : 'CLEAR TO FLY'));
     var cnt = el('div', 'ccnt');
     [['g', 'Current'], ['y', 'Due soon'], ['r', 'Expired']].forEach(function (x) { var sp = el('span', x[0]); sp.append(el('b', '', c[x[0]]), x[1].toUpperCase()); cnt.append(sp); });
