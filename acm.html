@@ -15,11 +15,13 @@
 // Theme colour and light/dark look, applied before the page is drawn so it never flashes the wrong colours.
 (function () {
   var T = { maroon: ['#7b1c2c', '#5a1320', '#8a2232', '150,48,66', '90,19,32'], navy: ['#1f3a5f', '#14294a', '#2c5080', '52,92,150', '20,41,74'],
-    charcoal: ['#3d4046', '#27292d', '#53575f', '96,100,108', '39,41,45'] };
+    charcoal: ['#3d4046', '#27292d', '#53575f', '96,100,108', '39,41,45'],
+    dusk: ['#0b1830', '#0f2244', '#e2b85c', '20,40,80', '8,18,38'] }; // Dusk Flight is a night theme, so it is always dark
   window.efbLook = function (ui) {
     ui = ui || {};
     var t = T[ui.theme] || T.maroon, root = document.documentElement, st = root.style;
-    var dark = ui.look === 'dark' || (ui.look !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    var dark = ui.theme === 'dusk' || ui.look === 'dark' || (ui.look !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    root.setAttribute('data-theme', T[ui.theme] ? ui.theme : 'maroon');
     root.setAttribute('data-look', dark ? 'dark' : 'light');
     root.setAttribute('data-text', ui.text === 'large' ? 'large' : 'std');
     if (ui.lock) root.setAttribute('data-lock', ''); else root.removeAttribute('data-lock');
@@ -232,6 +234,7 @@
   /* iPads older than iPadOS 15.4 have no built-in dialog, so the boxes are shown as plain panels there */
   dialog:not([open]) { display:none; }
   dialog.plain[open] { display:block; position:fixed; z-index:30; top:12%; left:50%; transform:translateX(-50%); box-shadow:0 0 0 100vmax rgba(20,10,12,.55); }
+  #setBox.plain[open], #pubBox.plain[open] { top:20px; } /* the tall boxes start at the top, so their buttons stay on the screen */
   #viewer { position:fixed; inset:0; background:#fff; }
   #viewer iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
   /* the floating menu button: it can be dragged to any corner, edge middle or the centre */
@@ -267,6 +270,104 @@
   .card.row.up { min-height:0; padding:10px 16px; background:none; border-style:dashed; font-weight:600; }
   #peek { width:48px; height:44px; padding:0; border:0; background:none; display:flex; align-items:center; justify-content:center; }
   #peek span { width:30px; height:6px; border-radius:3px; background:rgba(var(--g2),.55); border:1px solid rgba(214,167,56,.9); }
+
+  /* the top of the right side: messages and title on the left, the crew photo and Currency button on the right */
+  #head { display:flex; gap:18px; align-items:stretch; }
+  #headL { flex:1; min-width:0; display:flex; flex-direction:column; }
+  #headR { flex:none; width:104px; display:flex; flex-direction:column; gap:8px; margin-bottom:4px; }
+  #curPhoto { display:block; height:112px; border-radius:14px; border:1px solid var(--gold); overflow:hidden; background:var(--surface); }
+  #curPhoto img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 14%; }
+  #curBtn { position:relative; height:44px; padding:0; border-radius:10px; border:1px solid var(--gold); background:var(--surface); color:var(--chip); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+  #curBtn[aria-pressed="true"] { background:var(--gold); color:#1d1416; }
+  #curN { position:absolute; right:-7px; top:-8px; min-width:22px; height:22px; padding:0 5px; border-radius:11px; border:2px solid var(--bg); background:#c62828; color:#fff; font:700 12px/18px -apple-system, system-ui, sans-serif; letter-spacing:0; }
+  /* with a currency card the messages become slim lines beside the photo, so the list is not pushed down */
+  #head.cur #headL > .pk { margin-top:auto; }
+  #head.cur #paneCount { margin-bottom:auto; }
+  #head.cur .upbar, #head.cur #update, #head.cur #remind { margin:0 0 7px; min-height:40px; padding:0 6px 0 12px; gap:8px; border-radius:10px; font-size:13px; font-weight:500; }
+  #head.cur .upbar span, #head.cur #update span, #head.cur #remind span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #head.cur .upbar button, #head.cur #update button, #head.cur #remind button { height:30px; padding:0 9px; border-radius:7px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+  #head.cur .upbar .x { width:30px; padding:0; font-size:18px; }
+  #head.cur .upbar::before { content:""; flex:none; width:8px; height:8px; border-radius:50%; background:var(--gold); }
+  #head.cur .upbar.req::before { background:#c62828; }
+  /* the currency card, drawn in the colours of the theme */
+  :root { --cgt:#2e7d32; --cgb:#e3f1e7; --cyt:#a66a00; --cyb:#fff4c8; --crt:#c62828; --crb:#f7cfcf; }
+  html[data-look="dark"] { --cgt:#8fdcaa; --cgb:#17361f; --cyt:#ffe06e; --cyb:#3d3312; --crt:#ff8a78; --crb:#4a1512; }
+  .st { display:inline-block; margin-left:10px; padding:1px 10px; border-radius:99px; font-size:11px; font-weight:800; letter-spacing:.08em; vertical-align:1px; white-space:nowrap; }
+  .st.ok { background:var(--cgb); color:var(--cgt); border:1px solid var(--cgt); }
+  .st.no { background:var(--crb); color:var(--crt); border:1px solid var(--crt); }
+  .ccnt { display:flex; gap:8px; margin-top:14px; }
+  .ccnt span { flex:1; padding:7px 4px; text-align:center; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.08em; }
+  .ccnt b { display:block; font-size:20px; line-height:1.15; }
+  .ccnt .g b { color:var(--cgt); } .ccnt .y b { color:var(--cyt); } .ccnt .r b { color:var(--crt); }
+  .csec { display:flex; align-items:center; gap:10px; margin:14px 2px 6px; color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; }
+  .csec::after { content:""; flex:1; height:1px; background:var(--line); }
+  .crow { display:grid; grid-template-columns:minmax(0, 1fr) 60px 132px; min-height:46px; margin-top:5px; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--surface); }
+  .cit { display:flex; align-items:center; padding:6px 6px 6px 14px; font-size:14px; font-weight:600; overflow-wrap:anywhere; }
+  .cfq { display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:12px; white-space:nowrap; }
+  .cdt { display:flex; align-items:center; justify-content:center; gap:7px; padding:0; border:0; border-left:1px solid var(--line); border-radius:0; font-size:14px; font-weight:800; white-space:nowrap; color:var(--cgt); background:var(--cgb); }
+  .cdt::before { content:""; flex:none; width:8px; height:8px; border-radius:50%; background:currentColor; }
+  .cdt.y { color:var(--cyt); background:var(--cyb); } .cdt.r { color:var(--crt); background:var(--crb); }
+  .cdt.n { color:var(--muted); background:none; } .cdt.n::before { display:none; }
+  .cft { display:flex; justify-content:space-between; gap:10px; margin-top:12px; color:var(--muted); font-size:12px; letter-spacing:.04em; }
+  #curTitle { font:700 20px/1.25 var(--head); letter-spacing:0; text-transform:none; }
+  #curWho { margin:6px 0 12px; color:var(--muted); }
+  #curHelp { margin:0 0 6px; color:var(--muted); font-weight:700; }
+  #curDate { display:block; width:100%; height:52px; padding:0 14px; font-size:20px; font-weight:700; letter-spacing:.02em; color:var(--focus); background:var(--bg); border:1px solid var(--line); border-radius:10px; }
+  /* the calendar: the month moves with the side arrows, the year with its own up and down arrows */
+  #cal { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+  #calHead { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  #calHead > button { flex:none; width:48px; height:48px; padding:0; border:0; border-radius:12px; background:var(--bg); color:var(--ink); font-size:26px; line-height:1; }
+  #calMon, #calYear { color:var(--chip); font-size:20px; font-weight:800; letter-spacing:.04em; }
+  #calMon { flex:1; text-align:right; padding-right:6px; }
+  #calYr { flex:1; display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+  #calYr button { width:64px; height:30px; padding:0; border:0; border-radius:8px; background:var(--bg); color:var(--chip); font-size:12px; }
+  #calYear { width:64px; text-align:center; }
+  #calGrid { display:grid; grid-template-columns:repeat(7, 1fr); gap:2px; margin-top:8px; }
+  #calGrid span { padding:6px 0; text-align:center; color:var(--muted); font-size:12px; font-weight:700; letter-spacing:.04em; }
+  #calGrid button { height:40px; padding:0; border:2px solid transparent; border-radius:10px; background:none; color:var(--ink); font-size:17px; }
+  #calGrid button.now { color:var(--chip); font-weight:800; }
+  #calGrid button[aria-pressed="true"] { border-color:var(--gold); font-weight:700; }
+  #calFoot { display:flex; justify-content:space-between; margin-top:6px; padding-top:6px; border-top:1px solid var(--line); }
+  #calFoot button { min-height:44px; padding:0 8px; border:0; background:none; color:var(--chip); font-weight:700; }
+  .drow #curDone { background:var(--mar); border-color:var(--mar); color:#fff; }
+  #curAdmin { margin:16px 0 0; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+  #curAdmin p { margin:0; }
+  html[data-lock] #curRemove { display:none; }
+  @media (max-width: 420px) { .crow { grid-template-columns:minmax(0, 1fr) 46px 108px; } }
+  /* Dusk Flight: a night sky that fades to a thin band of gold, with see-through panels and fine gold lines */
+  html[data-theme="dusk"] { --bg:#0a1428; --surface:#101d3a; --glass:rgba(8,16,36,.58); --ink:#fff; --muted:#d5cdbd; --line:rgba(226,184,92,.45); --title:#fff; --gold:#e2b85c; --goldl:rgba(226,184,92,.16); --chip:#f0d594; --bad:#ff8a7a; --focus:#8db4ff;
+    --cgt:#86d98b; --cgb:rgba(134,217,139,.12); --cyt:#ffe06e; --cyb:rgba(255,224,110,.14); --crt:#ff8a78; --crb:rgba(255,107,87,.2); }
+  [data-theme="dusk"] #library { background:linear-gradient(180deg, #081226 0%, #0f2244 46%, #22335a 74%, #4a4860 89%, #9c8350 97%, #d4b268 100%); }
+  [data-theme="dusk"] #side { background:linear-gradient(180deg, rgba(6,12,28,.93), rgba(12,26,54,.88) 60%, rgba(36,40,68,.8)); border-right:1px solid var(--gold); box-shadow:6px 0 28px rgba(226,184,92,.16); }
+  [data-theme="dusk"] .org, [data-theme="dusk"] .kick, [data-theme="dusk"] .flabel { font-weight:500; letter-spacing:.3em; }
+  [data-theme="dusk"] h1 { font-weight:300; letter-spacing:.26em; }
+  [data-theme="dusk"] .rule { height:1px; background:linear-gradient(90deg, transparent, var(--gold), transparent); }
+  [data-theme="dusk"] .fold { background:rgba(255,255,255,.05); border-color:rgba(226,184,92,.4); font-weight:400; letter-spacing:.04em; }
+  [data-theme="dusk"] .fold[aria-pressed="true"] { background:rgba(226,184,92,.17); border-color:var(--gold); color:#fff; font-weight:400; box-shadow:0 0 14px rgba(226,184,92,.16); }
+  [data-theme="dusk"] .fold[aria-pressed="true"] .n { color:var(--gold); }
+  [data-theme="dusk"] .tools button { background:rgba(255,255,255,.05); border-color:rgba(226,184,92,.53); color:var(--chip); }
+  [data-theme="dusk"] .tools #manage[aria-pressed="true"] { background:var(--gold); border-color:var(--gold); color:#0a1428; }
+  [data-theme="dusk"] .pk { color:var(--gold); font-weight:500; letter-spacing:.3em; }
+  [data-theme="dusk"] h2#paneTitle { font-weight:300; letter-spacing:.2em; }
+  [data-theme="dusk"] #search, [data-theme="dusk"] #reorder, [data-theme="dusk"] #selectBtn, [data-theme="dusk"] #curBtn { background:rgba(6,12,28,.55); border-color:rgba(226,184,92,.6); }
+  [data-theme="dusk"] #reorder, [data-theme="dusk"] #selectBtn { color:var(--gold); }
+  [data-theme="dusk"] .card, [data-theme="dusk"] .row, [data-theme="dusk"] .upbar, [data-theme="dusk"] #update, [data-theme="dusk"] #remind, [data-theme="dusk"] #store, [data-theme="dusk"] #curAdmin, [data-theme="dusk"] .vt,
+  [data-theme="dusk"] .crow, [data-theme="dusk"] .ccnt span { background:var(--glass); border-color:rgba(226,184,92,.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+  [data-theme="dusk"] .card { box-shadow:0 0 16px rgba(226,184,92,.14); }
+  [data-theme="dusk"] .upbar, [data-theme="dusk"] #update { color:#fff; }
+  [data-theme="dusk"] .mono { background:transparent; color:var(--gold); }
+  [data-theme="dusk"] .go, [data-theme="dusk"] .upbar button, [data-theme="dusk"] #update button { background:transparent; border:1px solid var(--gold); color:var(--gold); letter-spacing:.12em; text-transform:uppercase; font-size:14px; }
+  [data-theme="dusk"] .upbar .x { border:0; }
+  [data-theme="dusk"] .upbar.req { background:var(--glass); border-color:#e0584a; color:#fff; }
+  [data-theme="dusk"] .upbar.req button { border-color:#e0584a; color:#fff; }
+  [data-theme="dusk"] .tag { background:transparent; color:var(--gold); } [data-theme="dusk"] .tag.rq { background:#c8402f; border-color:#c8402f; color:#fff; }
+  [data-theme="dusk"] .badge, [data-theme="dusk"] #selrow #selDone, [data-theme="dusk"] .drow #nameSave, [data-theme="dusk"] .drow #pinGo, [data-theme="dusk"] .drow #pubCopy, [data-theme="dusk"] .brow #backup, [data-theme="dusk"] .drow #backupSave,
+  [data-theme="dusk"] #remind #remindGo, [data-theme="dusk"] .drow #setClose, [data-theme="dusk"] .drow #curDone, [data-theme="dusk"] #reorder[aria-pressed="true"], [data-theme="dusk"] .card[aria-pressed="true"] .tick { color:#0a1428; }
+  [data-theme="dusk"] #curBtn[aria-pressed="true"] { background:var(--gold); color:#0a1428; }
+  [data-theme="dusk"] .csec { color:var(--gold); font-weight:500; }
+  [data-theme="dusk"] dialog { border-color:var(--gold); }
+  [data-theme="dusk"] #ver { color:var(--chip); }
+  @media (max-width: 699px) { [data-theme="dusk"] #side { border-right:0; border-bottom:1px solid var(--gold); } }
 </style>
 </head>
 <body>
@@ -291,12 +392,14 @@
     <div id="ver"></div>
   </nav>
   <section id="pane">
+    <div id="head"><div id="headL">
     <div id="update" role="status" hidden><span>A newer version of this app is ready.</span><button type="button" id="updateGo">Update now</button></div>
     <div id="fleetBars"></div>
     <div id="remind" role="status" hidden><span>No backup has been made for 30 days.</span><button type="button" id="remindGo">Back up now</button><button type="button" id="remindLater">Later</button></div>
     <div class="pk" id="paneKick">Library</div>
     <h2 id="paneTitle">All items</h2>
     <div id="paneCount"></div>
+    </div><div id="headR" hidden><span id="curPhoto"><img id="curImg" alt=""></span><button type="button" id="curBtn" aria-pressed="false">Currency<span id="curN" hidden></span></button></div></div>
     <p id="msg" role="status"></p>
     <div class="srow" id="srow">
       <input id="search" type="search" aria-label="Search" placeholder="Search" autocomplete="off">
@@ -320,6 +423,7 @@
       <button type="button" id="selDone">Done</button>
     </div>
     <ul id="list"></ul>
+    <div id="cur" hidden></div>
     <p id="nofav" hidden></p>
     <div id="selacts" hidden>
       <button type="button" id="selFav"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4l5.9.8l-4.3 4.1l1 5.9L12 16.9l-5.2 2.8l1-5.9l-4.3-4.1l5.9-.8z"/></svg><span>Favourite</span></button>
@@ -332,6 +436,7 @@
         <p id="fleetNote"></p>
         <div class="brow"><button type="button" id="pubOpen">Publish Versions</button></div>
       </div>
+      <div id="curAdmin" hidden><p id="curSum"></p><div class="brow"><button type="button" id="curRemove">Remove Currency Card</button></div></div>
       <div id="store">
         <p id="storeSum"></p>
         <p id="storeDev" class="sub"></p>
@@ -363,6 +468,27 @@
   </div>
 </dialog>
 
+<dialog id="curBox" aria-labelledby="curTitle">
+  <h2 id="curTitle"></h2>
+  <p id="curWho"></p>
+  <div id="curHelp">Valid until</div>
+  <button type="button" id="curDate" aria-describedby="curHelp" aria-expanded="false"></button>
+  <div id="cal" hidden>
+    <div id="calHead">
+      <button type="button" id="calPrev" aria-label="Previous month">&#8249;</button>
+      <b id="calMon" aria-live="polite"></b>
+      <span id="calYr"><button type="button" id="calYup" aria-label="Next year">&#9650;</button><b id="calYear" aria-live="polite"></b><button type="button" id="calYdn" aria-label="Previous year">&#9660;</button></span>
+      <button type="button" id="calNext" aria-label="Next month">&#8250;</button>
+    </div>
+    <div id="calGrid"></div>
+    <div id="calFoot"><button type="button" id="calClear">Clear</button><button type="button" id="calToday">Today</button><button type="button" id="calClose">Cancel</button></div>
+  </div>
+  <div class="drow">
+    <button type="button" id="curCancel">Cancel</button>
+    <button type="button" id="curDone">Save</button>
+  </div>
+</dialog>
+
 <dialog id="setBox" aria-labelledby="setTitle">
   <h2 id="setTitle">Settings</h2>
   <div class="mcap" id="lookCap">App Theme</div>
@@ -379,6 +505,8 @@
   <div class="mcap">Protection</div>
   <div class="opt"><span id="lockL"><b>Lock Library</b><small>Hides Delete and Remove, so nothing is lost by accident</small></span><button type="button" class="sw" role="switch" aria-labelledby="lockL" data-k="lock"></button></div>
   <div class="opt"><span id="remindL"><b>Backup Reminder</b><small>Reminds you after 30 days without a backup</small></span><button type="button" class="sw" role="switch" aria-labelledby="remindL" data-k="remind"></button></div>
+  <div class="mcap">Notification</div>
+  <div class="opt"><span id="badgeL"><b>Allow Update Notification</b><small id="badgeHelp">Updates and expired currency on the app icon</small></span><button type="button" class="sw" role="switch" aria-labelledby="badgeL" aria-describedby="badgeHelp" data-k="badge"></button></div>
   <div id="about"></div>
   <div class="drow">
     <button type="button" id="setClose">Done</button>
@@ -471,7 +599,7 @@
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'acm', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
-  var BUILD = { n: 23, date: '25 December 2026' };
+  var BUILD = { n: 24, date: '25 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -484,6 +612,7 @@
   var all = [], progs = [], sel = null, admin = false, order = {}, sorting = false;
   function fresh() { return { view: 'list', sort: 'order', fav: [], recent: [], seen: {} }; }
   var sub = false; // true while the Saved Forms of a folder are shown
+  var cur = null, curOpen = false; // this crew member's currency card, and whether it is shown on the right
   var prefs = fresh(), selecting = false, picked = {}, visible = [], canOrder = false, first = true, busy = false;
   var FAV = '\u2605', REC = '\u25F7'; // the Favourites and Recent rows in the sidebar
   function same(a, b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); }
@@ -547,9 +676,11 @@
     return Promise.all([
       run('readonly', function (s) { return s.getAll(); }),
       run('readonly', function (s, f) { return f.get('~order/' + APP); }),
-      run('readonly', function (s, f) { return f.get('~prefs/' + APP); })
+      run('readonly', function (s, f) { return f.get('~prefs/' + APP); }),
+      run('readonly', function (s, f) { return f.get('~cur/' + APP); })
     ]).then(function (got) {
       var pages = got[0];
+      cur = (got[3] && got[3].cur) || null;
       order = (got[1] && got[1].order) || {};
       prefs = Object.assign(fresh(), got[2] && got[2].prefs);
       var start = ui().start;
@@ -684,9 +815,9 @@
     rows.forEach(function (g) {
       var b = el('button', 'fold'); b.type = 'button';
       b.append(el('span', '', g[1]), el('span', 'n', g[2]));
-      b.setAttribute('aria-pressed', !admin && sel === g[0]);
+      b.setAttribute('aria-pressed', !admin && !curOpen && sel === g[0]);
       b.onclick = function () {
-        sel = g[0]; sub = false; admin = false; sorting = false; selecting = false; picked = {}; $('search').value = ''; say(''); closeMenu(); draw();
+        sel = g[0]; sub = false; admin = false; curOpen = false; sorting = false; selecting = false; picked = {}; $('search').value = ''; say(''); closeMenu(); draw();
         setTop(0); prefs.last = { sel: sel, top: 0 }; savePrefs(); // saved at once, in case a program is opened straight after
         var again = $('folders').querySelector('[aria-pressed="true"]'); // the list was rebuilt, so put the focus back
         if (again) again.focus({ preventScroll: true });
@@ -808,6 +939,7 @@
     });
     $('none').hidden = all.length > 0;
     if (admin) { fillStore(); fillFleet(); }
+    drawCur();
     fleetBars();
   }
   function fillStore() {
@@ -820,8 +952,137 @@
       $('storeDev').textContent = room + (r[1] ? 'Storage protected.' : 'Keep a backup.');
     }).catch(function () {});
   }
+
+  // ---- currency: one crew member's card, made by the flying program. It is kept on this iPad only and is never listed
+  // with the folders. The photo and the Currency button sit at the top right, and the card opens on the right side.
+  function isoDay(d) { var two = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  function curFmt(x) { return shortDate(x.slice(8, 10), +x.slice(5, 7) - 1, +x.slice(0, 4)); } // two-figure day, as on the card
+  var isDay = /^\d{4}-\d{2}-\d{2}$/;
+  // n: no date, g: current, y: inside its warning period, r: expired
+  function curState(r, t) {
+    if (!isDay.test(r.exp || '')) return { k: 'n', tip: 'no date' };
+    var left = Math.round((Date.parse(r.exp + 'T00:00:00Z') - Date.parse(t + 'T00:00:00Z')) / 864e5);
+    return left < 0 ? { k: 'r', tip: 'expired ' + plural(-left, 'day') + ' ago' } : left <= r.warn ? { k: 'y', tip: 'due in ' + plural(left, 'day') } : { k: 'g', tip: 'current, ' + plural(left, 'day') + ' left' };
+  }
+  function curCount() {
+    var c = { g: 0, y: 0, r: 0, n: 0, nogo: [] }, t = isoDay(new Date());
+    if (cur) cur.data.sections.forEach(function (s) { s.rows.forEach(function (r) { var k = curState(r, t).k; c[k]++; if (k === 'r' && r.nogo) c.nogo.push(r.item); }); });
+    return c;
+  }
+  // Reads a card file: the data block the flying program writes into it, and the photo.
+  async function curFrom(f) {
+    if (!isHtml.test(f.name) || f.size > 6e6) return null;
+    var t = await f.text(), m = /<script[^>]*id=["']currency-data["'][^>]*>([\s\S]*?)<\/script>/i.exec(t), D;
+    if (!m) return null;
+    try { D = JSON.parse(m[1]); } catch (e) { return null; }
+    if (!D || !Array.isArray(D.sections)) return null;
+    var str = function (x) { return typeof x === 'string' ? x.slice(0, 80) : ''; };
+    var ph = /PHOTO\s*=\s*"(data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+)"/.exec(t);
+    return { at: Date.now(), photo: ph ? ph[1] : '', data: { name: str(D.name), role: str(D.role), fleet: str(D.fleet), updated: isDay.test(D.updated || '') ? D.updated : isoDay(new Date()),
+      sections: D.sections.filter(function (s) { return s && Array.isArray(s.rows); }).map(function (s) {
+        return { name: str(s.name), rows: s.rows.filter(Boolean).map(function (r) { return { item: str(r.item), freq: str(r.freq), exp: isDay.test(r.exp || '') ? r.exp : null, warn: +r.warn > 0 ? +r.warn : 0, nogo: !!r.nogo }; }) };
+      }) } };
+  }
+  function saveCur() { return run('readwrite', function (s, f) { return cur ? f.put({ key: '~cur/' + APP, cur: cur }) : f.delete('~cur/' + APP); }); }
+  function drawCur() {
+    if (!cur || admin) curOpen = false;
+    $('headR').hidden = !cur; $('head').classList.toggle('cur', !!cur);
+    $('cur').hidden = !curOpen; $('cur').textContent = '';
+    $('curBtn').setAttribute('aria-pressed', curOpen);
+    $('curAdmin').hidden = !cur;
+    if (!cur) return;
+    var D = cur.data, c = curCount(), t = isoDay(new Date());
+    $('curPhoto').hidden = !cur.photo;
+    if (cur.photo && $('curImg').getAttribute('src') !== cur.photo) $('curImg').src = cur.photo;
+    $('curImg').alt = D.name;
+    $('curN').hidden = !c.r; $('curN').textContent = c.r;
+    $('curBtn').setAttribute('aria-label', 'Currency' + (c.r ? ', ' + c.r + ' expired' : ''));
+    $('curSum').textContent = 'Currency card: ' + (D.name || 'no name') + ', data of ' + curFmt(D.updated) + '.';
+    if (!curOpen) return;
+    ['srow', 'selrow', 'selacts', 'list', 'nofav', 'empty'].forEach(function (x) { $(x).hidden = true; });
+    $('paneKick').textContent = D.role || 'Currency';
+    $('paneTitle').textContent = D.name || 'Currency';
+    $('paneCount').textContent = D.fleet;
+    $('paneCount').append(el('span', c.nogo.length ? 'st no' : 'st ok', c.nogo.length ? 'NOT CLEAR TO FLY' : 'CLEAR TO FLY'));
+    var cnt = el('div', 'ccnt');
+    [['g', 'Current'], ['y', 'Due soon'], ['r', 'Expired']].forEach(function (x) { var sp = el('span', x[0]); sp.append(el('b', '', c[x[0]]), x[1].toUpperCase()); cnt.append(sp); });
+    $('cur').append(cnt);
+    D.sections.forEach(function (s, si) {
+      if (!s.rows.length) return;
+      $('cur').append(el('div', 'csec', s.name));
+      s.rows.forEach(function (r, ri) {
+        var st = curState(r, t), row = el('div', 'crow'), d = el('button', 'cdt' + (st.k === 'g' ? '' : ' ' + st.k), r.exp ? curFmt(r.exp) : '\u2013');
+        d.type = 'button'; d.dataset.at = si + '.' + ri;
+        d.setAttribute('aria-label', r.item + ', ' + (r.exp ? curFmt(r.exp) + ', ' : '') + st.tip + '. Change date');
+        d.onclick = function () { editing = r; editVal = r.exp || ''; $('curTitle').textContent = r.item; $('curWho').textContent = D.name; calShow(false); openBox($('curBox')); };
+        row.append(el('span', 'cit', r.item), el('span', 'cfq', r.freq), d);
+        $('cur').append(row);
+      });
+    });
+    var ft = el('div', 'cft');
+    ft.append(el('span', '', 'AS OF ' + curFmt(t)), el('span', '', 'DATA ' + curFmt(D.updated)));
+    $('cur').append(ft);
+  }
+  var editing = null;
+  function curSet(v) {
+    if (!cur || !editing) return;
+    editing.exp = isDay.test(v || '') ? v : null;
+    cur.data.updated = isoDay(new Date());
+    var at = cur.data.sections.map(function (s, si) { return s.rows.indexOf(editing) < 0 ? '' : si + '.' + s.rows.indexOf(editing); }).filter(Boolean)[0];
+    editing = null;
+    closeBox($('curBox'));
+    saveCur().then(function () { draw(); var b = document.querySelector('.cdt[data-at="' + at + '"]'); if (b) b.focus({ preventScroll: true }); }).catch(fail);
+  }
+  // The date is picked from a calendar: side arrows for the month, and separate up and down arrows for the year.
+  var editVal = '', calY = 0, calM = 0;
+  function calShow(open) {
+    $('curDate').textContent = editVal ? curFmt(editVal) : 'No date';
+    $('curDate').setAttribute('aria-expanded', open);
+    $('cal').hidden = !open;
+    if (!open) return;
+    var base = editVal ? new Date(editVal + 'T12:00:00') : new Date();
+    calY = base.getFullYear(); calM = base.getMonth();
+    calDraw();
+  }
+  function calDraw() {
+    $('calMon').textContent = MONTHS[calM].slice(0, 3).toUpperCase();
+    $('calYear').textContent = calY;
+    var g = $('calGrid'), t = isoDay(new Date()), lead = new Date(calY, calM, 1).getDay(), n = new Date(calY, calM + 1, 0).getDate();
+    g.textContent = '';
+    ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'].forEach(function (x) { g.append(el('span', '', x)); });
+    for (var i = 0; i < lead; i++) g.append(el('i'));
+    for (var d = 1; d <= n; d++) (function (d) {
+      var iso = isoDay(new Date(calY, calM, d)), b = el('button', iso === t ? 'now' : '', d);
+      b.type = 'button'; b.dataset.d = iso;
+      b.setAttribute('aria-pressed', iso === editVal);
+      b.setAttribute('aria-label', d + ' ' + MONTHS[calM] + ' ' + calY);
+      b.onclick = function () { editVal = iso; calShow(false); $('curDone').focus(); };
+      g.append(b);
+    })(d);
+  }
+  function calMove(m, y) { calM += m; calY += y; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } calDraw(); }
+  $('curDate').onclick = function () { calShow($('cal').hidden); };
+  $('calPrev').onclick = function () { calMove(-1, 0); };
+  $('calNext').onclick = function () { calMove(1, 0); };
+  $('calYup').onclick = function () { calMove(0, 1); };
+  $('calYdn').onclick = function () { calMove(0, -1); };
+  $('calClear').onclick = function () { editVal = ''; calShow(false); };
+  $('calToday').onclick = function () { editVal = isoDay(new Date()); calShow(false); };
+  $('calClose').onclick = function () { calShow(false); };
+  $('curDone').onclick = function () { curSet(editVal); };
+  $('curCancel').onclick = function () { editing = null; closeBox($('curBox')); };
+  $('curBtn').onclick = function () {
+    if (!cur) return;
+    curOpen = !curOpen; admin = false; sorting = false; selecting = false; picked = {}; say(''); closeMenu(); draw(); setTop(0);
+    $('curBtn').focus({ preventScroll: true });
+  };
+  $('curRemove').onclick = function () {
+    if (!cur || !confirm('Remove the currency card' + (cur.data.name ? ' of ' + cur.data.name : '') + ' from this app?')) return;
+    cur = null; curOpen = false;
+    saveCur().then(function () { draw(); say('Currency card removed.'); }).catch(fail);
+  };
   $('search').oninput = draw;
-  $('manage').onclick = function () { admin = !admin; draw(); };
+  $('manage').onclick = function () { admin = !admin; curOpen = false; draw(); };
   var STAR = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4l5.9.8l-4.3 4.1l1 5.9L12 16.9l-5.2 2.8l1-5.9l-4.3-4.1l5.9-.8z"/></svg>';
   function closeMenu() { $('sortMenu').hidden = true; $('reorder').setAttribute('aria-expanded', 'false'); }
   function openMenu() {
@@ -1257,6 +1518,17 @@
     busy = true;
     say('Saving\u2026');
     try {
+      // a currency card goes to the top right corner, not into a folder
+      for (var cf of files.slice()) {
+        var card = await curFrom(cf);
+        if (!card) continue;
+        files = files.filter(function (x) { return x !== cf; });
+        if (cur && cur.data.name && card.data.name && !same(cur.data.name, card.data.name) &&
+          !confirm('Replace the currency card of ' + cur.data.name + ' with the card of ' + card.data.name + '?')) { text += 'Currency card not changed. '; continue; }
+        text += 'Currency card ' + (cur ? 'updated' : 'added') + (card.data.name ? ' for ' + card.data.name : '') + '. ';
+        cur = card;
+        await saveCur();
+      }
       var zips = files.filter(function (f) { return /\.zip$/i.test(f.name); });
       var rest = files.filter(function (f) { return !zips.includes(f); });
       for (var z of zips) text += await saveFolder(z.name.replace(/\.zip$/i, ''), unzip(await z.arrayBuffer()));
@@ -1457,7 +1729,7 @@
       }
       var local = {};
       try { for (var i = 0; i < localStorage.length; i++) local[localStorage.key(i)] = localStorage.getItem(localStorage.key(i)); } catch (e) {}
-      var head = new TextEncoder().encode(JSON.stringify({ app: APP, made: Date.now(), build: BUILD.n, pages: all, files: list, order: order, prefs: prefs, local: local }));
+      var head = new TextEncoder().encode(JSON.stringify({ app: APP, made: Date.now(), build: BUILD.n, pages: all, files: list, order: order, prefs: prefs, local: local, cur: cur }));
       var len = new Uint8Array(4); new DataView(len.buffer).setUint32(0, head.length, true);
       var blob = new Blob([MAGIC, len, head].concat(parts), { type: 'application/octet-stream' });
       bakUrl = URL.createObjectURL(blob);
@@ -1530,16 +1802,18 @@
     await run('readwrite', function (s, f) { f.put({ key: '~order/' + APP, order: order }); return f.put({ key: '~prefs/' + APP, prefs: prefs }); });
     // What the programs themselves saved is put back only where this iPad has nothing, so newer entries are never overwritten.
     try { Object.keys(h.local || {}).forEach(function (k) { if (k.indexOf('~efb') && localStorage.getItem(k) === null) localStorage.setItem(k, h.local[k]); }); } catch (e) {}
+    // the currency card comes back only where this iPad has none
+    if (!cur && h.cur && h.cur.data && Array.isArray(h.cur.data.sections)) { cur = h.cur; await saveCur(); }
     applyUi(false);
     return plural(pages.length, 'folder') + ' restored from the backup of ' + day(h.made) + '.';
   }
 
   // ---- settings: theme colour and light or dark look
-  var THEMES = [['maroon', 'Maroon', '#7b1c2c'], ['navy', 'Navy', '#1f3a5f'], ['charcoal', 'Charcoal', '#3d4046']];
+  var THEMES = [['maroon', 'Maroon', '#7b1c2c'], ['navy', 'Navy', '#1f3a5f'], ['charcoal', 'Charcoal', '#3d4046'], ['dusk', 'Dusk Flight', 'linear-gradient(180deg, #0f2244 55%, #e2b85c)']];
   var LOOKS = [['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']];
   var SEGS = [['looks', LOOKS, 'look'], ['themes', THEMES, 'theme'], ['sizes', [['std', 'Standard'], ['large', 'Large']], 'text'],
     ['starts', [['last', 'Last Place'], ['all', 'All Items'], ['fav', 'Favourites']], 'start']];
-  function ui() { return Object.assign({ theme: 'maroon', look: 'auto', text: 'std', start: 'last', focus: false, lock: false, remind: true }, prefs.ui); }
+  function ui() { return Object.assign({ theme: 'maroon', look: 'auto', text: 'std', start: 'last', focus: false, lock: false, remind: true, badge: false }, prefs.ui); }
   function applyUi(keep) {
     var u = ui();
     window.efbLook(u);
@@ -1561,7 +1835,19 @@
     });
     Array.from(document.querySelectorAll('#setBox .sw')).forEach(function (b) {
       b.setAttribute('aria-checked', !!u[b.dataset.k]);
-      b.onclick = function () { prefs.ui = ui(); prefs.ui[b.dataset.k] = !prefs.ui[b.dataset.k]; applyUi(true); draw(); checkRemind(); };
+      b.onclick = async function () {
+        prefs.ui = ui();
+        var on = !prefs.ui[b.dataset.k];
+        if (b.dataset.k === 'badge' && on) {
+          // The number on the app icon needs the iPad's permission for notifications, asked here because it must follow a tap.
+          if (!navigator.setAppBadge || !window.Notification) { $('badgeHelp').textContent = 'Needs iPadOS 16.4 or later.'; return; }
+          var answer = 'denied';
+          try { answer = await Notification.requestPermission(); } catch (e) {}
+          if (answer !== 'granted') { $('badgeHelp').textContent = 'Not allowed. Turn it on in iPad Settings, Notifications.'; return; }
+          $('badgeHelp').textContent = 'Updates and expired currency on the app icon';
+        }
+        prefs.ui[b.dataset.k] = on; applyUi(true); draw(); checkRemind();
+      };
     });
     $('about').textContent = 'App version ' + BUILD.n + ' \u00B7 ' + BUILD.date;
   }
@@ -1573,7 +1859,7 @@
     $('remind').hidden = later || !u.remind || !all.length || now - Math.max(prefs.backup || 0, prefs.since || now) < 30 * 864e5;
   }
   $('remindLater').onclick = function () { later = true; checkRemind(); };
-  $('remindGo').onclick = function () { later = true; checkRemind(); admin = true; draw(); $('backup').click(); };
+  $('remindGo').onclick = function () { later = true; checkRemind(); admin = true; curOpen = false; draw(); $('backup').click(); };
   $('settings').onclick = function () { applyUi(false); openBox($('setBox')); };
   $('setClose').onclick = function () { closeBox($('setBox')); $('settings').focus(); };
   (function () { // follow the iPad when it switches between light and dark by itself
@@ -1606,7 +1892,20 @@
       });
     });
   }
+  // The number on the app icon: how many programs have an update waiting, plus the expired items of the currency card. It is set whenever the app is open
+  // and stays on the icon afterwards. Nothing can change it while the app is closed, as there is no server to push it.
+  var badgeNow = -1;
+  function setBadge() {
+    if (!navigator.setAppBadge) return;
+    var seen = {};
+    if (ui().badge) progs.forEach(function (p) { if (p.fleet && p.fleet.state !== 'ok') seen[(p.pdf ? 'pdf:' : '') + p.name.toLowerCase()] = 1; });
+    var n = Object.keys(seen).length + (ui().badge ? curCount().r : 0); // waiting updates, plus expired currency items
+    if (n === badgeNow) return;
+    badgeNow = n;
+    try { (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {}); } catch (e) {}
+  }
   function fleetBars() {
+    setBadge();
     var box = $('fleetBars');
     box.textContent = '';
     if (admin || !fleet) return;
@@ -1615,13 +1914,14 @@
     var bar = function (cls, text, canHide) {
       var d = el('div', 'upbar' + cls), v = el('button', '', 'View');
       d.setAttribute('role', 'status'); v.type = 'button';
-      v.onclick = function () { admin = true; selecting = false; picked = {}; draw(); setTop(0); $('fleetTable').scrollIntoView(); };
+      v.onclick = function () { admin = true; curOpen = false; selecting = false; picked = {}; draw(); setTop(0); $('fleetTable').scrollIntoView(); };
       d.append(el('span', '', text), v);
       if (canHide) { var x = el('button', 'x', '\u00D7'); x.type = 'button'; x.setAttribute('aria-label', 'Hide until the app is opened again'); x.onclick = function () { fleetHide = true; fleetBars(); }; d.append(x); }
       box.append(d);
     };
-    if (req.length) bar(' req', req.length === 1 ? 'Required update: ' + req[0] + '.' : plural(req.length, 'required update') + ': ' + req.join(', ') + '.', false);
-    if (!fleetHide && (old.length || fleetMissing.length)) bar('', [old.length ? plural(old.length, 'program') + (old.length === 1 ? ' has' : ' have') + ' a newer version' : '',
+    if (req.length) bar(' req', req.length === 1 ? 'Required update: ' + req[0] + (cur ? '' : '.') : plural(req.length, 'required update') + ': ' + req.join(', ') + '.', false);
+    if (cur && !fleetHide && (old.length || fleetMissing.length)) bar('', [old.length ? plural(old.length, 'newer version') : '', fleetMissing.length ? fleetMissing.length + ' not on this iPad' : ''].filter(Boolean).join(' \u00B7 '), true);
+    else if (!fleetHide && (old.length || fleetMissing.length)) bar('', [old.length ? plural(old.length, 'program') + (old.length === 1 ? ' has' : ' have') + ' a newer version' : '',
       fleetMissing.length ? plural(fleetMissing.length, 'program') + (fleetMissing.length === 1 ? ' is' : ' are') + ' not on this iPad' : ''].filter(Boolean).join('; ') + '.', true);
   }
   function fillFleet() {
@@ -1779,7 +2079,7 @@
     } catch (e) {}
     location.reload();
   };
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { checkUpdate(); checkFleet(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { checkUpdate(); checkFleet(); if (cur && $('viewer').hidden) draw(); } });
   // Coming back from another app, iPadOS sometimes keeps an old screen size and shows only the top half.
   // Setting the viewport again makes it measure the screen afresh.
   function refit() {
