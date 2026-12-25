@@ -632,7 +632,7 @@
   var APP = 'acm', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
-  var BUILD = { n: 32, v: '4.1', date: '25 December 2026' };
+  var BUILD = { n: 33, v: '4.2', date: '25 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -2197,12 +2197,15 @@
   function fitNotes(ta) { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; }
   function publish() {
     var seen = {};
+    var shared = {};
+    progs.forEach(function (p) { if (!p.pdf && !p.pic && !p.saved && /checklist/i.test(p.group + ' ' + p.name)) shared[p.group] = 1; });
     pubItems = progs.filter(listed).sort(function (a, b) { return a.group.localeCompare(b.group) || a.name.localeCompare(b.name); }).filter(function (p) {
       var k = (p.pdf ? 'pdf:' : '') + p.name.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true;
     }).map(function (p) {
       var was = fleet && (fleet.items || []).filter(function (it) { return (it.kind === 'pdf') === !!p.pdf && same(it.name, p.name); })[0];
+      // Only the Checklist program is shared by both apps, with whatever sits in its folder (its User Guide). Other documents are checked in each app on their own.
       var sameVer = was && cmpVer(was.ver, p.ver) === 0 && (was.when || 0) === (p.when || 0); // flags and notes belong to a release, so a new version starts clean
-      return { name: p.name, kind: p.pdf ? 'pdf' : 'html', folder: p.group, ver: p.ver || '', vk: p.vk || '', date: p.date || '', when: p.when || 0, required: !!(sameVer && was.required), both: /checklist/i.test(p.group + ' ' + p.name), notes: sameVer && was.notes || [] };
+      return { name: p.name, kind: p.pdf ? 'pdf' : 'html', folder: p.group, ver: p.ver || '', vk: p.vk || '', date: p.date || '', when: p.when || 0, required: !!(sameVer && was.required), both: !!shared[p.group], notes: sameVer && was.notes || [] };
     });
     $('pubRows').textContent = '';
     pubItems.forEach(function (it, i) {
