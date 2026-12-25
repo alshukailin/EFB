@@ -118,6 +118,7 @@
   .mono { flex:none; width:50px; height:50px; display:flex; align-items:center; justify-content:center; border-radius:12px; background:var(--goldl); border:1px solid var(--gold); color:var(--chip); font-weight:700; }
   .info { flex:1; min-width:0; }
   .name { display:block; font-size:17px; font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
+  .nb { white-space:nowrap; }
   .sub { display:block; margin-top:2px; color:var(--muted); font-size:14px; }
   .sub.nav { color:#a15c00; font-weight:700; }
   html[data-look="dark"] .sub.nav { color:#ffc266; }
@@ -376,7 +377,8 @@
     font-size:13px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; text-align:left; }
   .mainf span:first-child { display:flex; align-items:center; gap:10px; min-width:0; overflow-wrap:anywhere; }
   .mainf svg { flex:none; }
-  .mainf .n { flex:none; letter-spacing:.04em; white-space:nowrap; }
+  .mainf .n { flex:none; display:flex; align-items:center; gap:12px; font-size:16px; font-weight:500; letter-spacing:0; white-space:nowrap; } /* the same size as the numbers on the folders */
+  .mainf .arw { font-style:normal; font-size:22px; line-height:1; width:18px; text-align:center; }
   #arrangeBox { margin:16px 0 0; }
   #arrangeBox .mcap { padding-left:2px; }
   #arrangeHelp { margin:2px 2px 0; }
@@ -630,7 +632,7 @@
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
-  var BUILD = { n: 31, v: '4.0', date: '25 December 2026' };
+  var BUILD = { n: 32, v: '4.1', date: '25 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -670,18 +672,28 @@
   // A version in the file name ("v2.1", "V2.1", "ver 3", "version 3") is shown on its own line.
   // A capital V with a whole number, like "V1" or "V2", is left alone because those are speeds.
   function version(name) {
-    var m = /(^|[\s(\[-])(?:v(?=\d)|V(?=\d+\.\d)|[Vv]er(?:sion)?[ .]?(?=\d))(\d+(?:\.\d+)*)(?=$|[\s)\]])/.exec(name);
+    var m = /(^|[\s(\[-])(?:v(?=\d)|V(?=\d+\.\d)|[Vv]er(?:sion)?[ .]?(?=\d))(\d+(?:\.\d+)*)(?=$|[\s)\]])/.exec(name), kind = '';
+    if (!m) { // manuals carry "Change 11" or "Rev 8" instead of a version number
+      var c = /(^|[\s(\[-])(change|chg|rev|revision)\.? ?(\d+(?:\.\d+)*)(?=$|[\s)\]])/i.exec(name);
+      if (c) { m = [c[0], c[1], c[3]]; m.index = c.index; kind = /^c/i.test(c[2]) ? 'Change' : 'Rev'; }
+    }
     if (!m) return null;
     var rest = tidy(name.slice(0, m.index) + m[1] + ' ' + name.slice(m.index + m[0].length));
-    return { ver: m[2], name: rest || name };
+    return { ver: m[2], kind: kind, name: rest || name };
   }
+  function verText(kind, ver) { return ver ? (kind || 'Version') + ' ' + ver : ''; }
   // A date in the file name, like "23 December 2026" or "23-Dec-2026", is shown beside the version.
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   // dates on screen are short: 18 DEC 26
   function shortDate(d, mo, y) { return d + ' ' + MONTHS[mo].slice(0, 3).toUpperCase() + ' ' + ('0' + y % 100).slice(-2); }
   function dated(name) {
     var m = /(^|[\s(\[-])(\d{1,2})[ -](jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[ -](\d{4})(?=$|[\s)\]])/i.exec(name);
-    if (!m) return null;
+    if (!m) { // a month and year alone, like "JUL 2024", as manuals are often dated
+      var my = /(^|[\s(\[-])(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[ -](\d{4})(?=$|[\s)\]])/i.exec(name);
+      if (!my) return null;
+      var mo = MONTHS.filter(function (x) { return x.slice(0, 3).toLowerCase() === my[2].toLowerCase(); })[0], at = MONTHS.indexOf(mo);
+      return { date: mo.slice(0, 3).toUpperCase() + ' ' + my[3].slice(2), long: mo + ' ' + my[3], when: Date.UTC(+my[3], at, 1), name: tidy(name.slice(0, my.index) + my[1] + ' ' + name.slice(my.index + my[0].length)) || name };
+    }
     var month = MONTHS.filter(function (x) { return x.slice(0, 3).toLowerCase() === m[3].toLowerCase(); })[0];
     return { date: shortDate(+m[2], MONTHS.indexOf(month), +m[4]), long: +m[2] + ' ' + month + ' ' + m[4], when: Date.UTC(+m[4], MONTHS.indexOf(month), +m[2]), name: tidy(name.slice(0, m.index) + m[1] + ' ' + name.slice(m.index + m[0].length)) || name };
   }
@@ -700,8 +712,23 @@
     var m = /<meta name="efb-navdata" content="AIRAC (\d{4})">/.exec(start.slice(0, 4096));
     return m ? m[1] : '';
   }
-  function tidy(x) { return x.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s{2,}/g, ' ').replace(/^[\s-]+|[\s-]+$/g, ''); }
+  function tidy(x) { return x.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s{2,}/g, ' ').replace(/( -)+ - /g, ' - ').replace(/^[\s-]+|[\s-]+$/g, ''); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  // A long name may break over two lines, but not just before a short last word, or between "Rev", "Change", "Part" and its number.
+  function tie(node, name) {
+    var words = name.split(' ').filter(Boolean), groups = [], glue = false;
+    words.forEach(function (w, i) {
+      var dash = /^[-\u2013\u2014]+$/.test(w), last = groups.length - 1;
+      if (last >= 0 && (glue || dash)) groups[last] += ' ' + w; else groups.push(w);
+      glue = dash || (/^(rev|revision|change|chg|part|chapter|issue|vol|volume|no|amdt|amendment)\.?$/i.test(w) && i < words.length - 1);
+    });
+    var n = groups.length;
+    if (n > 1 && groups[n - 1].length <= 4) { groups[n - 2] += ' ' + groups[n - 1]; groups.pop(); } // no short word alone at the end
+    groups.forEach(function (g, i) {
+      if (i) node.append(' ');
+      if (g.indexOf(' ') > 0 && g.length <= 30) node.append(el('span', 'nb', g)); else node.append(g);
+    });
+  }
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
   function render() {
     return Promise.all([
@@ -761,7 +788,7 @@
         var d = dated(p.name);
         if (d) { p.date = d.date; p.long = d.long; p.when = d.when; p.name = d.name; }
         var v = version(p.name);
-        if (v) { p.ver = v.ver; p.name = v.name; }
+        if (v) { p.ver = v.ver; p.vk = v.kind; p.name = v.name; }
       });
       // The key is the name without version and date. If two items in one saved folder share a name,
       // the later ones also carry their path, so each has its own star and place.
@@ -854,7 +881,7 @@
         var h = el('button', 'mainf'), shut = !!prefs.mains.shut[g.main], nm = el('span');
         h.type = 'button'; h.dataset.main = g.main;
         nm.innerHTML = g.main === 'Programs' ? ICON_P : g.main === 'Documents' ? ICON_D : ICON_F; nm.append(g.main);
-        h.append(nm, el('span', 'n', g.n + (shut ? ' \u25B8' : ' \u25BE')));
+        var cnt = el('span', 'n', g.n); cnt.append(el('i', 'arw', shut ? '\u25B8' : '\u25BE')); h.append(nm, cnt);
         h.setAttribute('aria-expanded', !shut);
         h.onclick = function () { if (shut) delete prefs.mains.shut[g.main]; else prefs.mains.shut[g.main] = 1; savePrefs(); draw(); var again = Array.from(document.querySelectorAll('.mainf')).filter(function (x) { return x.dataset.main === g.main; })[0]; if (again) again.focus({ preventScroll: true }); };
         $('folders').append(h);
@@ -923,11 +950,12 @@
     }
     shown.forEach(function (p) {
       var li = el('li'), b = el(selecting ? 'button' : 'div', 'card'), info = el('span', 'info');
-      var nm = el('span', 'name', p.name), tag = badge(p);
+      var nm = el('span', 'name'), tag = badge(p);
+      tie(nm, p.name);
       if (tag) nm.append(' ', el('span', 'badge', tag));
       if (p.fleet && p.fleet.state !== 'ok') nm.append(' ', el('span', p.fleet.state === 'req' ? 'tag rq' : 'tag', p.fleet.state === 'req' ? 'Required' : 'Update'));
       info.append(nm);
-      var line = [p.ver ? 'Version ' + p.ver : '', p.date || ''].filter(Boolean).join(' \u00B7 '); // version and date only; the folder is in the sidebar
+      var line = [verText(p.vk, p.ver), p.date || ''].filter(Boolean).join(' \u00B7 '); // version and date only; the folder is in the sidebar
       if (line) info.append(el('span', 'sub', line));
       if (selecting) {
         b.type = 'button'; b.dataset.k = pk(p);
@@ -1414,7 +1442,7 @@
     if (d) n = d.name;
     var v = version(n);
     if (v) n = v.name;
-    return { name: n, text: [v ? 'version ' + v.ver : '', d ? d.date : ''].filter(Boolean).join(', ') };
+    return { name: n, text: [v ? verText(v.kind, v.ver).toLowerCase() : '', d ? d.date : ''].filter(Boolean).join(', ') };
   }
   function cleanName(file) {
     var n = nice(file), d = dated(n);
@@ -2049,7 +2077,7 @@
     var box = $('fleetBars');
     box.textContent = '';
     if (admin || !fleet) return;
-    var names = function (st) { var seen = {}; progs.forEach(function (p) { if (p.fleet && p.fleet.state === st) seen[p.fleet.item.name + (p.fleet.item.ver ? ' ' + p.fleet.item.ver : '')] = 1; }); return Object.keys(seen); };
+    var names = function (st) { var seen = {}; progs.forEach(function (p) { if (p.fleet && p.fleet.state === st) seen[p.fleet.item.name + (p.fleet.item.ver ? ' ' + (p.fleet.item.vk ? p.fleet.item.vk + ' ' : '') + p.fleet.item.ver : '')] = 1; }); return Object.keys(seen); };
     var req = names('req'), old = names('old');
     var bar = function (cls, text, canHide) {
       var d = el('div', 'upbar' + cls), v = el('button', '', 'View');
@@ -2089,7 +2117,7 @@
       var name = p.name + (p.pdf ? ' (PDF)' : '');
       var twin = rows.filter(function (x) { return x.name === name && x.st === p.fleet.state && x.mine[0] === p.ver && x.mine[1] === p.date; })[0];
       if (twin) { if (twin.where.indexOf(p.group) < 0) twin.where.push(p.group); }
-      else rows.push({ name: name, mine: [p.ver, p.date], it: p.fleet.item, st: p.fleet.state, where: [p.group] });
+      else rows.push({ name: name, vk: p.vk, mine: [p.ver, p.date], it: p.fleet.item, st: p.fleet.state, where: [p.group] });
     });
     var often = {}; rows.forEach(function (x) { often[x.name] = (often[x.name] || 0) + 1; });
     fleetMissing.forEach(function (it) { rows.push({ name: it.name + (it.kind === 'pdf' ? ' (PDF)' : ''), mine: ['', ''], it: it, st: 'miss' }); });
@@ -2101,7 +2129,8 @@
       var pn = el('td', 'pn', r.name);
       // folders are named only where it helps: a merged row, or two copies at different versions
       if (r.where && (r.where.length > 1 || often[r.name] > 1)) pn.append(el('small', '', 'In ' + r.where.join(' and ')));
-      tr.append(pn, cell(r.mine[0], r.mine[1]), cell(r.it.ver, when(r.it)), st);
+      var lab = function (k, v) { return v && k ? k + ' ' + v : v; };
+      tr.append(pn, cell(lab(r.vk, r.mine[0]), r.mine[1]), cell(lab(r.it.vk, r.it.ver), when(r.it)), st);
       t.append(tr);
       if (notes.length) { // each note on one line, in a strip across the table
         var nt = el('tr', 'nt' + (r.st === 'req' ? ' rq' : '')), td = el('td'), box = el('div');
@@ -2173,12 +2202,12 @@
     }).map(function (p) {
       var was = fleet && (fleet.items || []).filter(function (it) { return (it.kind === 'pdf') === !!p.pdf && same(it.name, p.name); })[0];
       var sameVer = was && cmpVer(was.ver, p.ver) === 0 && (was.when || 0) === (p.when || 0); // flags and notes belong to a release, so a new version starts clean
-      return { name: p.name, kind: p.pdf ? 'pdf' : 'html', folder: p.group, ver: p.ver || '', date: p.date || '', when: p.when || 0, required: !!(sameVer && was.required), both: /checklist/i.test(p.group + ' ' + p.name), notes: sameVer && was.notes || [] };
+      return { name: p.name, kind: p.pdf ? 'pdf' : 'html', folder: p.group, ver: p.ver || '', vk: p.vk || '', date: p.date || '', when: p.when || 0, required: !!(sameVer && was.required), both: /checklist/i.test(p.group + ' ' + p.name), notes: sameVer && was.notes || [] };
     });
     $('pubRows').textContent = '';
     pubItems.forEach(function (it, i) {
       var row = el('div', 'prow'), ph = el('div', 'ph'), left = el('span'), lab = el('label'), box = el('input', 'rq'), ta = el('textarea');
-      left.append(el('b', '', it.name + (it.kind === 'pdf' ? ' (PDF)' : '')), el('small', '', [it.ver ? 'Version ' + it.ver : '', it.date, it.folder].filter(Boolean).join(' \u00B7 ')));
+      left.append(el('b', '', it.name + (it.kind === 'pdf' ? ' (PDF)' : '')), el('small', '', [verText(it.vk, it.ver), it.date, it.folder].filter(Boolean).join(' \u00B7 ')));
       box.type = 'checkbox'; box.checked = it.required; lab.append(box, 'Required');
       ta.value = it.notes.join('\n'); ta.rows = 1; ta.placeholder = 'Notes, one per line'; ta.setAttribute('aria-label', 'Notes for ' + it.name);
       ph.append(left, lab); row.append(ph, ta); $('pubRows').append(row);
