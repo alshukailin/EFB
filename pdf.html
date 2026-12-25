@@ -66,6 +66,8 @@
   #plist .bm { display:flex; gap:6px; } #plist .bm button:last-child { flex:none; width:44px; justify-content:center; color:#ff8a7a; }
   .tabs { display:flex; gap:6px; margin-bottom:8px; } .tabs button { flex:1; height:40px; border:1px solid rgba(214,167,56,.5); border-radius:10px; background:none; color:#f1dfb0; font:600 12px -apple-system, system-ui, sans-serif; letter-spacing:.06em; }
   .tabs button[aria-pressed="true"] { background:rgba(214,167,56,.3); border-color:#d6a738; color:#fff; }
+  #carry { position:fixed; z-index:6; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 12px); width:min(520px, calc(100vw - 170px)); display:flex; gap:10px; align-items:center; padding:10px 8px 10px 16px; border-radius:14px; background:rgba(24,22,28,.97); border:1px solid #d6a738; color:#fff; font-size:14px; line-height:1.4; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+  #carry span { flex:1; } #carry button { width:44px; height:44px; flex:none; border:0; background:none; color:#f1dfb0; font-size:22px; }
   .cols { display:flex; gap:12px; } .cols button { width:50px; height:50px; border-radius:50%; border:2px solid rgba(255,255,255,.35); padding:0; }
   .cols button[aria-pressed="true"] { border:3px solid #fff; box-shadow:0 0 0 2px #d6a738; }
 </style>
@@ -91,6 +93,7 @@
   <button type="button" id="tHide"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3 3.4M6.5 7.6A15 15 0 0 0 3 12s4 6 9 6a9 9 0 0 0 3-.5"/></svg>Hide</button>
 </div>
 <button type="button" id="peekT" data-pos="r" hidden>Tools</button>
+<div id="carry" role="status" hidden><span id="carryT"></span><button type="button" id="carryX" aria-label="Close">&times;</button></div>
 <div id="panel" role="dialog" aria-labelledby="ptitle" hidden>
   <h4><span id="ptitle"></span><button type="button" id="pclose" aria-label="Close">&times;</button></h4>
   <div id="pbody"></div>
@@ -222,6 +225,57 @@ function tools(v) {
     }
     return out;
   }
+
+  // ---- marks and a new edition of the document. Each mark remembers the words it lies on and the words around them.
+  // In a new edition a mark is put back only where exactly those words are found; the others are left out, never guessed.
+  function words(t, m) {
+    const mid = m[3] + m[5] / 2; let a = -1, b = -1;
+    for (let k = 0; k < t.at.length; k++) {
+      const x = t.box[k * 4], y = t.box[k * 4 + 1], w = t.box[k * 4 + 2], h = t.box[k * 4 + 3], len = (k + 1 < t.at.length ? t.at[k + 1] : t.s.length) - t.at[k];
+      if (!w || mid < y || mid > y + h * 1.25 || x + w <= m[2] || x >= m[2] + m[4]) continue;
+      const f = t.at[k] + Math.floor(len * Math.max(0, (m[2] - x) / w)), g = t.at[k] + Math.ceil(len * Math.min(1, (m[2] + m[4] - x) / w));
+      a = a < 0 ? f : Math.min(a, f); b = Math.max(b, g);
+    }
+    return a < 0 || !t.s.slice(a, b).trim() ? null : [t.s.slice(Math.max(0, a - 30), a), t.s.slice(a, b), t.s.slice(b, b + 30)];
+  }
+  async function noteWords() { // for marks made before the words were kept
+    let n = 0;
+    for (const p of Object.keys(data.marks)) for (const m of data.marks[p]) if (m.length < 7) { const w = words(await text(+p), m); if (w) { m[6] = w; n++; } }
+    if (n) save();
+  }
+  async function place2() {
+    const back = [], out = [];
+    for (const [p, m] of data.pend) {
+      let to = 0, box;
+      if (m[6]) for (let far = 0; far < v.n && !to; far++) for (const i of far ? [p - far, p + far] : [p]) {
+        if (to || i < 1 || i > v.n) continue;
+        const t = await text(i), w = m[6], all = w.join('');
+        let best = 9;
+        for (let x = t.s.indexOf(all); x >= 0; x = t.s.indexOf(all, x + 1)) {
+          const rs = rects(t, x + w[0].length, x + w[0].length + w[1].length), r = rs[0]; if (!r) continue;
+          const line = rs.filter(z => Math.abs(z[1] - r[1]) < r[3] / 2), l = Math.min(...line.map(z => z[0])), e = Math.max(...line.map(z => z[0] + z[2]));
+          if (Math.abs(r[1] - m[3]) < best) { best = Math.abs(r[1] - m[3]); to = i; box = [l, r[1] - r[3] * .1, e - l, r[3] * 1.32]; }
+        }
+      }
+      if (to) back.push([to, [m[0], m[1], ...box.map(z => +z.toFixed(4)), m[6]]]); else out.push(p);
+    }
+    back.forEach(([p, m]) => (data.marks[p] = data.marks[p] || []).push(m));
+    delete data.pend;
+    const pages = [...new Set(out)].sort((a, b) => a - b);
+    const say = [back.length ? back.length + (back.length === 1 ? ' mark' : ' marks') + ' carried over.' : '',
+      out.length ? out.length + (out.length === 1 ? ' mark was' : ' marks were') + ' left out because the text could not be matched (old page ' + pages.join(', ') + ').' : '',
+      data.bm.length ? 'Check your bookmarks: page numbers may have moved.' : ''].filter(Boolean).join(' ');
+    if (say) data.tell = 'New copy of this document. ' + say;
+    save(); paintAll(); tell();
+  }
+  function tell() { $('carry').hidden = !data.tell; $('carryT').textContent = data.tell || ''; }
+  $('carryX').onclick = () => { delete data.tell; save(); tell(); };
+  if (data.check) {
+    data.pend = (data.pend || []).concat(...Object.keys(data.marks).map(p => data.marks[p].map(m => [+p, m])));
+    data.marks = {}; data.bm = data.bm.filter(b => b.p <= v.n); delete data.check; save();
+  }
+  tell();
+  setTimeout(() => (data.pend ? place2() : noteWords()).catch(console.error), 500);
 
   // ---- search
   let hits = [], at = -1, query = '', job = 0;
@@ -392,7 +446,9 @@ function tools(v) {
       }
       if (best >= 0) { const bh = t.box[best * 4 + 3]; y = t.box[best * 4 + 1] - bh * .1; h = bh * 1.32; } // a little taller than the letters, so tails are covered and the underline sits clear of them
     } catch (err) {}
-    (data.marks[s.p] = data.marks[s.p] || []).push([mode, mode === 'h' ? ui.hc : ui.uc, +x.toFixed(4), +y.toFixed(4), +w.toFixed(4), +h.toFixed(4)]);
+    const m = [mode, mode === 'h' ? ui.hc : ui.uc, +x.toFixed(4), +y.toFixed(4), +w.toFixed(4), +h.toFixed(4)];
+    try { const w = words(await text(s.p), m); if (w) m[6] = w; } catch (err) {}
+    (data.marks[s.p] = data.marks[s.p] || []).push(m);
     save(); paint(s.p);
   });
 

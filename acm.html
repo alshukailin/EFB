@@ -642,7 +642,7 @@
   var APP = 'acm', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
-  var BUILD = { n: 34, v: '4.3', date: '25 December 2026' };
+  var BUILD = { n: 36, v: '4.5', date: '26 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -809,12 +809,34 @@
         taken[k] = 1;
       });
       if (first && prefs.ui) applyUi(false);
+      followData();
       applyFleet();
       sortProgs();
       draw();
       if (first) { first = false; if (ui().start === 'last' && prefs.last && prefs.last.top) setTop(prefs.last.top); }
       checkRemind();
     });
+  }
+  // What a program saves is kept under its folder's name. When a program comes back in a folder with another name,
+  // its entries are copied to the new name, unless that folder already has entries of its own.
+  function followData() {
+    try {
+      var K = '~efb-was:' + APP, was = JSON.parse(localStorage.getItem(K) || '{}'), before = JSON.stringify(was), here = {};
+      var html = progs.filter(function (p) { return p.path && !p.pdf && !p.pic && !p.saved; });
+      var g = function (p) { return p.group.trim().toLowerCase(); }, n = function (p) { return p.name.toLowerCase(); };
+      html.forEach(function (p) { here[n(p) + '|' + g(p)] = 1; });
+      html.forEach(function (p) {
+        var from = was[n(p)], to = g(p);
+        if (from && from !== to && !here[n(p) + '|' + from]) {
+          var A = 'efb:' + from + ':', B = 'efb:' + to + ':', keys = [], own = false, done = [];
+          for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf(A) === 0) keys.push(k); if (k.indexOf(B) === 0) own = true; }
+          if (!own) try { keys.forEach(function (k) { var t = B + k.slice(A.length); localStorage.setItem(t, localStorage.getItem(k)); done.push(t); }); }
+            catch (e) { done.forEach(function (t) { localStorage.removeItem(t); }); } // no room: all or nothing
+        }
+        if (!from || !here[n(p) + '|' + from]) was[n(p)] = to;
+      });
+      if (JSON.stringify(was) !== before) localStorage.setItem(K, JSON.stringify(was));
+    } catch (e) {}
   }
   // "New" or "Updated" shows for three days after an item is added, until it has been opened once.
   function badge(p) {
@@ -1019,7 +1041,8 @@
         size(p.entry ? p.bytes : p.html.length) + ', added ' + day(p.added)));
       d.type = 'button'; d.setAttribute('aria-label', 'Delete ' + p.name);
       d.onclick = function () {
-        if (confirm('Delete "' + p.name + '" from this app? Your original files are not touched.'))
+        var forms = (p.saved || []).length;
+        if (confirm('Delete "' + p.name + '" from this app?' + (forms ? '\n\nThis also deletes ' + plural(forms, 'Saved Form') + ' kept in it. ' + (forms === 1 ? 'It is' : 'They are') + ' stored only in this app and cannot be brought back without a backup.\n\nThe original program files are not touched.' : ' Your original files are not touched.')))
           run('readwrite', function (s, f) { if (p.entry) f.delete(range(p.id)); return s.delete(p.id); }).then(render).catch(fail);
       };
       li.append(info, d); $('saved').append(li);
@@ -1044,7 +1067,8 @@
   // with the folders. The photo and the Currency button sit at the top right, and the card opens on the right side.
   function isoDay(d) { var two = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
   function curFmt(x) { return shortDate(x.slice(8, 10), +x.slice(5, 7) - 1, +x.slice(0, 4)); } // two-figure day, as on the card
-  var isDay = /^\d{4}-\d{2}-\d{2}$/;
+  // a real calendar day written as 2026-12-31; anything else counts as no date
+  var isDay = { test: function (x) { var t = /^\d{4}-\d{2}-\d{2}$/.test(x || '') ? new Date(x + 'T00:00:00Z') : null; return !!t && !isNaN(t) && t.toISOString().slice(0, 10) === x; } };
   // n: no date, g: current, y: inside its warning period, r: expired
   function curState(r, t) {
     if (!isDay.test(r.exp || '')) return { k: 'n', tip: 'no date' };
@@ -1052,8 +1076,8 @@
     return left < 0 ? { k: 'r', tip: 'expired ' + plural(-left, 'day') + ' ago' } : left <= r.warn ? { k: 'y', tip: 'due in ' + plural(left, 'day') } : { k: 'g', tip: 'current, ' + plural(left, 'day') + ' left' };
   }
   function curCount() {
-    var c = { g: 0, y: 0, r: 0, n: 0, nogo: [] }, t = isoDay(new Date());
-    if (cur) cur.data.sections.forEach(function (s) { s.rows.forEach(function (r) { var k = curState(r, t).k; c[k]++; if (k === 'r' && r.nogo) c.nogo.push(r.item); }); });
+    var c = { g: 0, y: 0, r: 0, n: 0, nogo: [], miss: [] }, t = isoDay(new Date());
+    if (cur) cur.data.sections.forEach(function (s) { s.rows.forEach(function (r) { var k = curState(r, t).k; c[k]++; if (k === 'r' && r.nogo) c.nogo.push(r.item); if (k === 'n' && r.nogo) c.miss.push(r.item); }); });
     return c;
   }
   // Reads a card file: the data block the flying program writes into it, and the photo.
@@ -1082,15 +1106,16 @@
     $('curPhoto').hidden = !cur.photo;
     if (cur.photo && $('curImg').getAttribute('src') !== cur.photo) $('curImg').src = cur.photo;
     $('curImg').alt = D.name;
-    $('curN').hidden = !c.r; $('curN').textContent = c.r;
-    $('curBtn').setAttribute('aria-label', 'Currency' + (c.r ? ', ' + c.r + ' expired' : ''));
+    var need = c.r + c.miss.length; // a no-go item without a date needs attention as much as an expired one
+    $('curN').hidden = !need; $('curN').textContent = need;
+    $('curBtn').setAttribute('aria-label', 'Currency' + (c.r ? ', ' + c.r + ' expired' : '') + (c.miss.length ? ', ' + c.miss.length + ' without a date' : ''));
     $('curSum').textContent = 'Currency card: ' + (D.name || 'no name') + ', data of ' + curFmt(D.updated) + '.';
     if (!curOpen) return;
     ['srow', 'selrow', 'selacts', 'list', 'nofav', 'empty'].forEach(function (x) { $(x).hidden = true; });
     $('paneKick').textContent = D.role || 'Currency';
     $('paneTitle').textContent = D.name || 'Currency';
     $('paneCount').textContent = ''; // the fleet is already named in the sidebar, so only the status sits under the name
-    $('paneCount').append(el('span', c.nogo.length ? 'st no' : 'st ok', c.nogo.length ? 'NOT CLEAR TO FLY' : 'CLEAR TO FLY'));
+    $('paneCount').append(el('span', c.nogo.length || c.miss.length ? 'st no' : 'st ok', c.nogo.length ? 'NOT CLEAR TO FLY' : c.miss.length ? 'NOT CLEAR TO FLY \u2013 DATE MISSING' : 'CLEAR TO FLY'));
     var cnt = el('div', 'ccnt');
     [['g', 'Current'], ['y', 'Due soon'], ['r', 'Expired']].forEach(function (x) { var sp = el('span', x[0]); sp.append(el('b', '', c[x[0]]), x[1].toUpperCase()); cnt.append(sp); });
     $('cur').append(cnt);
@@ -1098,9 +1123,9 @@
       if (!s.rows.length) return;
       $('cur').append(el('div', 'csec', s.name));
       s.rows.forEach(function (r, ri) {
-        var st = curState(r, t), row = el('div', 'crow'), d = el('button', 'cdt' + (st.k === 'g' ? '' : ' ' + st.k), r.exp ? curFmt(r.exp) : '\u2013');
+        var st = curState(r, t), row = el('div', 'crow'), gap = st.k === 'n' && r.nogo, d = el('button', 'cdt' + (st.k === 'g' ? '' : ' ' + (gap ? 'r' : st.k)), st.k !== 'n' ? curFmt(r.exp) : gap ? 'No date' : '\u2013');
         d.type = 'button'; d.dataset.at = si + '.' + ri;
-        d.setAttribute('aria-label', r.item + ', ' + (r.exp ? curFmt(r.exp) + ', ' : '') + st.tip + '. Change date');
+        d.setAttribute('aria-label', r.item + ', ' + (st.k !== 'n' ? curFmt(r.exp) + ', ' : '') + st.tip + '. Change date');
         d.onclick = function () { editing = r; editVal = r.exp || ''; $('curTitle').textContent = r.item; $('curWho').textContent = D.name; calShow(false); openBox($('curBox')); };
         row.append(el('span', 'cit', r.item), el('span', 'cfq', r.freq), d);
         $('cur').append(row);
@@ -1293,7 +1318,8 @@
   };
   $('selRemove').onclick = function () {
     var items = chosen();
-    if (!confirm('Remove ' + plural(items.length, 'item') + ' from this app? Your original files are not touched.')) return;
+    var forms = items.filter(function (p) { return p.saved; }).length;
+    if (!confirm('Remove ' + plural(items.length, 'item') + ' from this app?' + (forms ? '\n\nThis includes ' + plural(forms, 'Saved Form') + ', stored only in this app. ' + (forms === 1 ? 'It' : 'They') + ' cannot be brought back without a backup.' : ' Your original files are not touched.'))) return;
     removeItems(items).then(function () { endSelect(); return render(); }).then(function () {
       say(plural(items.length, 'item') + ' removed' + (cleared ? ', with ' + plural(cleared, 'file') + ' that only ' + (items.length === 1 ? 'it' : 'they') + ' used.' : '.'));
     }).catch(fail);
@@ -1402,7 +1428,7 @@
     var old = saved.find(function (p) { return mine(p) && same(p.name, name); }) || saved.find(function (p) { return mine(p) && same(bare(p.name), bare(name)); });
     if (old) {
       var was = label(old.entry), now = label(htmls[0] || docs[0] || pics[0]);
-      if (!confirm('"' + old.name + '" is already saved.\n\nSaved now: ' + (was.text || 'no version in the file name') + ', added ' + day(old.added) +
+      if (!confirm((isOlder(was, now) ? 'WARNING: the new copy is OLDER than the one saved.\n\n' : '') + '"' + old.name + '" is already saved.\n\nSaved now: ' + (was.text || 'no version in the file name') + ', added ' + day(old.added) +
         '\nNew copy: ' + (now.text || 'no version in the file name') + '\n\nReplace the saved folder with the new copy?')) return '"' + old.name + '" was left as it is. ';
       name = old.name;
     }
@@ -1450,6 +1476,11 @@
       }
       if (old) await moveKeys(old.id, nid);
     }
+    if (old) (old.docs || []).forEach(function (h) {
+      var dir = function (x) { return x.slice(0, x.lastIndexOf('/') + 1); };
+      var to = docs.indexOf(h) >= 0 ? h : docs.filter(function (x) { return dir(x) === dir(h) && same(label(x).name, label(h).name); })[0];
+      if (to) carryMarks(h, to);
+    });
     return '"' + name + '" saved with ' + files.length + (files.length === 1 ? ' file. ' : ' files. ');
   }
 
@@ -1459,7 +1490,21 @@
     if (d) n = d.name;
     var v = version(n);
     if (v) n = v.name;
-    return { name: n, text: [v ? verText(v.kind, v.ver).toLowerCase() : '', d ? d.date : ''].filter(Boolean).join(', ') };
+    return { name: n, ver: v ? v.ver : '', vk: v ? v.kind : '', when: d ? d.when : 0, text: [v ? verText(v.kind, v.ver).toLowerCase() : '', d ? d.date : ''].filter(Boolean).join(', ') };
+  }
+  // Is the new copy behind the saved one? By version when both have one, else by date.
+  function isOlder(was, now) {
+    var c = was.ver && now.ver && was.vk === now.vk ? cmpVer(now.ver, was.ver) : 0;
+    return c ? c < 0 : !!(was.when && now.when && now.when < was.when);
+  }
+  // Bookmarks and marks made in a PDF go with it to its new copy. The viewer then checks each mark against the new text.
+  function carryMarks(from, to) {
+    try {
+      var K = function (x) { return 'efb:pdf:' + x.split('/').pop(); }, d = JSON.parse(localStorage.getItem(K(from)) || 'null'), have = JSON.parse(localStorage.getItem(K(to)) || 'null');
+      if (!d || (K(from) !== K(to) && have && ((have.bm || []).length || Object.keys(have.marks || {}).length))) return;
+      d.check = 1;
+      localStorage.setItem(K(to), JSON.stringify(d));
+    } catch (e) {}
   }
   function cleanName(file) {
     var n = nice(file), d = dated(n);
@@ -1491,14 +1536,14 @@
     var old = saved.find(function (p) { return same(p.name, name) && p.entry && (!p.app || p.app === APP); });
     if (!old) return saveFolder(name, files);
     var replaced = 0, stamp = Date.now();
-    files.forEach(function (f) { f.path = f.path.replace(/\\/g, '/').split('/').pop().normalize('NFC'); });
+    files.forEach(function (f) { f.path = (f.dir || '') + f.path.replace(/\\/g, '/').split('/').pop().normalize('NFC'); });
     for (var one of files) one.data = await one.get();
     // A new version usually has a new file name, so look for the older copy by its name without version and date.
     var here = (await run('readonly', function (s, f) { return f.getAllKeys(range(old.id)); })).map(function (k) { return k.slice(old.id.length + 1); });
     var exact = [], older = [];
     files.forEach(function (x) {
       var pdf = isDoc.test(x.path);
-      if (here.indexOf(x.path) < 0 && (pdf || isHtml.test(x.path))) {
+      if (x.dir === undefined && here.indexOf(x.path) < 0 && (pdf || isHtml.test(x.path))) {
         // the older copy may sit in a sub-folder of this folder: the new one then goes beside it
         var lab = label(x.path).name, sub = here.filter(function (h) {
           return h.indexOf('/') > 0 && !(old.saved || []).includes(h) && !/(^|\/)index\.html?$/i.test(h) && (pdf ? isDoc.test(h) : isHtml.test(h)) && same(label(h).name, lab);
@@ -1510,13 +1555,14 @@
       var mine = label(x.path), dir = x.path.slice(0, x.path.lastIndexOf('/') + 1);
       here.forEach(function (h) {
         if (h.slice(0, h.lastIndexOf('/') + 1) === dir && !(old.saved || []).includes(h) && (pdf ? isDoc.test(h) : isHtml.test(h)) && same(label(h).name, mine.name) &&
-          older.every(function (o) { return o.old !== h; })) older.push({ old: h, was: label(h), now: mine });
+          older.every(function (o) { return o.old !== h; })) older.push({ old: h, to: x.path, was: label(h), now: mine });
       });
     });
     if (exact.length || older.length) {
-      var lines = older.map(function (o) { return '\u2022 ' + o.now.name + ': ' + (o.was.text || 'saved copy') + ' \u2192 ' + (o.now.text || 'new copy'); })
+      var lines = older.map(function (o) { return '\u2022 ' + o.now.name + ': ' + (o.was.text || 'saved copy') + ' \u2192 ' + (o.now.text || 'new copy') + (isOlder(o.was, o.now) ? ' (OLDER)' : ''); })
         .concat(exact.map(function (p) { return '\u2022 ' + p + ' (same file name)'; }));
-      if (!confirm('Already in "' + old.name + '":\n\n' + lines.join('\n') + '\n\nReplace with the new copy?')) return 'Nothing was added. ';
+      var back = older.some(function (o) { return isOlder(o.was, o.now); });
+      if (!confirm((back ? 'WARNING: the new copy is OLDER than the one saved.\n\n' : '') + 'Already in "' + old.name + '":\n\n' + lines.join('\n') + '\n\nReplace with the new copy?')) return 'Nothing was added. ';
     }
     old.marks = old.marks || {};
     if (old.upd !== true) old.upd = old.upd || {};
@@ -1548,6 +1594,8 @@
     old.pics = had.filter(function (x) { return paths.indexOf(x) >= 0; }).sort(function (a, b) { return a.localeCompare(b); });
     old.entry = old.htmls[0] || old.docs[0] || old.pics[0];
     await run('readwrite', function (s) { return s.put(old); });
+    older.forEach(function (o) { if (isDoc.test(o.old)) carryMarks(o.old, o.to); });
+    exact.forEach(function (x) { if (isDoc.test(x)) carryMarks(x, x); });
     return plural(files.length, 'file') + ' added to "' + old.name + '"' + (replaced ? ', ' + replaced + ' of them replacing an older copy' : '') + '. ';
   }
   function unzip(buf) {
@@ -1705,18 +1753,23 @@
       var zips = files.filter(function (f) { return /\.zip$/i.test(f.name); });
       var rest = files.filter(function (f) { return !zips.includes(f); });
       for (var z of zips) text += await saveFolder(z.name.replace(/\.zip$/i, ''), unzip(await z.arrayBuffer()));
-      // A file that is a newer copy of something already saved goes to the folder that holds it, whichever folder is open.
+      // A file that is a newer copy of something already saved goes to every folder that holds it, whichever folder is open.
       var homes = {};
       rest.slice().forEach(function (f) {
         if (!isHtml.test(f.name) && !isDoc.test(f.name)) return;
         var lab = label(f.name).name, pdf = isDoc.test(f.name);
-        var at = progs.filter(function (p) { return !p.saved && !p.pic && p.path && !p.main && !!p.pdf === pdf && same(p.name, lab); })[0];
-        var home = at && all.filter(function (p) { return p.id === at.id; })[0];
-        if (!home) return;
-        (homes[home.name] = homes[home.name] || []).push(f);
+        var seen = {}, found = false;
+        progs.filter(function (p) { return !p.saved && !p.pic && p.path && !p.main && !!p.pdf === pdf && same(p.name, lab); }).forEach(function (at) {
+          var home = all.filter(function (p) { return p.id === at.id; })[0], dir = at.path.slice(0, at.path.lastIndexOf('/') + 1);
+          if (!home || seen[home.id + '|' + dir]) return;
+          seen[home.id + '|' + dir] = 1; found = true;
+          var one = read([f])[0]; one.dir = dir;
+          (homes[home.name] = homes[home.name] || []).push(one);
+        });
+        if (!found) return;
         rest = rest.filter(function (x) { return x !== f; });
       });
-      for (var hn of Object.keys(homes)) text += await addToFolder(hn, read(homes[hn]));
+      for (var hn of Object.keys(homes)) text += await addToFolder(hn, homes[hn]);
       if (rest.length) {
         var first = rest.find(function (f) { return /^index\.html?$/i.test(f.name); }) || rest.find(function (f) { return isHtml.test(f.name); }) ||
           rest.find(function (f) { return isDoc.test(f.name); }) || rest.find(function (f) { return isPic.test(f.name); });
@@ -1834,7 +1887,17 @@
   })();
   // ---- saved forms: when a program makes a PDF (its "Print PDF form"), the app is told and offers to keep it.
   // The PDF is the program's own file, stored unchanged in "Saved Forms" inside that program's folder.
-  var form = null, formHide;
+  var form = null, formHide, formQ = Promise.resolve();
+  // The same file is often announced twice. Only the content can tell: two different forms may well have the same size.
+  function sameBlob(a, b) {
+    if (a === b) return Promise.resolve(true);
+    if (a.size !== b.size) return Promise.resolve(false);
+    return Promise.all([a.arrayBuffer(), b.arrayBuffer()]).then(function (r) {
+      var x = new Uint8Array(r[0]), y = new Uint8Array(r[1]);
+      for (var i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+      return true;
+    }, function () { return false; });
+  }
   function formBar(text, offer) {
     clearTimeout(formHide);
     $('formMsg').textContent = text; $('formSave').hidden = !offer; $('formBar').hidden = false;
@@ -1844,15 +1907,20 @@
     var d = e.data;
     if (e.origin !== location.origin || !d || !(d.efbPdf instanceof Blob) || !d.efbPdf.size) return;
     if ($('viewer').hidden || !curItem || !curItem.path || curItem.saved || curItem.pic || curItem.pdf) return;
-    // the same file is often announced twice: once when it is made, once with its name when it is shared
-    var again = form && form.blob.size === d.efbPdf.size;
-    if (again && form.done && d.name) { form.name = d.name; return; } // only its name arriving late, after it was saved
-    form = { blob: d.efbPdf, name: d.name || (again ? form.name : '') };
-    formBar('PDF form ready', true);
+    var item = curItem;
+    // announcements are handled one at a time, in the order they came
+    formQ = formQ.then(function () { return form ? sameBlob(form.blob, d.efbPdf) : false; }).then(function (again) {
+      if ($('viewer').hidden || curItem !== item) return; // the program was left meanwhile
+      again = again && !!form;
+      if (again && form.done && d.name) { form.name = d.name; return; } // only its name arriving late, after it was saved
+      form = { blob: d.efbPdf, name: d.name || (again ? form.name : '') };
+      formBar('PDF form ready', true);
+    });
   });
   $('formX').onclick = function () { $('formBar').hidden = true; };
   $('formSave').onclick = $('saveForm').onclick = async function () {
     if (!form || !curItem) return;
+    var form0 = form; // the form offered now is the one saved, even if another arrives while it is being named
     var two = function (n) { return (n < 10 ? '0' : '') + n; }, d = new Date();
     var guess = form.name ? form.name.replace(/\.pdf$/i, '') : curItem.name + ' ' + day(d) + ' ' + two(d.getHours()) + '.' + two(d.getMinutes());
     var name = await askName(guess, 'Save form to EFB', 'It is kept in ' + curItem.group + ' \u203A Saved Forms.');
@@ -1866,7 +1934,7 @@
       var path = dirs.concat(['Saved Forms', clean + '.pdf']).join('/').normalize('NFC'), k = rec.id + '/' + path;
       rec.saved = rec.saved || [];
       if (rec.saved.indexOf(path) >= 0 && !confirm('A saved form named "' + clean + '" is already here.\n\nReplace it with this one?')) return;
-      var data = await form.blob.arrayBuffer();
+      var data = await form0.blob.arrayBuffer();
       await run('readwrite', function (s, f) {
         var q = f.get(k);
         q.onsuccess = function () {
@@ -1876,8 +1944,8 @@
           f.put({ key: k, data: data }); s.put(rec);
         };
       });
-      form.done = true;
-      formBar('Saved in ' + curItem.group + ' \u203A Saved Forms', false);
+      form0.done = true;
+      if (form !== form0) formBar('PDF form ready', true); else formBar('Saved in ' + curItem.group + ' \u203A Saved Forms', false);
       render().catch(function () {});
     } catch (err) { formBar(err && err.name === 'QuotaExceededError' ? 'Not saved: no free space' : 'Not saved: ' + (err && err.message || err), false); }
   };
@@ -1953,7 +2021,7 @@
     if (base + end > file.size) throw new Error('the backup file is incomplete.');
     var pages = h.pages.filter(function (p) { return p && typeof p.id === 'string' && typeof p.name === 'string'; });
     if (!confirm('Restore ' + plural(pages.length, 'folder') + ' from the backup made on ' + day(h.made) + '?\n\n' +
-      'Folders with the same name are replaced by the backup copy. Other folders stay as they are.')) return 'Nothing was restored.';
+      'Folders with the same name are replaced by the backup copy. Saved Forms already on this iPad are kept. Other folders stay as they are.')) return 'Nothing was restored.';
     say('Restoring\u2026');
     var saved = await run('readonly', function (s) { return s.getAll(); });
     var wasEmpty = !saved.some(function (x) { return !x.app || x.app === APP; });
@@ -1965,17 +2033,44 @@
         var now = batch; batch = []; held = 0;
         return run('readwrite', function (s, f) { now.forEach(function (b) { f.put(b); }); });
       };
-      await run('readwrite', function (s, f) {
+      // Saved Forms on this iPad exist nowhere else, so those the backup does not hold are carried over.
+      var keep = [];
+      for (var o of olds) for (var fp of (o.entry && o.saved || [])) {
+        var got = await run('readonly', function (s, f) { return f.get(o.id + '/' + fp); });
+        if (!got) continue;
+        var bytes = new Blob([got.data]), to = fp, no = 2, dup = false, inBak;
+        var taken = function (x) { return mine.some(function (m) { return m.key === p.id + '/' + x; }) || keep.some(function (k) { return k.path === x; }); };
+        inBak = mine.filter(function (m) { return m.key === p.id + '/' + fp; })[0];
+        if (inBak) dup = await sameBlob(bytes, file.slice(base + inBak.at, base + inBak.at + inBak.size));
+        if (dup) continue;
+        while (taken(to)) to = fp.replace(/(\.pdf)?$/i, ' (' + no++ + ')$1'); // a different form under the same name: both are kept
+        keep.push({ path: to, data: got.data, at: (o.marks && o.marks[fp]) || o.added });
+      }
+      if (keep.length) {
+        p.saved = (p.saved || []).concat(keep.map(function (k) { return k.path; })); p.marks = p.marks || {};
+        keep.forEach(function (k) { p.marks[k.path] = k.at; p.bytes += k.data.byteLength; p.count++; });
+      }
+      var whole = mine.reduce(function (n, m) { return n + m.size; }, 0) <= BIG, wipe = function (s, f) {
         olds.forEach(function (o) { if (o.entry) f.delete(range(o.id)); s.delete(o.id); });
         if (p.entry) f.delete(range(p.id));
+        keep.forEach(function (k) { f.put({ key: p.id + '/' + k.path, data: k.data }); });
+      };
+      // A large folder is written in parts. Until it is complete, its record lists only the forms kept from this iPad.
+      if (!whole) await run('readwrite', function (s, f) {
+        wipe(s, f);
+        if (keep.length) s.put(Object.assign({}, p, { htmls: [], docs: [], pics: [], saved: keep.map(function (k) { return k.path; }), entry: keep[0].path }));
       });
       for (var m of mine) {
         var d = await file.slice(base + m.at, base + m.at + m.size).arrayBuffer();
         batch.push({ key: m.key, data: d }); held += d.byteLength;
-        if (held >= PART) await flush();
+        if (!whole && held >= PART) await flush();
       }
-      await flush();
-      await run('readwrite', function (s) { return s.put(p); });
+      // an ordinary folder is swapped in one step, which either happens completely or not at all
+      await run('readwrite', function (s, f) {
+        if (whole) wipe(s, f);
+        batch.forEach(function (b) { f.put(b); });
+        return s.put(p);
+      });
     }
     // Order and favourites: taken whole on an empty app, otherwise added to what is here.
     var bp = h.prefs || {}, bo = h.order || {};
@@ -2065,6 +2160,7 @@
   function listed(p) { return !p.saved && !p.pic && !!p.path; } // programs and PDFs; not pictures or saved forms
   function applyFleet() {
     fleetMissing = [];
+    var want = [];
     progs.forEach(function (p) { delete p.fleet; });
     if (!fleet || !Array.isArray(fleet.items)) return;
     fleet.items.forEach(function (it) {
@@ -2073,9 +2169,29 @@
       mine.forEach(function (p) {
         var behind = it.ver && p.ver ? cmpVer(p.ver, it.ver) < 0 : it.ver && !p.ver ? true : false;
         if (!behind && it.when && cmpVer(p.ver, it.ver) === 0) behind = !p.when || p.when < it.when;
+        // no version and no date: the fingerprint of the file tells whether it is the fleet's copy
+        if (bySum(it) && !p.ver && !p.when) { if (sumOf(p)) behind = sumOf(p) !== it.sum; else want.push(p); }
         p.fleet = { state: behind ? (it.required ? 'req' : 'old') : 'ok', item: it };
       });
     });
+    if (want.length) fillSums(want).then(function (n) { if (n) { applyFleet(); draw(); } }).catch(function () {});
+  }
+  // Fingerprints (SHA-256) of files that carry no version or date in their name, each worked out once per saved copy.
+  var sums = null;
+  function bySum(it) { return !!it.sum && !it.ver && !it.when; }
+  function sumOf(p) { var s = sums && sums[pk(p)]; return s && s.t === p.added ? s.h : ''; }
+  async function fillSums(list) {
+    if (!sums) { var g = await run('readonly', function (s, f) { return f.get('~sums/' + APP); }); sums = sums || (g && g.sums) || {}; }
+    var n = 0;
+    for (var p of list) {
+      if (sumOf(p)) { n++; continue; }
+      var r = await run('readonly', function (s, f) { return f.get(p.id + '/' + p.path); });
+      if (!r) continue;
+      var h = new Uint8Array(await crypto.subtle.digest('SHA-256', r.data));
+      sums[pk(p)] = { t: p.added, h: Array.from(h).map(function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('') }; n++;
+    }
+    if (n) await run('readwrite', function (s, f) { return f.put({ key: '~sums/' + APP, sums: sums }); });
+    return n;
   }
   // The number on the app icon: how many programs have an update waiting, plus the expired items of the currency card. It is set whenever the app is open
   // and stays on the icon afterwards. Nothing can change it while the app is closed, as there is no server to push it.
@@ -2084,7 +2200,7 @@
     if (!navigator.setAppBadge) return;
     var seen = {};
     if (ui().badge) progs.forEach(function (p) { if (p.fleet && p.fleet.state !== 'ok') seen[(p.pdf ? 'pdf:' : '') + p.name.toLowerCase()] = 1; });
-    var n = Object.keys(seen).length + (ui().badge ? curCount().r : 0); // waiting updates, plus expired currency items
+    var n = Object.keys(seen).length + (ui().badge ? curCount().r + curCount().miss.length : 0); // waiting updates, plus currency items that are expired, or no-go with no date
     if (n === badgeNow) return;
     badgeNow = n;
     try { (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {}); } catch (e) {}
@@ -2141,7 +2257,7 @@
     rows.sort(function (a, b) { return rank[a.st] - rank[b.st] || a.name.localeCompare(b.name); });
     var pill = { req: ['rq', 'Required'], old: ['old', 'Update'], miss: ['miss', 'Missing'], ok: ['okk', '\u2713 Up to date'] };
     rows.forEach(function (r) {
-      var tr = el('tr'), st = el('td'), notes = r.st === 'ok' ? [] : r.it.notes || [];
+      var tr = el('tr'), st = el('td'), notes = r.st === 'ok' ? [] : (r.st !== 'miss' && bySum(r.it) ? ['This copy is different from the fleet copy. Its file name has no version.'] : []).concat(r.it.notes || []);
       st.append(el('span', 'chip ' + pill[r.st][0], pill[r.st][1]));
       var pn = el('td', 'pn', r.name);
       // folders are named only where it helps: a merged row, or two copies at different versions
@@ -2169,13 +2285,13 @@
     };
     return Promise.all([get(APP), get(OTHER)]).then(function (got) {
       var own = got[0], other = got[1];
-      if (!own && !other) return;
-      var items = own ? own.items.slice() : [];
-      (other ? other.items : []).forEach(function (it) {
+      if (!own) return; // without this app's own list the one already kept stays, so no Required alert is lost
+      var items = own.items.slice();
+      (other || fleet || { items: [] }).items.forEach(function (it) {
         if (it.both && !items.some(function (x) { return x.kind === it.kind && same(x.name, it.name); })) items.push(it);
       });
       if (!items.length) return;
-      fleet = { made: Math.max(own ? own.made : 0, other ? other.made : 0), items: items }; fleetAt = Date.now();
+      fleet = { made: Math.max(own.made || 0, other ? other.made || 0 : 0), items: items }; fleetAt = Date.now();
       run('readwrite', function (s, f) { return f.put({ key: '~fleet/' + APP, fleet: fleet, at: fleetAt }); }).catch(function () {});
       applyFleet(); draw();
     });
@@ -2207,6 +2323,7 @@
     $('pinMsg').textContent = 'Checking the published list\u2026';
     await Promise.race([checkFleet(), new Promise(function (ok) { setTimeout(ok, 4000); })]);
     $('pinMsg').textContent = '';
+    await fillSums(progs.filter(function (p) { return listed(p) && !p.ver && !p.when; })).catch(function () {});
     closeBox($('pinBox')); $('pinIn').value = '';
     publish();
   };
@@ -2222,12 +2339,13 @@
       var was = fleet && (fleet.items || []).filter(function (it) { return (it.kind === 'pdf') === !!p.pdf && same(it.name, p.name); })[0];
       // Only the Checklist program is shared by both apps, with whatever sits in its folder (its User Guide). Other documents are checked in each app on their own.
       var sameVer = was && cmpVer(was.ver, p.ver) === 0 && (was.when || 0) === (p.when || 0); // flags and notes belong to a release, so a new version starts clean
-      return { name: p.name, kind: p.pdf ? 'pdf' : 'html', folder: p.group, ver: p.ver || '', vk: p.vk || '', date: p.date || '', when: p.when || 0, required: !!(sameVer && was.required), both: !!shared[p.group], notes: sameVer && was.notes || [] };
+      if (!p.ver && !p.when) sameVer = was && !!was.sum && was.sum === sumOf(p);
+      return { name: p.name, sum: p.ver || p.when ? undefined : sumOf(p) || undefined, kind: p.pdf ? 'pdf' : 'html', folder: p.group, ver: p.ver || '', vk: p.vk || '', date: p.date || '', when: p.when || 0, required: !!(sameVer && was.required), both: !!shared[p.group], notes: sameVer && was.notes || [] };
     });
     $('pubRows').textContent = '';
     pubItems.forEach(function (it, i) {
       var row = el('div', 'prow'), ph = el('div', 'ph'), left = el('span'), lab = el('label'), box = el('input', 'rq'), ta = el('textarea');
-      left.append(el('b', '', it.name + (it.kind === 'pdf' ? ' (PDF)' : '')), el('small', '', [verText(it.vk, it.ver), it.date, it.folder].filter(Boolean).join(' \u00B7 ')));
+      left.append(el('b', '', it.name + (it.kind === 'pdf' ? ' (PDF)' : '')), el('small', '', [verText(it.vk, it.ver) || (it.date ? '' : 'No version in the file name'), it.date, it.folder].filter(Boolean).join(' \u00B7 ')));
       box.type = 'checkbox'; box.checked = it.required; lab.append(box, 'Required');
       ta.value = it.notes.join('\n'); ta.rows = 1; ta.placeholder = 'Notes, one per line'; ta.setAttribute('aria-label', 'Notes for ' + it.name);
       ph.append(left, lab); row.append(ph, ta); $('pubRows').append(row);
