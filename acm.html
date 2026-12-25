@@ -279,7 +279,7 @@
   #curPhoto { display:block; height:112px; border-radius:14px; border:1px solid var(--gold); overflow:hidden; background:var(--surface); }
   #curPhoto img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 14%; }
   #curBtn { position:relative; height:44px; padding:0; border-radius:10px; border:1px solid var(--gold); background:var(--surface); color:var(--chip); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
-  #curBtn[aria-pressed="true"] { background:var(--gold); color:#1d1416; }
+  #curBtn[aria-pressed="true"] { background:var(--goldl); box-shadow:inset 0 0 0 1px var(--gold); } /* a soft gold while the card is open, not a solid block */
   #curN { position:absolute; right:-7px; top:-8px; min-width:22px; height:22px; padding:0 5px; border-radius:11px; border:2px solid var(--bg); background:#c62828; color:#fff; font:700 12px/18px -apple-system, system-ui, sans-serif; letter-spacing:0; }
   /* with a currency card the messages become slim lines beside the photo, so the list is not pushed down */
   #head.cur #headL > .pk { margin-top:auto; }
@@ -601,7 +601,7 @@
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'acm', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
-  var BUILD = { n: 26, date: '25 December 2026' };
+  var BUILD = { n: 27, date: '25 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
