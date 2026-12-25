@@ -71,7 +71,7 @@
   #selrow button { height:48px; padding:0 18px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); font-weight:600; }
   #selrow #selDone { background:var(--mar); border-color:var(--mar); color:#fff; }
   #selCount { color:var(--muted); font-size:15px; font-weight:600; }
-  #selacts { position:sticky; bottom:calc(env(safe-area-inset-bottom) + 12px); margin-top:20px; display:flex; padding:4px 8px; background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:0 8px 24px rgba(42,26,29,.14); }
+  #selacts { position:sticky; bottom:calc(env(safe-area-inset-bottom) + 12px); margin-top:20px; display:flex; padding:4px 8px; background:var(--surface); border:2px solid var(--gold); border-radius:18px; box-shadow:0 0 0 6px var(--bg), 0 12px 30px rgba(0,0,0,.35); }
   #selacts button { flex:1 1 0; min-height:56px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border:0; background:none; color:var(--ink); font-size:13px; font-weight:600; }
   #selacts button:disabled { opacity:.4; }
   #selacts #selRemove { color:var(--bad); }
@@ -165,6 +165,14 @@
   .tag { display:inline-block; margin-left:4px; padding:1px 8px; border-radius:999px; background:var(--goldl); border:1px solid var(--gold); color:var(--chip); font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; vertical-align:2px; }
   .tag.rq { background:#b3261e; border-color:#b3261e; color:#fff; }
   [data-look="dark"] .upbar.req { background:#4a1512; color:#ffd9d4; }
+  #mtabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0; }
+  #mtabs button { min-height:46px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); font-size:15px; font-weight:600; }
+  #mtabs button[aria-pressed="true"] { background:var(--goldl); border-color:var(--gold); color:var(--chip); box-shadow:inset 0 0 0 1px var(--gold); }
+  #admin[data-tab="v"] > :not(#mtabs):not(#fleetBox),
+  #admin[data-tab="e"] > :not(#mtabs):not(#curAdmin):not(#arrangeBox):not(#editNone),
+  #admin[data-tab="s"] > :not(#mtabs):not(#store):not(#adminHint):not(#saved):not(#none) { display:none !important; }
+  #editNone { display:none; margin-top:16px; }
+  #curAdmin[hidden] + #arrangeBox[hidden] + #editNone { display:block; }
   #fleetBox { margin:16px 0 0; }
   /* the versions table: one table, every column centred, status pills all one width, notes in a strip under their row */
   .vt { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; background:var(--surface); border:1px solid var(--line); border-top:4px solid var(--gold); border-radius:14px; overflow:hidden; font-size:15px; }
@@ -457,6 +465,7 @@
     </div>
     <p id="empty" hidden>Nothing added yet. Tap Files or Folder at the bottom left to add your programs. What you add stays on this iPad and is not uploaded.</p>
     <div id="admin" hidden>
+      <div id="mtabs"><button type="button" data-tab="v">Versions</button><button type="button" data-tab="e">Edit</button><button type="button" data-tab="s">Storage</button></div>
       <div id="fleetBox">
         <table class="vt" id="fleetTable" aria-label="Program versions"></table>
         <p id="fleetNote"></p>
@@ -469,6 +478,7 @@
         <div id="arrange"></div>
         <div class="brow"><button type="button" id="mainAdd">Add Main Folder</button></div>
       </div>
+      <p class="hint" id="editNone">Nothing to edit yet. Add a folder or a currency card first.</p>
       <div id="store">
         <p id="storeSum"></p>
         <p id="storeDev" class="sub"></p>
@@ -632,7 +642,7 @@
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
-  var BUILD = { n: 33, v: '4.2', date: '25 December 2026' };
+  var BUILD = { n: 34, v: '4.3', date: '25 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -927,6 +937,8 @@
     $('selectBtn').hidden = sorting || !shown.length;
     $('manage').setAttribute('aria-pressed', admin);
     $('admin').hidden = !admin; $('list').hidden = admin;
+    $('admin').setAttribute('data-tab', mtab || 'v');
+    [].forEach.call($('mtabs').children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tab') === (mtab || 'v')); });
     $('empty').hidden = admin || progs.length > 0;
     $('nofav').hidden = admin || !progs.length || (sel !== FAV && sel !== REC && !(focus && !pool.length)) || shown.length > 0 || !!q;
     $('nofav').textContent = focus && !pool.length ? 'Focus View is on and there are no favourites yet. Turn it off in Settings to see everything.'
@@ -1230,6 +1242,11 @@
     prefs.mains.list.push(name); savePrefs(); say(''); draw();
   };
   $('search').oninput = draw;
+  var MTAB = '~efb-mtab:' + document.title, mtab = 'v';
+  try { mtab = localStorage.getItem(MTAB) || 'v'; } catch (e) {}
+  if (!/^[ves]$/.test(mtab)) mtab = 'v';
+  function setTab(t) { mtab = t; try { localStorage.setItem(MTAB, t); } catch (e) {} }
+  [].forEach.call($('mtabs').children, function (b) { b.onclick = function () { setTab(b.getAttribute('data-tab')); draw(); setTop(0); }; });
   $('manage').onclick = function () { admin = !admin; curOpen = false; draw(); };
   var STAR = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4l5.9.8l-4.3 4.1l1 5.9L12 16.9l-5.2 2.8l1-5.9l-4.3-4.1l5.9-.8z"/></svg>';
   function closeMenu() { $('sortMenu').hidden = true; $('reorder').setAttribute('aria-expanded', 'false'); }
@@ -2027,7 +2044,7 @@
     $('remind').hidden = later || !u.remind || !all.length || now - Math.max(prefs.backup || 0, prefs.since || now) < 30 * 864e5;
   }
   $('remindLater').onclick = function () { later = true; checkRemind(); };
-  $('remindGo').onclick = function () { later = true; checkRemind(); admin = true; curOpen = false; draw(); $('backup').click(); };
+  $('remindGo').onclick = function () { later = true; checkRemind(); admin = true; curOpen = false; setTab('s'); draw(); $('backup').click(); };
   $('settings').onclick = function () { applyUi(false); openBox($('setBox')); };
   $('setClose').onclick = function () { closeBox($('setBox')); $('settings').focus(); };
   (function () { // follow the iPad when it switches between light and dark by itself
@@ -2082,7 +2099,7 @@
     var bar = function (cls, text, canHide) {
       var d = el('div', 'upbar' + cls), v = el('button', '', 'View');
       d.setAttribute('role', 'status'); v.type = 'button';
-      v.onclick = function () { admin = true; curOpen = false; selecting = false; picked = {}; draw(); setTop(0); $('fleetTable').scrollIntoView(); };
+      v.onclick = function () { admin = true; curOpen = false; selecting = false; picked = {}; setTab('v'); draw(); setTop(0); $('fleetTable').scrollIntoView(); };
       d.append(el('span', '', text), v);
       if (canHide) { var x = el('button', 'x', '\u00D7'); x.type = 'button'; x.setAttribute('aria-label', 'Hide until the app is opened again'); x.onclick = function () { fleetHide = true; fleetBars(); }; d.append(x); }
       box.append(d);
