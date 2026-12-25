@@ -381,6 +381,9 @@
   [data-theme="dusk"] #ver { color:var(--chip); }
   @media (max-width: 699px) { [data-theme="dusk"] #side { border-right:0; border-bottom:1px solid var(--gold); } }
   /* main folders are headings in the left bar; the folders under them keep their boxes */
+  #folders .into { justify-content:center; border-style:dashed; color:var(--gold); font-weight:600; }
+  #nameMainRow { display:flex; align-items:center; gap:12px; margin-top:12px; } #nameMainRow label { flex:none; font-size:14px; color:var(--muted); }
+  #nameMain { flex:1; min-width:0; height:46px; padding:0 10px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); font:inherit; font-size:16px; }
   .mainf { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:46px; margin-top:4px; padding:6px 4px 6px 2px; border:0; border-bottom:1px solid var(--gold); background:none; color:var(--gold);
     font-size:13px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; text-align:left; }
   .mainf span:first-child { display:flex; align-items:center; gap:10px; min-width:0; overflow-wrap:anywhere; }
@@ -504,6 +507,7 @@
   <p id="nameHelp">Type a new folder name, or the name of a folder you already have to add to it.</p>
   <input id="nameIn" aria-labelledby="nameTitle" aria-describedby="nameHelp" list="nameList" autocomplete="off" autocapitalize="words">
   <datalist id="nameList"></datalist>
+  <div id="nameMainRow" hidden><label for="nameMain">Show it under</label><select id="nameMain"></select></div>
   <div class="drow">
     <button type="button" id="nameSave">Save</button>
     <button type="button" id="nameCancel">Cancel</button>
@@ -642,7 +646,7 @@
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
-  var BUILD = { n: 36, v: '4.5', date: '26 December 2026' };
+  var BUILD = { n: 37, v: '4.6', date: '26 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -905,6 +909,7 @@
     tree.forEach(function (t) {
       if (!t.folders.length && MAINS.indexOf(t.main) >= 0) return; // Programs and Documents show once they hold something
       rows.push({ main: t.main, n: t.folders.length });
+      if (!t.folders.length && !focus && !prefs.mains.shut[t.main]) rows.push({ into: t.main });
       if (!prefs.mains.shut[t.main]) t.folders.forEach(function (n) { rows.push([n, n, groups[n]]); });
     });
     $('folders').textContent = '';
@@ -917,6 +922,13 @@
         h.setAttribute('aria-expanded', !shut);
         h.onclick = function () { if (shut) delete prefs.mains.shut[g.main]; else prefs.mains.shut[g.main] = 1; savePrefs(); draw(); var again = Array.from(document.querySelectorAll('.mainf')).filter(function (x) { return x.dataset.main === g.main; })[0]; if (again) again.focus({ preventScroll: true }); };
         $('folders').append(h);
+        return;
+      }
+      if (g.into) { // an empty main folder offers to add files to it
+        var ad = el('button', 'fold into', '+ Add Files'); ad.type = 'button';
+        ad.setAttribute('aria-label', 'Add files to ' + g.into);
+        ad.onclick = function () { if (busy) return; addTo = g.into; $('file').click(); };
+        $('folders').append(ad);
         return;
       }
       var b = el('button', 'fold'); b.type = 'button';
@@ -1214,6 +1226,12 @@
     var o = prefs.mains.order[main] || [], at = function (n) { var i = o.indexOf(n); return i < 0 ? 1e6 : i; };
     return names.sort(function (a, b) { return at(a) - at(b) || a.localeCompare(b); });
   }
+  function toMain(name, to) {
+    var m = prefs.mains, from = mainOf(name), dest = tree.filter(function (x) { return x.main === to; })[0];
+    m.of[name] = to;
+    m.order[from] = (m.order[from] || []).filter(function (x) { return x !== name; });
+    m.order[to] = (dest ? dest.folders : []).filter(function (x) { return x !== name; }).concat([name]); // it joins at the bottom
+  }
   function fillArrange() {
     var box = $('arrange');
     box.textContent = '';
@@ -1228,7 +1246,7 @@
         head.append(rm);
       }
       box.append(head);
-      if (!t.folders.length) box.append(el('p', 'hint', 'Empty. Move a folder here with its "Move to" list.'));
+      if (!t.folders.length) box.append(el('p', 'hint', 'Empty. Move a folder here with its "Move to" list, or tap Add Files under its name in the left bar.'));
       t.folders.forEach(function (name, i) {
         var row = el('div', 'arow'), pick = document.createElement('select');
         row.append(el('b', '', name));
@@ -1247,21 +1265,14 @@
         });
         pick.setAttribute('aria-label', 'Move ' + name + ' to another main folder');
         all.forEach(function (m) { var o = document.createElement('option'); o.value = m; o.textContent = m === t.main ? 'In ' + m : 'Move to ' + m; o.selected = m === t.main; pick.append(o); });
-        pick.onchange = function () {
-          var to = pick.value;
-          prefs.mains.of[name] = to;
-          prefs.mains.order[t.main] = t.folders.filter(function (x) { return x !== name; });
-          var dest = tree.filter(function (x) { return x.main === to; })[0];
-          prefs.mains.order[to] = (dest ? dest.folders : []).filter(function (x) { return x !== name; }).concat([name]); // it joins at the bottom
-          savePrefs(); draw();
-        };
+        pick.onchange = function () { toMain(name, pick.value); savePrefs(); draw(); };
         row.append(pick);
         box.append(row);
       });
     });
   }
   $('mainAdd').onclick = async function () {
-    var name = await askName('', 'New Main Folder', 'Name it, then move folders into it with their "Move to" list.');
+    var name = await askName('', 'New Main Folder', 'Name it, then tap Add Files under its name in the left bar, or move folders into it with their "Move to" list.');
     if (name === null) return;
     if (mains().some(function (m) { return same(m, name); })) { say('There is already a main folder called "' + name + '".'); return; }
     prefs.mains.list.push(name); savePrefs(); say(''); draw();
@@ -1512,7 +1523,8 @@
     var v = version(n);
     return (v ? v.name : n) || nice(file);
   }
-  function askName(guess, title, help) {
+  // Without a title it asks for a folder and also for the main folder it goes under; put.main then holds the choice.
+  function askName(guess, title, help, put) {
     return new Promise(function (done) {
       var box = $('nameBox'), input = $('nameIn'), names = {};
       $('nameTitle').textContent = title || 'Save in which folder?';
@@ -1521,7 +1533,22 @@
       $('nameList').textContent = '';
       Object.keys(names).sort().forEach(function (n) { var o = document.createElement('option'); o.value = n; $('nameList').append(o); });
       input.value = guess;
-      function finish(value) { box.onclose = null; closeBox(box); done(value); }
+      var pick = $('nameMain'), chose = false;
+      $('nameMainRow').hidden = !put;
+      // a folder that is already there shows where it is now; a new one starts at the main folder asked for, or the one that suits its files
+      function suggest() {
+        if (!put || chose) return;
+        var v = input.value.trim(), have = groupNamed(v);
+        pick.value = have ? mainOf(have) : put.want || mains().filter(function (m) { return same(m, v); })[0] || put.usual;
+      }
+      if (put) {
+        pick.textContent = '';
+        mains().forEach(function (m) { var o = document.createElement('option'); o.value = o.textContent = m; pick.append(o); });
+        pick.onchange = function () { chose = true; };
+        suggest();
+      }
+      input.oninput = suggest;
+      function finish(value) { if (put) put.main = pick.value; box.onclose = null; closeBox(box); done(value); }
       $('nameSave').onclick = function () { var v = input.value.replace(/[\\/]/g, '-').trim(); if (v) finish(v); else input.focus(); };
       $('nameCancel').onclick = function () { finish(null); };
       input.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); $('nameSave').click(); } };
@@ -1731,10 +1758,14 @@
     shot = 0;
     return files.map(function (f) { return { path: f.webkitRelativePath || photoName(f), size: f.size, get: function () { return f.arrayBuffer(); } }; });
   }
-  $('add').onclick = function () { $('file').click(); };
-  $('addDir').onclick = function () { $('dir').click(); };
+  var addTo = ''; // the main folder whose own Add Files button was tapped
+  $('add').onclick = function () { addTo = ''; $('file').click(); };
+  function groupNamed(n) { var p = progs.filter(function (x) { return same(x.group, n); })[0]; return p ? p.group : ''; }
+  $('addDir').onclick = function () { addTo = ''; $('dir').click(); };
   async function take(files, wantedFolder) {
-    var text = '';
+    var text = '', want = addTo, had = {}, goes = null;
+    addTo = '';
+    progs.forEach(function (p) { had[p.group] = 1; });
     if (!files.length || busy) return;
     busy = true;
     say('Saving\u2026');
@@ -1776,15 +1807,28 @@
         if (!first) throw new Error('No HTML, PDF or picture was selected.');
         // suggest the folder that is open, else the file's own name without its version and date
         var guess = sel && sel !== FAV && sel !== REC && sel !== 'Single files' ? sel : isPic.test(first.name) ? 'Photos' : cleanName(first.name);
-        var name = await askName(guess);
+        if (want && !(guess in had && mainOf(guess) === want)) guess = isPic.test(first.name) ? 'Photos' : cleanName(first.name);
+        var put = { want: want, usual: rest.some(function (f) { return isHtml.test(f.name); }) ? 'Programs' : 'Documents' };
+        var name = await askName(guess, '', '', put);
         if (name === null) text += 'Nothing was added. ';
-        else text += await addToFolder(name, read(rest));
+        else {
+          text += await addToFolder(name, read(rest));
+          goes = { name: name, main: put.main };
+        }
       }
       if (wantedFolder) text += 'This iPad gives the app loose files, not a whole folder. For a program with folders inside it, compress the folder in the Files app and add the ZIP.';
       say(text);
     } catch (e) { fail(e); }
     busy = false;
-    render().catch(fail);
+    try {
+      await render();
+      // put new folders under the main folder that was chosen; a folder already there moves only if another one was picked
+      var moved = false, under = function (g, m) { if (g && mainOf(g) !== m) { toMain(g, m); moved = true; } };
+      if (goes) under(groupNamed(goes.name), goes.main);
+      if (want) progs.forEach(function (p) { if (!had[p.group] && !(goes && same(p.group, goes.name))) under(p.group, want); });
+      if (want && goes && groupNamed(goes.name)) { sel = groupNamed(goes.name); sub = admin = curOpen = false; $('search').value = ''; delete prefs.mains.shut[goes.main]; moved = true; }
+      if (moved) { savePrefs(); draw(); }
+    } catch (e) { fail(e); }
   }
   $('file').onchange = function () {
     var files = Array.from(this.files);

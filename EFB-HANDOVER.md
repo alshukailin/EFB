@@ -42,7 +42,7 @@ There is no server. Files a crew member adds stay on that iPad.
 
 **Library**
 - Add files, folders, ZIPs, photos and camera pictures.
-- Main folders (Programs and Documents by default) with Arrange Folders.
+- Main folders (Programs and Documents by default) with Arrange Folders. A main folder holds folders, not files. The main folder is chosen when files are added.
 - Favourites, Recent, list or tile view, sorting, and select mode.
 - Versions, Change or Rev numbers and dates are read from file names.
 - A newer copy replaces the older one in every folder that holds it. An older copy brings a warning first.
@@ -138,6 +138,7 @@ Listed without a version: ACM PRE-DEPARTURE BRIEF (PDF), OPS RETURN (PDF).
 | 4.3 | 25 Dec | Manage in three tabs; new Favourite and Remove bar |
 | 4.4 | 26 Dec | Audit fixes: no-go items without a date, forms of the same size, Required alerts kept when a list fails to load, Saved Forms kept on restore |
 | 4.5 | 26 Dec | PDFs work on iPadOS 15; marks and bookmarks follow a new copy of a PDF; safer app updates; older-copy warning; files with no version compared by fingerprint |
+| 4.6 | 26 Dec | Adding files also asks for the main folder; an empty main folder has an Add Files button |
 
 ## 8. Condition and points to decide
 
