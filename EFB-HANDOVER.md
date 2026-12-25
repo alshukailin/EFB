@@ -34,7 +34,7 @@ There is no server. Files a crew member adds stay on that iPad.
 3. Never change the crew's program or PDF files. Saved programs are stored as they are; the extra script is added only when they are opened.
 4. If a file needed offline is added, add it to the list in `sw.js`. `CACHE` is currently `html-viewer-6`.
 5. Do not rename the database `html-viewer-library` or the `efb:` and `~efb` storage names. Data already on the iPads depends on them.
-6. Older iPads matter: the history includes specific support for iPadOS 15.
+6. iPadOS 15 is the oldest version in the fleet, so the app and its PDF viewer must work on it.
 7. Dates on screen are short: `18 DEC 26`.
 
 ## 4. Features
@@ -56,7 +56,7 @@ There is no server. Files a crew member adds stay on that iPad.
 
 **Currency card**
 - Read from an HTML card file containing a `currency-data` block, and kept only on that iPad.
-- Shows Current, Due soon and Expired, plus CLEAR TO FLY or NOT CLEAR TO FLY. The latter appears when an item marked `nogo` has expired.
+- Shows Current, Due soon and Expired, plus CLEAR TO FLY or NOT CLEAR TO FLY. The latter appears when an item marked `nogo` has expired, or has no readable date.
 - Dates can be edited in the app.
 
 **Fleet versions**
@@ -65,8 +65,7 @@ There is no server. Files a crew member adds stay on that iPad.
 - The icon badge counts waiting updates plus expired currency items. It only changes while the app is open.
 
 **Navigation data (AIRAC)**
-- A program names its cycle in the first 4 KB of its file: `<meta name="efb-navdata" content="AIRAC 2613">`
-- The app marks it "Update due" when a newer cycle is in force. Cycles run every 28 days from 2601 on 22 January 2026.
+- The app shows no AIRAC alert of its own. It was removed on purpose in version 20: the Route Briefing Guide program gives that warning itself.
 
 **Manage and Settings**
 - Manage has three tabs: Versions, Edit and Storage (backup and restore).
@@ -122,7 +121,7 @@ Listed without a version: ACM PRE-DEPARTURE BRIEF (PDF), OPS RETURN (PDF).
 | First uploads | 22-23 Dec | Library, sidebar, movable menu button; sharing removed |
 | 12 | 24 Dec | Settings, backup, update notice, old-iPad support, private storage per program |
 | 13-15 | 24 Dec | Pictures; clearer options; built-in PDF viewer |
-| 16 | 24 Dec | Navigation data alert (pull request 1, merged) |
+| 16 | 24 Dec | Navigation data alert (pull request 1, merged; removed in 20) |
 | 17-19 | 24 Dec | Full-screen fix; Saved Forms |
 | 20-23 | 25 Dec | Fleet versions and Publish Versions |
 | 24-27 | 25 Dec | Dusk Flight theme, currency card, icon badge |
@@ -133,6 +132,7 @@ Listed without a version: ACM PRE-DEPARTURE BRIEF (PDF), OPS RETURN (PDF).
 | 4.1 | 25 Dec | Change, Rev and month-year dates read from names |
 | 4.2 | 25 Dec | Only the Checklist program and its folder are shared |
 | 4.3 | 25 Dec | Manage in three tabs; new Favourite and Remove bar |
+| 4.4 | 26 Dec | Audit fixes: no-go items without a date, forms of the same size, Required alerts kept when a list fails to load, Saved Forms kept on restore |
 
 ## 8. Condition and points to decide
 
