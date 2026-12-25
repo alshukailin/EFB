@@ -14,14 +14,60 @@
     background:rgba(30,22,24,.86); color:#fff; font-size:14px; font-weight:600; box-shadow:0 4px 14px rgba(0,0,0,.35); }
   #bar button { display:flex; align-items:center; justify-content:center; min-width:44px; height:40px; padding:0 12px; border:0; border-radius:999px; background:none; color:#fff; font:inherit; font-size:18px; }
   #bar [hidden] { display:none; }
+  [hidden] { display:none !important; }
   #bar button:active { background:rgba(255,255,255,.18); }
   #bar #backTo { font-size:14px; }
-  #bar #night[aria-pressed="true"] { background:#d6a738; color:#1e1618; }
   #where { padding:0 10px; white-space:nowrap; }
   #note { margin:0; padding:40px 24px; color:#fff; text-align:center; font-size:17px; }
   /* night reading: the pages are dimmed and keep their colours; the bar stays readable */
   body.dim { background:#000; }
   body.dim .pg { filter:brightness(.55); margin-bottom:2px; }
+  #where { border:0; background:none; color:#fff; font:inherit; height:40px; border-radius:999px; }
+  /* marks the reader makes, and the words a search found: laid over the page, never written into the PDF */
+  .mk, .hit { position:absolute; pointer-events:none; }
+  .mk.h { mix-blend-mode:multiply; border-radius:2px; }
+  .mk.u { height:0 !important; border-bottom:2.5px solid; }
+  .hit { background:rgba(255,214,64,.45); outline:1px solid #e0a800; border-radius:2px; mix-blend-mode:multiply; }
+  .hit.now { background:rgba(255,150,0,.55); outline:2px solid #d97a00; }
+  body.erase .mk { pointer-events:auto; outline:2px dashed #c62828; outline-offset:2px; }
+  body.marking .pg { touch-action:pinch-zoom; cursor:crosshair; }
+  body.marking .pg a { pointer-events:none; }
+  /* the tools bar: it can be dragged to any edge, and hidden */
+  #tools { position:fixed; z-index:4; display:flex; flex-direction:column; gap:2px; padding:6px; border-radius:18px; background:rgba(24,22,28,.92); border:1px solid #d6a738; box-shadow:0 8px 24px rgba(0,0,0,.4); touch-action:none; -webkit-user-select:none; user-select:none; }
+  #tools[data-pos="r"] { right:10px; top:50%; transform:translateY(-50%); }
+  #tools[data-pos="l"] { left:10px; top:50%; transform:translateY(-50%); }
+  #tools[data-pos="t"] { top:calc(env(safe-area-inset-top) + 64px); left:50%; transform:translateX(-50%); flex-direction:row; }
+  #tools[data-pos="b"] { bottom:68px; left:50%; transform:translateX(-50%); flex-direction:row; }
+  #tools.drag { transform:none; right:auto; bottom:auto; }
+  #tools button { width:58px; height:52px; padding:0; border:0; border-radius:12px; background:none; color:#f1dfb0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font:600 10px -apple-system, system-ui, sans-serif; }
+  #tools button[aria-pressed="true"] { background:rgba(214,167,56,.3); color:#fff; }
+  #tools #grip { height:22px; cursor:grab; color:#b9a56f; }
+  #tools[data-pos="t"] #grip, #tools[data-pos="b"] #grip { width:26px; height:52px; }
+  #peekT { position:fixed; z-index:4; border:1px solid #d6a738; background:rgba(24,22,28,.92); color:#f1dfb0; font:600 12px -apple-system, system-ui, sans-serif; padding:0 12px; height:40px; border-radius:12px; }
+  #peekT[data-pos="r"] { right:10px; top:50%; } #peekT[data-pos="l"] { left:10px; top:50%; }
+  #peekT[data-pos="t"] { top:calc(env(safe-area-inset-top) + 64px); left:50%; transform:translateX(-50%); } #peekT[data-pos="b"] { bottom:68px; left:50%; transform:translateX(-50%); }
+  #panel { position:fixed; z-index:5; top:calc(env(safe-area-inset-top) + 70px); right:84px; width:min(340px, calc(100vw - 110px)); max-height:calc(100vh - 160px); display:flex; flex-direction:column; padding:14px; border-radius:16px; background:rgba(24,22,28,.97); border:1px solid #d6a738; color:#fff; box-shadow:0 10px 30px rgba(0,0,0,.45); }
+  #panel[data-side="l"] { right:auto; left:84px; }
+  #panel[data-side="c"] { right:auto; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 130px); max-height:calc(100vh - 280px); }
+  #panel h4 { margin:0 0 10px; font:600 12px -apple-system, system-ui, sans-serif; letter-spacing:.22em; color:#d6a738; text-transform:uppercase; display:flex; justify-content:space-between; align-items:center; }
+  #panel h4 button { width:36px; height:30px; border:0; background:none; color:#f1dfb0; font-size:22px; line-height:1; }
+  #panel input { flex:1; min-width:0; height:44px; padding:0 12px; border:1px solid rgba(214,167,56,.6); border-radius:10px; background:rgba(0,0,0,.35); color:#fff; font:inherit; font-size:16px; }
+  .prow { display:flex; gap:8px; align-items:center; }
+  .prow button, .wide { height:44px; min-width:44px; padding:0 12px; border:1px solid rgba(214,167,56,.6); border-radius:10px; background:none; color:#f1dfb0; font:600 15px -apple-system, system-ui, sans-serif; }
+  .wide { width:100%; margin-top:10px; } .wide[aria-pressed="true"] { background:#c62828; border-color:#c62828; color:#fff; }
+  #pmsg { margin:10px 2px 6px; color:#d8cfc0; font-size:13px; min-height:16px; }
+  #plist { overflow-y:auto; -webkit-overflow-scrolling:touch; margin:0 -4px; padding:0 4px; }
+  #plist button { display:flex; width:100%; justify-content:space-between; gap:10px; text-align:left; padding:10px 12px; margin-top:6px; border:1px solid rgba(214,167,56,.35); border-radius:10px; background:rgba(255,255,255,.04); color:#eee7da; font:14px -apple-system, system-ui, sans-serif; }
+  #plist button.now { border-color:#d6a738; background:rgba(214,167,56,.2); }
+  #plist button small { display:block; color:#d6a738; font-weight:700; letter-spacing:.06em; font-size:11px; }
+  #plist button i { font-style:normal; color:#d6a738; font-weight:700; flex:none; }
+  #plist button mark { background:rgba(255,214,64,.85); color:#111; border-radius:2px; padding:0 2px; }
+  #plist .lv1 { margin-left:14px; width:calc(100% - 14px); } #plist .lv2 { margin-left:28px; width:calc(100% - 28px); }
+  #plist .bm { display:flex; gap:6px; } #plist .bm button:last-child { flex:none; width:44px; justify-content:center; color:#ff8a7a; }
+  .tabs { display:flex; gap:6px; margin-bottom:8px; } .tabs button { flex:1; height:40px; border:1px solid rgba(214,167,56,.5); border-radius:10px; background:none; color:#f1dfb0; font:600 12px -apple-system, system-ui, sans-serif; letter-spacing:.06em; }
+  .tabs button[aria-pressed="true"] { background:rgba(214,167,56,.3); border-color:#d6a738; color:#fff; }
+  .cols { display:flex; gap:12px; } .cols button { width:50px; height:50px; border-radius:50%; border:2px solid rgba(255,255,255,.35); padding:0; }
+  .cols button[aria-pressed="true"] { border:3px solid #fff; box-shadow:0 0 0 2px #d6a738; }
 </style>
 </head>
 <body>
@@ -30,9 +76,26 @@
 <div id="bar" hidden>
   <button type="button" id="backTo" hidden>&#9664; Back</button>
   <button type="button" id="out" aria-label="Zoom out">&minus;</button>
-  <span id="where" aria-live="polite"></span>
+  <button type="button" id="where" aria-label="Go to page"></button>
   <button type="button" id="in" aria-label="Zoom in">+</button>
-  <button type="button" id="night" aria-label="Night reading" aria-pressed="false" title="Night reading"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+</div>
+<div id="tools" data-pos="r" hidden>
+  <button type="button" id="grip" aria-label="Move the tools bar"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg></button>
+  <button type="button" id="tSearch" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Search</button>
+  <button type="button" id="tList" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Contents</button>
+  <button type="button" id="tMark" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4z"/></svg>Bookmark</button>
+  <button type="button" id="tGo" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 14h6M10 17h4"/></svg>Go to Page</button>
+  <button type="button" id="tHigh" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l5 5-9 9H6v-5zM4 21h16"/></svg>Highlight</button>
+  <button type="button" id="tUnder" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/></svg>Underline</button>
+  <button type="button" id="night" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>Night</button>
+  <button type="button" id="tHide"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a15 15 0 0 1-3 3.4M6.5 7.6A15 15 0 0 0 3 12s4 6 9 6a9 9 0 0 0 3-.5"/></svg>Hide</button>
+</div>
+<button type="button" id="peekT" data-pos="r" hidden>Tools</button>
+<div id="panel" role="dialog" aria-labelledby="ptitle" hidden>
+  <h4><span id="ptitle"></span><button type="button" id="pclose" aria-label="Close">&times;</button></h4>
+  <div id="pbody"></div>
+  <p id="pmsg" role="status"></p>
+  <div id="plist"></div>
 </div>
 <script type="module">
 // Shows a PDF saved in the EFB library exactly as it is: every page, fitted to the width, with its own links working.
@@ -63,6 +126,298 @@ if (file.origin !== location.origin || !file.pathname.startsWith(base.pathname +
   if (lib) start(lib).catch(e => { console.error(e); if (!pages.children.length) plain(); else note.textContent = ''; });
 }
 
+
+// ---- the tools bar: search, contents, bookmarks, go to page, highlight, underline, night, hide.
+// Bookmarks, marks and the last page read are kept on this iPad under the file's name. The PDF itself is never changed.
+function tools(v) {
+  const $ = x => document.getElementById(x), el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s != null) e.textContent = s; return e; };
+  const name = decodeURIComponent(file.pathname.split('/').pop()), KEY = 'efb:pdf:' + name, UI = '~efb-pdf-tools';
+  let data = { page: 1, bm: [], marks: {} }, ui = { pos: 'r', hidden: false, hc: 0, uc: 1 };
+  try { data = Object.assign(data, JSON.parse(localStorage.getItem(KEY) || '{}')); ui = Object.assign(ui, JSON.parse(localStorage.getItem(UI) || '{}')); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }, saveUi = () => { try { localStorage.setItem(UI, JSON.stringify(ui)); } catch (e) {} };
+  const HI = ['#ffe23c', '#6edc78', '#ff82be'], HN = ['Yellow', 'Green', 'Pink'], UL = ['#111111', '#1f5fd0', '#d92b2b'], UN = ['Black', 'Blue', 'Red'];
+  const bar = $('tools'), peek = $('peekT'), panel = $('panel');
+  let open = '', mode = '', erase = false;
+
+  // ---- place, drag and hide
+  function place() {
+    bar.dataset.pos = peek.dataset.pos = ui.pos; bar.hidden = ui.hidden; peek.hidden = !ui.hidden;
+    panel.dataset.side = ui.pos === 'l' ? 'l' : ui.pos === 'r' ? 'r' : 'c';
+  }
+  place();
+  $('tHide').onclick = () => { ui.hidden = true; setMode(''); show(''); saveUi(); place(); peek.focus(); };
+  peek.onclick = () => { ui.hidden = false; saveUi(); place(); $('tSearch').focus(); };
+  let grab = null;
+  $('grip').onpointerdown = e => { const r = bar.getBoundingClientRect(); grab = { dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false }; $('grip').setPointerCapture(e.pointerId); };
+  $('grip').onpointermove = e => {
+    if (!grab) return;
+    grab.moved = true; bar.classList.add('drag');
+    bar.style.left = e.clientX - grab.dx + 'px'; bar.style.top = e.clientY - grab.dy + 'px';
+  };
+  $('grip').onpointerup = $('grip').onpointercancel = e => {
+    if (!grab) return;
+    if (grab.moved) {
+      const x = e.clientX / innerWidth, y = e.clientY / innerHeight, d = { l: x, r: 1 - x, t: y, b: 1 - y };
+      ui.pos = Object.keys(d).sort((a, b) => d[a] - d[b])[0];
+      saveUi();
+    }
+    grab = null; bar.classList.remove('drag'); bar.style.left = bar.style.top = ''; place();
+  };
+
+  // ---- the panel
+  const BT = { s: 'tSearch', c: 'tList', b: 'tMark', g: 'tGo', h: 'tHigh', u: 'tUnder' };
+  function show(what) {
+    open = open === what ? '' : what;
+    panel.hidden = !open;
+    Object.keys(BT).forEach(k => $(BT[k]).setAttribute('aria-pressed', k === open || k === mode));
+    $('pbody').textContent = ''; $('plist').textContent = ''; $('pmsg').textContent = '';
+    if (open === 's') searchPanel(); else if (open === 'c' || open === 'b') listPanel(); else if (open === 'g') goPanel(); else if (open === 'h' || open === 'u') markPanel();
+  }
+  $('pclose').onclick = () => show('');
+  $('tSearch').onclick = () => show('s'); $('tList').onclick = () => show('c'); $('tMark').onclick = () => show('b'); $('tGo').onclick = () => show('g');
+  $('where').onclick = () => { if (ui.hidden) { ui.hidden = false; saveUi(); place(); } if (open !== 'g') show('g'); };
+
+  // ---- go to page, and the page the reader was on
+  function goPanel() {
+    $('ptitle').textContent = 'Go to Page';
+    const row = el('div', 'prow'), inp = el('input'), b = el('button', '', 'Go');
+    inp.type = 'number'; inp.inputMode = 'numeric'; inp.min = 1; inp.max = v.n; inp.placeholder = '1 to ' + v.n; inp.setAttribute('aria-label', 'Page number');
+    const run = () => { const p = Math.round(+inp.value); if (p >= 1 && p <= v.n) { v.go(p); show(''); } else $('pmsg').textContent = 'Type a page from 1 to ' + v.n + '.'; };
+    b.type = 'button'; b.onclick = run; inp.onkeydown = e => { if (e.key === 'Enter') run(); };
+    row.append(inp, b); $('pbody').append(row); inp.focus();
+  }
+  if (data.page > 1 && data.page <= v.n) setTimeout(() => v.go(data.page), 60);
+  let noting;
+  document.addEventListener('page', e => { clearTimeout(noting); noting = setTimeout(() => { if (data.page !== e.detail) { data.page = e.detail; save(); } }, 600); });
+
+  // ---- the text of each page, read once and kept: used by search and to line marks up with the text
+  const texts = new Map();
+  async function text(i) {
+    if (texts.has(i)) return texts.get(i);
+    const page = await v.doc.getPage(i), vp = page.getViewport({ scale: 1 }), tc = await page.getTextContent();
+    let s = ''; const at = [], box = [];
+    for (const it of tc.items) {
+      if (!it.str) { if (it.hasEOL && s && !s.endsWith(' ')) s += ' '; continue; }
+      const t = it.transform, h = it.height || Math.hypot(t[2], t[3]) || 10;
+      const a = vp.convertToViewportPoint(t[4], t[5]), b = vp.convertToViewportPoint(t[4] + it.width, t[5] + h);
+      at.push(s.length); box.push(Math.min(a[0], b[0]) / vp.width, Math.min(a[1], b[1]) / vp.height, Math.abs(b[0] - a[0]) / vp.width, Math.abs(b[1] - a[1]) / vp.height);
+      s += it.str + (it.hasEOL ? ' ' : '');
+      if (!it.hasEOL && !s.endsWith(' ')) s += '';
+    }
+    const out = { s, low: s.toLowerCase(), at: Uint32Array.from(at), box: Float32Array.from(box) };
+    texts.set(i, out);
+    return out;
+  }
+  // where on the page the characters from..to sit: one box per piece of text they touch
+  function rects(t, from, to) {
+    const out = [];
+    for (let k = 0; k < t.at.length; k++) {
+      const a = t.at[k], b = k + 1 < t.at.length ? t.at[k + 1] : t.s.length;
+      if (b <= from || a >= to) continue;
+      const len = Math.max(1, b - a), x = t.box[k * 4], w = t.box[k * 4 + 2], f = Math.max(0, from - a) / len, g = Math.min(len, to - a) / len;
+      out.push([x + w * f, t.box[k * 4 + 1], w * (g - f), t.box[k * 4 + 3]]);
+    }
+    return out;
+  }
+
+  // ---- search
+  let hits = [], at = -1, query = '', job = 0;
+  function searchPanel() {
+    $('ptitle').textContent = 'Search';
+    const row = el('div', 'prow'), inp = el('input'), prev = el('button', '', '\u2039'), next = el('button', '', '\u203A');
+    inp.type = 'search'; inp.value = query; inp.placeholder = 'Word or phrase'; inp.setAttribute('aria-label', 'Search this document'); inp.autocapitalize = 'off'; inp.autocomplete = 'off';
+    prev.type = next.type = 'button'; prev.setAttribute('aria-label', 'Previous result'); next.setAttribute('aria-label', 'Next result');
+    prev.onclick = () => pick(at - 1); next.onclick = () => pick(at + 1);
+    let wait; inp.oninput = () => { clearTimeout(wait); wait = setTimeout(() => find(inp.value), 350); };
+    inp.onkeydown = e => { if (e.key === 'Enter') { clearTimeout(wait); if (inp.value.trim().toLowerCase() === query) pick(at + 1); else find(inp.value); inp.blur(); } };
+    row.append(inp, prev, next); $('pbody').append(row);
+    listHits(); if (!query) inp.focus();
+  }
+  function listHits(done) {
+    if (open !== 's') return;
+    $('pmsg').textContent = !query ? '' : hits.length ? (at >= 0 ? 'Result ' + (at + 1) + ' of ' + hits.length : hits.length + (hits.length === 1 ? ' result' : ' results')) + (done === false ? ', still looking\u2026' : '')
+      : done === false ? 'Looking\u2026' : 'Nothing found. Scanned pages and charts cannot be searched.';
+    const box = $('plist'); box.textContent = '';
+    hits.slice(0, 300).forEach((h, i) => {
+      const b = el('button', i === at ? 'now' : ''), sp = el('span');
+      b.type = 'button';
+      sp.append(el('small', '', 'PAGE ' + h.p), '\u2026' + h.pre, el('mark', '', h.mid), h.post + '\u2026');
+      b.append(sp); b.onclick = () => pick(i);
+      box.append(b);
+    });
+    const cur = box.querySelector('.now'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
+  }
+  async function find(q) {
+    q = q.trim().toLowerCase();
+    const mine = ++job;
+    query = q; hits = []; at = -1; paintAll(); listHits(false);
+    if (q.length < 2) { query = q.length ? q : ''; $('pmsg').textContent = q.length ? 'Type at least two letters.' : ''; return; }
+    for (let i = 1; i <= v.n; i++) {
+      let t; try { t = await text(i); } catch (e) { continue; }
+      if (mine !== job) return;
+      for (let x = t.low.indexOf(q); x >= 0 && hits.length < 2000; x = t.low.indexOf(q, x + q.length))
+        hits.push({ p: i, a: x, b: x + q.length, pre: t.s.slice(Math.max(0, x - 22), x), mid: t.s.slice(x, x + q.length), post: t.s.slice(x + q.length, x + q.length + 26) });
+      if (i % 25 === 0 || i === v.n) { listHits(i === v.n); await new Promise(r => setTimeout(r)); if (mine !== job) return; }
+    }
+    paintAll();
+  }
+  async function pick(i) {
+    if (!hits.length) return;
+    at = (i + hits.length) % hits.length;
+    const h = hits[at], t = await text(h.p), r = rects(t, h.a, h.b)[0];
+    v.go(h.p, r ? Math.max(0, r[1] - .25) : 0);
+    paintAll(); listHits();
+  }
+
+  // ---- contents and bookmarks
+  let outline;
+  function listPanel() {
+    $('ptitle').textContent = open === 'c' ? 'Contents' : 'My Bookmarks';
+    const tabs = el('div', 'tabs');
+    [['c', 'CONTENTS'], ['b', 'MY BOOKMARKS']].forEach(x => { const b = el('button', '', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', open === x[0]); b.onclick = () => { if (open !== x[0]) show(x[0]); }; tabs.append(b); });
+    $('pbody').append(tabs);
+    if (open === 'c') contents(); else marksList();
+  }
+  async function contents() {
+    if (outline === undefined) { $('pmsg').textContent = 'Reading\u2026'; try { outline = await v.doc.getOutline(); } catch (e) { outline = null; } if (open !== 'c') return; }
+    $('pmsg').textContent = outline && outline.length ? '' : 'This document has no contents list of its own.';
+    const box = $('plist'); box.textContent = '';
+    let count = 0;
+    const add = (items, lv) => (items || []).forEach(it => {
+      if (count++ > 1500) return;
+      const b = el('button', 'lv' + Math.min(lv, 2)), num = el('i');
+      b.type = 'button'; b.append(el('span', '', (it.title || '').trim() || 'Untitled'), num);
+      b.onclick = () => { if (it.dest) v.follow({ dest: it.dest }); else if (it.url) window.open(it.url, '_blank', 'noopener'); };
+      box.append(b);
+      if (it.dest && count < 400) pageOf(it.dest).then(p => { if (p) num.textContent = p; }).catch(() => {});
+      if (lv < 2) add(it.items, lv + 1);
+    });
+    add(outline, 0);
+  }
+  async function pageOf(dest) {
+    const d = typeof dest === 'string' ? await v.doc.getDestination(dest) : dest;
+    if (!d) return 0;
+    return typeof d[0] === 'object' ? await v.doc.getPageIndex(d[0]) + 1 : d[0] + 1;
+  }
+  function marksList() {
+    const box = $('plist'); box.textContent = '';
+    const row = el('div', 'prow'), inp = el('input'), add = el('button', '', 'Add');
+    inp.placeholder = 'Name for page ' + v.current(); inp.maxLength = 60; inp.setAttribute('aria-label', 'Bookmark name');
+    add.type = 'button';
+    const run = () => {
+      const p = v.current();
+      data.bm = data.bm.filter(b => b.p !== p); data.bm.push({ p, name: inp.value.trim() || 'Page ' + p }); data.bm.sort((a, b) => a.p - b.p);
+      save(); show('b'); show('b');
+    };
+    add.onclick = run; inp.onkeydown = e => { if (e.key === 'Enter') run(); };
+    row.append(inp, add); $('pbody').append(row);
+    $('pmsg').textContent = data.bm.length ? '' : 'No bookmarks yet. Add names the page you are on.';
+    data.bm.forEach(b => {
+      const line = el('div', 'bm'), goB = el('button'), del = el('button', '', '\u00D7');
+      goB.type = del.type = 'button'; goB.append(el('span', '', b.name), el('i', '', b.p));
+      goB.onclick = () => { v.go(b.p); };
+      del.setAttribute('aria-label', 'Remove bookmark ' + b.name);
+      del.onclick = () => { data.bm = data.bm.filter(x => x !== b); save(); show('b'); show('b'); };
+      line.append(goB, del); box.append(line);
+    });
+  }
+
+  // ---- highlight and underline: choose the tool and a colour, then drag along the text
+  function setMode(m) {
+    mode = m; erase = false;
+    document.body.classList.toggle('marking', !!mode); document.body.classList.remove('erase');
+    Object.keys(BT).forEach(k => $(BT[k]).setAttribute('aria-pressed', k === open || k === mode));
+  }
+  $('tHigh').onclick = () => { const on = mode === 'h'; setMode(on ? '' : 'h'); open = ''; if (on) show(''); else show('h'); };
+  $('tUnder').onclick = () => { const on = mode === 'u'; setMode(on ? '' : 'u'); open = ''; if (on) show(''); else show('u'); };
+  function markPanel() {
+    const hi = open === 'h', cols = hi ? HI : UL, names = hi ? HN : UN, key = hi ? 'hc' : 'uc';
+    $('ptitle').textContent = hi ? 'Highlight' : 'Underline';
+    const row = el('div', 'cols');
+    cols.forEach((c, i) => {
+      const b = el('button'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', names[i]); b.setAttribute('aria-pressed', ui[key] === i);
+      b.onclick = () => { ui[key] = i; saveUi(); erase = false; document.body.classList.remove('erase'); const keep = open; open = ''; show(keep); };
+      row.append(b);
+    });
+    const rm = el('button', 'wide', 'Remove a Mark'); rm.type = 'button'; rm.setAttribute('aria-pressed', erase);
+    rm.onclick = () => { erase = !erase; document.body.classList.toggle('erase', erase); rm.setAttribute('aria-pressed', erase); $('pmsg').textContent = erase ? 'Tap a mark to remove it.' : 'Drag your finger along the text.'; };
+    $('pbody').append(row, rm);
+    $('pmsg').textContent = erase ? 'Tap a mark to remove it.' : 'Drag your finger along the text.';
+  }
+  let stroke = null;
+  const spot = (box, e) => { const r = box.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  document.addEventListener('pointerdown', e => {
+    if (!mode) return;
+    const mk = e.target.closest && e.target.closest('.mk');
+    if (erase) {
+      if (!mk) return;
+      const p = +mk.parentNode.dataset.n, list = data.marks[p] || [];
+      list.splice(+mk.dataset.i, 1); if (!list.length) delete data.marks[p];
+      save(); paint(p); e.preventDefault(); return;
+    }
+    const box = e.target.closest && e.target.closest('.pg');
+    if (!box || !e.isPrimary) { stroke = null; return; }
+    const s = spot(box, e), live = el('div', 'mk ' + mode);
+    stroke = { box, p: +box.dataset.n, x0: s[0], y0: s[1], x1: s[0], live, id: e.pointerId };
+    box.append(live); drawLive();
+    text(stroke.p).catch(() => {});
+  });
+  function drawLive() {
+    const s = stroke, c = mode === 'h' ? HI[ui.hc] : UL[ui.uc], x = Math.min(s.x0, s.x1), w = Math.abs(s.x1 - s.x0), h = .012;
+    s.live.style.cssText = `left:${x * 100}%;top:${(s.y0 - h / 2) * 100}%;width:${w * 100}%;height:${h * 100}%;` + (mode === 'h' ? `background:${c};opacity:.55` : `border-color:${c};top:${(s.y0 + h / 2) * 100}%`);
+  }
+  document.addEventListener('pointermove', e => {
+    if (!stroke || e.pointerId !== stroke.id) return;
+    stroke.x1 = Math.max(0, Math.min(1, spot(stroke.box, e)[0])); drawLive();
+  });
+  const cancel = () => { if (stroke) { stroke.live.remove(); stroke = null; } };
+  document.addEventListener('pointercancel', cancel);
+  document.addEventListener('pointerup', async e => {
+    if (!stroke || e.pointerId !== stroke.id) return;
+    const s = stroke; stroke = null; s.live.remove();
+    let x = Math.min(s.x0, s.x1), w = Math.abs(s.x1 - s.x0), y = s.y0 - .006, h = .012;
+    if (w < .012) return; // a tap, not a drag
+    // line the mark up with the text under the finger, when the page has real text
+    try {
+      const t = texts.get(s.p) || await text(s.p);
+      let best = -1, gap = 1e9;
+      for (let k = 0; k < t.at.length; k++) {
+        const bx = t.box[k * 4], by = t.box[k * 4 + 1], bw = t.box[k * 4 + 2], bh = t.box[k * 4 + 3];
+        if (bx + bw < x || bx > x + w) continue;
+        const d = Math.abs(by + bh / 2 - s.y0);
+        if (d < gap && d < Math.max(bh, .012)) { gap = d; best = k; }
+      }
+      if (best >= 0) { const bh = t.box[best * 4 + 3]; y = t.box[best * 4 + 1] - bh * .1; h = bh * 1.32; } // a little taller than the letters, so tails are covered and the underline sits clear of them
+    } catch (err) {}
+    (data.marks[s.p] = data.marks[s.p] || []).push([mode, mode === 'h' ? ui.hc : ui.uc, +x.toFixed(4), +y.toFixed(4), +w.toFixed(4), +h.toFixed(4)]);
+    save(); paint(s.p);
+  });
+
+  // ---- drawing marks and search results over a page; pages are drawn again as they come into view
+  function paint(p) {
+    const box = v.boxes[p - 1];
+    if (!box || !box.querySelector('canvas')) return;
+    box.querySelectorAll('.mk, .hit').forEach(x => x.remove());
+    (data.marks[p] || []).forEach((m, i) => {
+      const d = el('div', 'mk ' + m[0]), c = (m[0] === 'h' ? HI : UL)[m[1]] || '#ffe23c';
+      d.dataset.i = i;
+      d.style.cssText = `left:${m[2] * 100}%;top:${(m[0] === 'h' ? m[3] : m[3] + m[5]) * 100}%;width:${m[4] * 100}%;height:${m[5] * 100}%;` + (m[0] === 'h' ? `background:${c};opacity:.6` : `border-color:${c}`);
+      box.append(d);
+    });
+    if (query && hits.length) {
+      const t = texts.get(p); if (!t) return;
+      hits.forEach((h, i) => { if (h.p !== p) return; rects(t, h.a, h.b).forEach(r => {
+        const d = el('div', i === at ? 'hit now' : 'hit');
+        d.style.cssText = `left:${r[0] * 100}%;top:${r[1] * 100}%;width:${r[2] * 100}%;height:${r[3] * 100}%`;
+        box.append(d);
+      }); });
+    }
+  }
+  function paintAll() { for (const i of v.live.keys()) paint(i); }
+  document.addEventListener('drawn', e => paint(+e.target.dataset.n));
+  paintAll();
+}
+
 async function start(lib) {
   const doc = await lib.getDocument({
     url: file.href, wasmUrl: new URL('pdfjs/wasm/', base).href, standardFontDataUrl: new URL('pdfjs/standard_fonts/', base).href,
@@ -81,6 +436,7 @@ async function start(lib) {
   }
   note.remove();
   document.getElementById('bar').hidden = false;
+  tools({ doc, n, boxes, live, go, follow, current: () => current, firstView: fv });
   const size = () => { pages.style.width = zoom * 100 + '%'; };
   size();
 
@@ -111,6 +467,7 @@ async function start(lib) {
         box.append(link);
       }
       live.set(i, box.clientWidth);
+      box.dispatchEvent(new CustomEvent('drawn', { bubbles: true }));
       // keep only the pages around the one being read, so a long document does not fill the iPad's memory
       if (live.size > KEEP) {
         const far = [...live.keys()].sort((a, b) => Math.abs(b - current) - Math.abs(a - current))[0];
@@ -159,6 +516,7 @@ async function start(lib) {
     while (lo < hi) { const m = (lo + hi + 1) >> 1; if (boxes[m].offsetTop <= mid) lo = m; else hi = m - 1; }
     current = lo + 1;
     document.getElementById('where').textContent = current + ' / ' + n;
+    document.dispatchEvent(new CustomEvent('page', { detail: current }));
   }
   addEventListener('scroll', where, { passive: true });
   where();

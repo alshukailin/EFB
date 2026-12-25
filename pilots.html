@@ -602,7 +602,7 @@
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
-  var BUILD = { n: 29, v: '2.1', date: '25 December 2026' };
+  var BUILD = { n: 30, v: '3.0', date: '25 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -2126,6 +2126,20 @@
     if (g && g.fleet && !fleet) { fleet = g.fleet; fleetAt = g.at; applyFleet(); draw(); }
   }).catch(function () {}).then(checkFleet);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+  // The PDF viewer is a page of its own. After an app update its newest copy is fetched once, so the viewer matches the app at once.
+  (function () {
+    var K = '~efb-pdf-build', have = '';
+    try { have = localStorage.getItem(K); } catch (e) {}
+    if (have === String(BUILD.n) || navigator.onLine === false || !window.caches) return;
+    var at = new URL('pdf.html', location.href).href;
+    fetch(at + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) return;
+      return caches.keys().then(function (ks) {
+        var name = ks.filter(function (x) { return x.indexOf('html-viewer-') === 0; })[0];
+        return name && caches.open(name).then(function (c) { return c.put(at, r); }).then(function () { try { localStorage.setItem(K, String(BUILD.n)); } catch (e) {} });
+      });
+    }).catch(function () {});
+  })();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
 </script>
