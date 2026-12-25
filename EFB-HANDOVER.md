@@ -43,6 +43,7 @@ There is no server. Files a crew member adds stay on that iPad.
 **Library**
 - Add files, folders, ZIPs, photos and camera pictures.
 - Main folders (Programs and Documents by default) with Arrange Folders. A main folder holds folders, not files. The main folder is chosen when files are added.
+- Select mode has Rename (one item) and Move (one or more). The version and date in a file name are kept. A file that a program refers to by name can be neither renamed nor moved on its own.
 - Manage > Edit renames folders and added main folders (not Programs and Documents). A folder is not renamed when a program inside refers to it by name. A program made of an `index.html` keeps the name it had (`titles` in its record), so the fleet list still finds it.
 - Favourites, Recent, list or tile view, sorting, and select mode.
 - Versions, Change or Rev numbers and dates are read from file names.
@@ -141,6 +142,7 @@ Listed without a version: ACM PRE-DEPARTURE BRIEF (PDF), OPS RETURN (PDF).
 | 4.5 | 26 Dec | PDFs work on iPadOS 15; marks and bookmarks follow a new copy of a PDF; safer app updates; older-copy warning; files with no version compared by fingerprint |
 | 4.6 | 26 Dec | Adding files also asks for the main folder; an empty main folder has an Add Files button |
 | 4.7 | 26 Dec | Folder and ZIP ask for a name and main folder; + on every main folder; folders and main folders can be renamed |
+| 4.8 | 26 Dec | Single files and programs can be renamed and moved from select mode |
 
 ## 8. Condition and points to decide
 
