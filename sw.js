@@ -1,6 +1,6 @@
 // Serves the folders saved in HTML Viewer, and keeps the viewer working offline.
 // This file is required: upload it next to acm.html and pilots.html.
-const CACHE = 'html-viewer-6';
+const CACHE = 'html-viewer-7';
 // The PDF viewer page and the PDF.js library it uses. Saved when the app is installed, so PDFs open offline.
 const PDF = ["pdf.html", "pdfjs/iccs/CGATS001Compat-v2-micro.icc", "pdfjs/pdf.min.mjs", "pdfjs/pdf.worker.min.mjs", "pdfjs/standard_fonts/FoxitDingbats.pfb", "pdfjs/standard_fonts/FoxitFixed.pfb", "pdfjs/standard_fonts/FoxitFixedBold.pfb", "pdfjs/standard_fonts/FoxitFixedBoldItalic.pfb", "pdfjs/standard_fonts/FoxitFixedItalic.pfb", "pdfjs/standard_fonts/FoxitSerif.pfb", "pdfjs/standard_fonts/FoxitSerifBold.pfb", "pdfjs/standard_fonts/FoxitSerifBoldItalic.pfb", "pdfjs/standard_fonts/FoxitSerifItalic.pfb", "pdfjs/standard_fonts/FoxitSymbol.pfb", "pdfjs/standard_fonts/LiberationSans-Bold.ttf", "pdfjs/standard_fonts/LiberationSans-BoldItalic.ttf", "pdfjs/standard_fonts/LiberationSans-Italic.ttf", "pdfjs/standard_fonts/LiberationSans-Regular.ttf", "pdfjs/wasm/jbig2.wasm", "pdfjs/wasm/jbig2_nowasm_fallback.js", "pdfjs/wasm/openjpeg.wasm", "pdfjs/wasm/openjpeg_nowasm_fallback.js", "pdfjs/wasm/qcms_bg.wasm"];
 const SCOPE = self.registration.scope, PROGRAMS = SCOPE + 'p/';
@@ -191,10 +191,20 @@ function reply(f, req) {
   }
   return new Response(f.data, { headers });
 }
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(['acm.html', 'pilots.html', 'crest.png'].concat(PDF).map(u =>
-    c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
-});
+// Saves the files that are not in this version's cache yet, and says how many are still missing.
+async function fill(again) {
+  const c = await caches.open(CACHE), have = new Set((await c.keys()).map(r => r.url));
+  const got = await Promise.all(['acm.html', 'pilots.html', 'crest.png'].concat(PDF).map(u =>
+    have.has(new URL(u, SCOPE).href) && !(again && u.endsWith('.html')) ? true : c.add(new Request(u, { cache: 'reload' })).then(() => true, () => false)));
+  return got.filter(x => !x).length;
+}
+self.addEventListener('install', e => e.waitUntil((async () => {
+  const missing = await fill(true), old = (await caches.keys()).some(k => k.startsWith('html-viewer-') && k !== CACHE);
+  // On a weak connection an update that did not arrive complete is refused: the version already on the iPad keeps working
+  // offline, and the rest is fetched at the next launch. A first installation goes on, and is completed at the next launch.
+  if (missing && old) throw new Error(missing + ' files are missing');
+  await self.skipWaiting();
+})()));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('html-viewer-') && k !== CACHE) await caches.delete(k);
   await self.clients.claim();
@@ -221,6 +231,7 @@ self.addEventListener('fetch', e => {
   if (!page && !/^[^/]+\.png$/.test(name) && !name.startsWith('pdfjs/')) return;
   // The app itself, the crest and the icons: the saved copy is used at once, so the app opens straight away
   // with a weak connection or none. A newer copy is fetched behind it and used from the next launch.
+  if (page && name !== 'pdf.html') e.waitUntil(fill().catch(() => {}));
   const update = fetch(bare, { cache: 'no-cache' }).then(r =>
     r.ok ? caches.open(CACHE).then(c => c.put(bare, r.clone())).then(() => r) : r);
   e.respondWith(caches.match(bare).then(m => {
