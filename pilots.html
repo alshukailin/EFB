@@ -601,7 +601,8 @@
   var $ = function (x) { return document.getElementById(x); };
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
-  var BUILD = { n: 27, date: '25 December 2026' };
+  // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
+  var BUILD = { n: 28, v: '2.0', date: '25 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -1851,7 +1852,7 @@
         prefs.ui[b.dataset.k] = on; applyUi(true); draw(); checkRemind();
       };
     });
-    $('about').textContent = 'App version ' + BUILD.n + ' \u00B7 ' + BUILD.date;
+    $('about').textContent = 'App version ' + BUILD.v + ' \u00B7 ' + BUILD.date;
   }
   // A reminder when the library has gone 30 days without a backup
   var later = false;
@@ -2095,7 +2096,7 @@
   addEventListener('orientationchange', refitSoon);
   $('pane').addEventListener('scroll', remember, { passive: true });
   addEventListener('scroll', remember, { passive: true });
-  $('ver').textContent = 'App version ' + BUILD.n + ' \u00B7 ' + BUILD.date;
+  $('ver').textContent = 'App version ' + BUILD.v + ' \u00B7 ' + BUILD.date;
 
   $('library').hidden = false;
   render().catch(fail);
