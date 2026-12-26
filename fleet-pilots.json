@@ -315,7 +315,7 @@
    "date": "27 DEC 26",
    "when": 1798329600000,
    "required": true,
-   "both": true,
+   "both": false,
    "notes": [
     "• Swipe left or right to move between the checklists",
     "• Follows the EFB theme color",
