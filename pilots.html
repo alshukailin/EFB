@@ -132,10 +132,13 @@
   /* side by side: the sidebar stays put and only the list on the right scrolls */
   @media (min-width: 700px) {
     /* pinned to the edges of the screen instead of measured from its height, which iPadOS can report wrongly after switching apps */
-    #library { position:fixed; top:0; right:0; bottom:0; left:0; overflow:hidden; }
-    #side { height:100%; min-height:0; }
+    /* iPadOS 26 can also measure the screen short by the height of the clock bar; that much, and no more, is added back */
+    #library { position:fixed; top:0; right:0; left:0; height:100%; height:max(100%, min(100vh, calc(100% + env(safe-area-inset-top)))); padding-top:env(safe-area-inset-top); overflow:hidden; }
+    /* the app starts below the clock bar: a plain strip in the page's own colour, so iPadOS 26 has nothing to blur and picks a clock colour that can be read */
+    #library::before { content:""; position:absolute; top:0; left:0; right:0; height:env(safe-area-inset-top); background:var(--bg); }
+    #side { height:100%; min-height:0; padding-top:28px; }
     #folders { min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
-    #pane { height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+    #pane { height:100%; padding-top:28px; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
   }
   @media (max-width: 699px) {
     #side { max-width:none; border-right:0; border-bottom:4px solid var(--gold); }
@@ -350,6 +353,7 @@
   html[data-theme="dusk"] { --bg:#0a1428; --surface:#101d3a; --glass:rgba(8,16,36,.58); --ink:#fff; --muted:#d5cdbd; --line:rgba(226,184,92,.45); --title:#fff; --gold:#e2b85c; --goldl:rgba(226,184,92,.16); --chip:#f0d594; --bad:#ff8a7a; --focus:#8db4ff;
     --cgt:#86d98b; --cgb:rgba(134,217,139,.12); --cyt:#ffe06e; --cyb:rgba(255,224,110,.14); --crt:#ff8a78; --crb:rgba(255,107,87,.2); }
   [data-theme="dusk"] #library { background:linear-gradient(180deg, #081226 0%, #0f2244 46%, #22335a 74%, #4a4860 89%, #9c8350 97%, #d4b268 100%); }
+  [data-theme="dusk"] #library::before { background:#000; }
   [data-theme="dusk"] #side { background:linear-gradient(180deg, rgba(6,12,28,.93), rgba(12,26,54,.88) 60%, rgba(36,40,68,.8)); border-right:1px solid var(--gold); box-shadow:6px 0 28px rgba(226,184,92,.16); }
   [data-theme="dusk"] .org, [data-theme="dusk"] .kick, [data-theme="dusk"] .flabel { font-weight:500; letter-spacing:.3em; }
   [data-theme="dusk"] h1 { font-weight:300; letter-spacing:.26em; }
@@ -651,7 +655,7 @@
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
-  var BUILD = { n: 39, v: '4.8', date: '26 December 2026' };
+  var BUILD = { n: 40, v: '4.9', date: '27 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
