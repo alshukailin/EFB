@@ -143,6 +143,7 @@ Listed without a version: ACM PRE-DEPARTURE BRIEF (PDF), OPS RETURN (PDF).
 | 4.6 | 26 Dec | Adding files also asks for the main folder; an empty main folder has an Add Files button |
 | 4.7 | 26 Dec | Folder and ZIP ask for a name and main folder; + on every main folder; folders and main folders can be renamed |
 | 4.8 | 26 Dec | Items can be moved from select mode; + buttons and folder renaming removed again; Manage lists fit their words |
+| 4.9 | 27 Dec | iPadOS 26: plain colour behind the clock, nothing scrolls under it; the screen is filled to the bottom |
 
 ## 8. Condition and points to decide
 
