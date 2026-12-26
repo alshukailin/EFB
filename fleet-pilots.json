@@ -1,6 +1,6 @@
 {
  "app": "pilots",
- "made": 1798319165914,
+ "made": 1798320078048,
  "items": [
   {
    "name": "Fanfold Checklist",
@@ -310,13 +310,14 @@
    "name": "ORF130J-1CL-1-1 Pilot Fanfold Checklist",
    "kind": "html",
    "folder": "Pilot Fanfold Checklist",
-   "ver": "1.2",
+   "ver": "1.3",
    "vk": "",
    "date": "27 DEC 26",
    "when": 1798329600000,
    "required": true,
    "both": true,
    "notes": [
+    "• Swipe left or right to move between the checklists",
     "• Follows the EFB theme color",
     "• Title sits below the iPad's top bar",
     "• More space between the check circles and the words",
