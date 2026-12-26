@@ -131,9 +131,11 @@
   #empty, #none, .hint { color:var(--muted); margin:16px 0 0; }
   /* side by side: the sidebar stays put and only the list on the right scrolls */
   @media (min-width: 700px) {
-    /* pinned to the edges of the screen instead of measured from its height, which iPadOS can report wrongly after switching apps */
-    /* iPadOS 26 can also measure the screen short by the height of the clock bar; that much, and no more, is added back */
-    #library { position:fixed; top:0; right:0; left:0; height:100%; height:max(100%, min(100vh, calc(100% + env(safe-area-inset-top)))); padding-top:env(safe-area-inset-top); overflow:hidden; }
+    /* iPadOS 26 can report a home screen app short by the height of the clock bar, and it does not paint anything position:fixed
+       below that line. So the page itself is made that much taller (100vh is the true height there; elsewhere nothing is added)
+       and the library lies in the page instead of being pinned to the screen. */
+    html { height:max(100%, min(100vh, calc(100% + env(safe-area-inset-top)))); }
+    #library { position:relative; height:100%; min-height:0; padding-top:env(safe-area-inset-top); overflow:hidden; }
     /* the app starts below the clock bar: a plain strip in the page's own colour, so iPadOS 26 has nothing to blur and picks a clock colour that can be read */
     #library::before { content:""; position:absolute; top:0; left:0; right:0; height:env(safe-area-inset-top); background:var(--bg); }
     #side { height:100%; min-height:0; padding-top:28px; }
@@ -655,7 +657,7 @@
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
-  var BUILD = { n: 40, v: '4.9', date: '27 December 2026' };
+  var BUILD = { n: 41, v: '5.0', date: '27 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -675,6 +677,10 @@
   function day(t) { var d = new Date(t); return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
   // On a wide screen only the list scrolls; on a narrow one the whole page does.
   function wide() { return matchMedia('(min-width: 700px)').matches; }
+  // side by side only the list scrolls; if iPadOS moves the page itself, it goes back, except while the keyboard is up
+  function hold() { if (wide() && window.pageYOffset && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) window.scrollTo(0, 0); }
+  window.addEventListener('scroll', hold);
+  document.addEventListener('focusout', function () { setTimeout(hold, 300); });
   function getTop() { return wide() ? $('pane').scrollTop : document.scrollingElement.scrollTop; }
   function setTop(y) { if (wide()) $('pane').scrollTop = y; else document.scrollingElement.scrollTop = y; }
   // The folder and place you were at are remembered, so the app reopens where you left it.
@@ -2502,8 +2508,8 @@
     });
     $('fleetNote').textContent = 'Fleet list of ' + day(fleet.made) + (fleetAt ? ', checked ' + (day(fleetAt) === day(Date.now()) ? 'today' : day(fleetAt)) : '') + '.';
   }
-  // Each app has its own list. The Checklist program is the one that both apps carry: anything in a folder or with a
-  // name containing "checklist" is marked as shared when it is published, and the other app takes it from this app's list.
+  // Each app has its own list. The Checklist program is the one that both apps carry: the folder "Checklist" and
+  // the folder of a "Checklist Viewer" are marked as shared when published (not the Pilot Fanfold Checklist), and the other app takes it from this app's list.
   var OTHER = APP === 'acm' ? 'pilots' : 'acm';
   function checkFleet() {
     if (navigator.onLine === false) return Promise.resolve();
@@ -2560,7 +2566,7 @@
   function publish() {
     var seen = {};
     var shared = {};
-    progs.forEach(function (p) { if (!p.pdf && !p.pic && !p.saved && /checklist/i.test(p.group + ' ' + p.name)) shared[p.group] = 1; });
+    progs.forEach(function (p) { if (!p.pdf && !p.pic && !p.saved && (same(p.group.trim(), 'Checklist') || /checklist viewer/i.test(p.name))) shared[p.group] = 1; });
     pubItems = progs.filter(listed).sort(function (a, b) { return a.group.localeCompare(b.group) || a.name.localeCompare(b.name); }).filter(function (p) {
       var k = (p.pdf ? 'pdf:' : '') + p.name.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true;
     }).map(function (p) {
