@@ -657,7 +657,7 @@
   var APP = 'acm', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
-  var BUILD = { n: 42, v: '5.1', date: '27 December 2026' };
+  var BUILD = { n: 43, v: '5.2', date: '27 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -2392,6 +2392,19 @@
     return 0;
   }
   function listed(p) { return !p.saved && !p.pic && !!p.path; } // programs and PDFs; not pictures or saved forms
+  // A document that is missing by name may be here under a longer or shorter name, like "GOM" and "GOM Chapter (final)".
+  // It is only pointed out, never taken as the same: a similar name can be another document.
+  function wordsOf(n) { return n.normalize('NFC').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean); }
+  function similarTo(it) {
+    var a = wordsOf(it.name), best = null, least = 4;
+    progs.forEach(function (p) {
+      if (!listed(p) || p.fleet || !!p.pdf !== (it.kind === 'pdf')) return;
+      var b = wordsOf(p.name), s = a.length < b.length ? a : b, l = s === a ? b.slice() : a.slice(), more = l.length - s.length;
+      if (s.length < 2 || more >= least) return;
+      if (s.every(function (w) { var i = l.indexOf(w); if (i >= 0) l.splice(i, 1); return i >= 0; })) { best = p; least = more; }
+    });
+    return best;
+  }
   function applyFleet() {
     fleetMissing = [];
     var want = [];
@@ -2476,7 +2489,7 @@
       else { td.append(el('b', '', v || d)); if (v && d) td.append(el('small', '', d)); }
       return td;
     };
-    var when = function (it) { if (!it.when) return it.date || ''; var d = new Date(it.when); return shortDate(d.getUTCDate(), d.getUTCMonth(), d.getUTCFullYear()); };
+    var when = function (it) { if (!it.when || /^[A-Z]{3} \d\d$/.test(it.date || '')) return it.date || ''; var d = new Date(it.when); return shortDate(d.getUTCDate(), d.getUTCMonth(), d.getUTCFullYear()); };
     var rows = [], rank = { req: 0, old: 1, miss: 2, ok: 3 };
     // the same program kept in two folders, at the same version, is one row that names both folders
     progs.forEach(function (p) {
@@ -2487,7 +2500,7 @@
       else rows.push({ name: name, vk: p.vk, mine: [p.ver, p.date], it: p.fleet.item, st: p.fleet.state, where: [p.group] });
     });
     var often = {}; rows.forEach(function (x) { often[x.name] = (often[x.name] || 0) + 1; });
-    fleetMissing.forEach(function (it) { rows.push({ name: it.name + (it.kind === 'pdf' ? ' (PDF)' : ''), mine: ['', ''], it: it, st: 'miss' }); });
+    fleetMissing.forEach(function (it) { rows.push({ name: it.name + (it.kind === 'pdf' ? ' (PDF)' : ''), mine: ['', ''], it: it, st: 'miss', like: similarTo(it) }); });
     rows.sort(function (a, b) { return rank[a.st] - rank[b.st] || a.name.localeCompare(b.name); });
     var pill = { req: ['rq', 'Required'], old: ['old', 'Update'], miss: ['miss', 'Missing'], ok: ['okk', '\u2713 Up to date'] };
     rows.forEach(function (r) {
@@ -2496,6 +2509,7 @@
       var pn = el('td', 'pn', r.name);
       // folders are named only where it helps: a merged row, or two copies at different versions
       if (r.where && (r.where.length > 1 || often[r.name] > 1)) pn.append(el('small', '', 'In ' + r.where.join(' and ')));
+      if (r.like) pn.append(el('small', 'like', 'Similar name on this iPad: ' + r.like.name + ([verText(r.like.vk, r.like.ver), r.like.date].filter(Boolean).join(', ').replace(/^(.+)$/, ' ($1)')) + ', in ' + r.like.group));
       var lab = function (k, v) { return v && k ? k + ' ' + v : v; };
       tr.append(pn, cell(lab(r.vk, r.mine[0]), r.mine[1]), cell(lab(r.it.vk, r.it.ver), when(r.it)), st);
       t.append(tr);
