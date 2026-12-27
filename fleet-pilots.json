@@ -1,6 +1,6 @@
 {
  "app": "pilots",
- "made": 1798371232941,
+ "made": 1798406953692,
  "items": [
   {
    "name": "Fanfold Checklist",
@@ -171,43 +171,60 @@
    "notes": []
   },
   {
-   "name": "Izz Airstrip",
-   "sum": "8b6c4d07cc9224af555e64b2b78c7919b31db57cd7c69cb59bd23a77481e1add",
+   "name": "C-130J Airstrip Survey Form SOP (DRAFT)",
+   "kind": "pdf",
+   "folder": "Airstrips",
+   "ver": "1",
+   "vk": "Rev",
+   "date": "JAN 27",
+   "when": 1798761600000,
+   "required": false,
+   "both": false,
+   "notes": [
+    "Draft"
+   ]
+  },
+  {
+   "name": "Izz Survey Form",
    "kind": "pdf",
    "folder": "Airstrips",
    "ver": "",
    "vk": "",
-   "date": "",
-   "when": 0,
+   "date": "28 DEC 26",
+   "when": 1798416000000,
    "required": false,
    "both": false,
-   "notes": []
+   "notes": [
+    "Draft"
+   ]
   },
   {
    "name": "RFO Strips Information",
-   "sum": "0095bed8bdc278718aed64f7c6cf25fa222c38c2e01f841467e88658d23f28f5",
    "kind": "pdf",
    "folder": "Airstrips",
-   "ver": "",
-   "vk": "",
-   "date": "",
-   "when": 0,
+   "ver": "1",
+   "vk": "Rev",
+   "date": "DEC 26",
+   "when": 1796083200000,
    "required": false,
    "both": false,
-   "notes": []
+   "notes": [
+    "Draft"
+   ]
   },
   {
-   "name": "Sohar Airstrip",
-   "sum": "82ad18876dbae88c78f3a9e005ca2b5ce91ea516952d978798d715deef9ae07a",
+   "name": "Sohar Survey Form",
    "kind": "pdf",
    "folder": "Airstrips",
    "ver": "",
    "vk": "",
-   "date": "",
-   "when": 0,
+   "date": "28 DEC 26",
+   "when": 1798416000000,
    "required": false,
    "both": false,
-   "notes": []
+   "notes": [
+    "Draft"
+   ]
   },
   {
    "name": "Cabin Pressurization Calculator",
