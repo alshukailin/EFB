@@ -1,6 +1,6 @@
 {
  "app": "acm",
- "made": 1798203799896,
+ "made": 1798369370441,
  "items": [
   {
    "name": "ACM Pre and Post Flight Brief Form 055",
@@ -39,23 +39,33 @@
    "name": "ORF130J-1CL-1 Checklist Viewer",
    "kind": "html",
    "folder": "Checklist",
-   "ver": "1.0",
-   "date": "17 DEC 26",
-   "when": 1797465600000,
-   "required": false,
+   "ver": "1.1",
+   "vk": "",
+   "date": "27 DEC 26",
+   "when": 1798329600000,
+   "required": true,
    "both": true,
-   "notes": []
+   "notes": [
+    "• One box around each message.",
+    "• Dashed edge and a tag when a message continues on another page. Tap to go there.",
+    "• Red for Special Alerts and Warnings, yellow for Cautions, and gray highlight with a yellow box for the rest.",
+    "• Same colors for MFCD messages.",
+    "• Missing CNI alert added: SP x MCx FAIL."
+   ]
   },
   {
    "name": "ORF130J-1CL-1 User Guide",
    "kind": "pdf",
    "folder": "Checklist",
-   "ver": "1.0",
-   "date": "23 DEC 26",
-   "when": 1797984000000,
-   "required": false,
+   "ver": "1.1",
+   "vk": "",
+   "date": "27 DEC 26",
+   "when": 1798329600000,
+   "required": true,
    "both": true,
-   "notes": []
+   "notes": [
+    "User Guide is updated for the Checklist Viewer v1.1"
+   ]
   },
   {
    "name": "Flight Message",

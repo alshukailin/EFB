@@ -83,7 +83,7 @@ There is no server. Files a crew member adds stay on that iPad.
 3. Tap Copy list or Save as file.
 4. Give the result to Claude in a chat, to be saved as `fleet-pilots.json` or `fleet-acm.json` on `main`.
 
-Step 4 used a chat, so a new chat now has to take over that role. A new version of a program starts with no Required mark and no notes. The Checklist program and its folder are shared by both editions.
+Step 4 used a chat, so a new chat now has to take over that role. A new version of a program starts with no Required mark and no notes. The Checklist program and its folder are shared by both editions. Each app trusts its own list first, so when one list gets a new Checklist version, copy those entries into the other list too.
 
 A file with no version or date in its name is published with a fingerprint (`sum`), so a different copy shows as Update. This starts for each edition once its list has been published from version 4.5 or later.
 
@@ -114,8 +114,8 @@ Listed without a version: OPC FORM 004 (PDF), RBG Form (PDF), OPS720 SOP, ORF130
 |---|---|---|
 | ACM Pre and Post Flight Brief Form 055 | 1.0 | 22 DEC 26 |
 | ACM OPC Form 710 | 1.0 | 21 DEC 26 |
-| ORF130J-1CL-1 Checklist Viewer (shared) | 1.0 | 17 DEC 26 |
-| ORF130J-1CL-1 User Guide, PDF (shared) | 1.0 | 23 DEC 26 |
+| ORF130J-1CL-1 Checklist Viewer (shared, Required) | 1.1 | 27 DEC 26 |
+| ORF130J-1CL-1 User Guide, PDF (shared, Required) | 1.1 | 27 DEC 26 |
 | Flight Message | 1.0 | 21 DEC 26 |
 | Fuel Manager | 1.4.2 | 13 DEC 26 |
 | Operations Return Form 012 | 1.0 | 21 DEC 26 |
