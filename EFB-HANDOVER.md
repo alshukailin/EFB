@@ -149,6 +149,7 @@ Listed without a version: ACM PRE-DEPARTURE BRIEF (PDF), OPS RETURN (PDF).
 | 4.9 | 27 Dec | The app starts below the iPad's clock bar (plain strip, for the iPadOS 26 blur); the screen is filled to the bottom |
 | 5.0 | 27 Dec | The page lies in the document instead of being pinned, so iPadOS 26 paints it to the bottom; the Pilot Fanfold Checklist is no longer shared with the ACM app |
 | 5.1 | 27 Dec | For the shared Checklist, the newer entry of the two fleet lists counts in both apps |
+| 5.2 | 27 Dec | A Missing row names a similar document on the iPad; month-only dates in the Latest column |
 
 ## 8. Condition and points to decide
 
