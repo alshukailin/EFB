@@ -83,7 +83,7 @@ There is no server. Files a crew member adds stay on that iPad.
 3. Tap Copy list or Save as file.
 4. Give the result to Claude in a chat, to be saved as `fleet-pilots.json` or `fleet-acm.json` on `main`.
 
-Step 4 used a chat, so a new chat now has to take over that role. A new version of a program starts with no Required mark and no notes. The Checklist program and its folder are shared by both editions. Each app trusts its own list first, so when one list gets a new Checklist version, copy those entries into the other list too.
+Step 4 used a chat, so a new chat now has to take over that role. A new version of a program starts with no Required mark and no notes. The Checklist program and its folder are shared by both editions. From app version 5.1 the newer entry counts in both apps (for the same version, the list published last), so publishing it in one list is enough. To take a Checklist version back, change it in both lists.
 
 A file with no version or date in its name is published with a fingerprint (`sum`), so a different copy shows as Update. This starts for each edition once its list has been published from version 4.5 or later.
 
@@ -148,6 +148,7 @@ Listed without a version: ACM PRE-DEPARTURE BRIEF (PDF), OPS RETURN (PDF).
 | 4.8 | 26 Dec | Items can be moved from select mode; + buttons and folder renaming removed again; Manage lists fit their words |
 | 4.9 | 27 Dec | The app starts below the iPad's clock bar (plain strip, for the iPadOS 26 blur); the screen is filled to the bottom |
 | 5.0 | 27 Dec | The page lies in the document instead of being pinned, so iPadOS 26 paints it to the bottom; the Pilot Fanfold Checklist is no longer shared with the ACM app |
+| 5.1 | 27 Dec | For the shared Checklist, the newer entry of the two fleet lists counts in both apps |
 
 ## 8. Condition and points to decide
 

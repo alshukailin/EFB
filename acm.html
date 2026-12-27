@@ -657,7 +657,7 @@
   var APP = 'acm', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
-  var BUILD = { n: 41, v: '5.0', date: '27 December 2026' };
+  var BUILD = { n: 42, v: '5.1', date: '27 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -2511,6 +2511,12 @@
   // Each app has its own list. The Checklist program is the one that both apps carry: the folder "Checklist" and
   // the folder of a "Checklist Viewer" are marked as shared when published (not the Pilot Fanfold Checklist), and the other app takes it from this app's list.
   var OTHER = APP === 'acm' ? 'pilots' : 'acm';
+  // A shared program is in both lists: the higher version counts (or the later date), and for the same release the list published last.
+  function newerItem(a, b, last) {
+    var c = a.ver && b.ver && (a.vk || '') === (b.vk || '') ? cmpVer(a.ver, b.ver) : 0;
+    c = c || (a.when && b.when ? a.when - b.when : 0);
+    return c ? c > 0 : last;
+  }
   function checkFleet() {
     if (navigator.onLine === false) return Promise.resolve();
     var get = function (app) {
@@ -2522,7 +2528,10 @@
       if (!own) return; // without this app's own list the one already kept stays, so no Required alert is lost
       var items = own.items.slice();
       (other || fleet || { items: [] }).items.forEach(function (it) {
-        if (it.both && !items.some(function (x) { return x.kind === it.kind && same(x.name, it.name); })) items.push(it);
+        if (!it.both) return;
+        var at = -1; items.forEach(function (x, i) { if (x.kind === it.kind && same(x.name, it.name)) at = i; });
+        if (at < 0) items.push(it);
+        else if (items[at].both && newerItem(it, items[at], !!other && (other.made || 0) > (own.made || 0))) items[at] = it;
       });
       if (!items.length) return;
       fleet = { made: Math.max(own.made || 0, other ? other.made || 0 : 0), items: items }; fleetAt = Date.now();
