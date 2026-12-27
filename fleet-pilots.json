@@ -1,6 +1,6 @@
 {
  "app": "pilots",
- "made": 1798369370441,
+ "made": 1798371232941,
  "items": [
   {
    "name": "Fanfold Checklist",
@@ -232,11 +232,11 @@
    "required": true,
    "both": true,
    "notes": [
-    "• One box around each message.",
-    "• Dashed edge and a tag when a message continues on another page. Tap to go there.",
-    "• Red for Special Alerts and Warnings, yellow for Cautions, and gray highlight with a yellow box for the rest.",
-    "• Same colors for MFCD messages.",
-    "• Missing CNI alert added: SP x MCx FAIL."
+    "One box per message",
+    "Tag shows next page",
+    "Colors by message type",
+    "MFCD colors added",
+    "SP x MCx FAIL added"
    ]
   },
   {
