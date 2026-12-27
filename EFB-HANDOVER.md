@@ -94,14 +94,17 @@ A file with no version or date in its name is published with a fingerprint (`sum
 | Program | Version | Date |
 |---|---|---|
 | Cabin Pressurization Calculator | 1.0 | 17 DEC 26 |
-| ORF130J-1CL-1 Checklist Viewer (shared) | 1.0 | 17 DEC 26 |
-| ORF130J-1CL-1 User Guide, PDF (shared) | 1.0 | 23 DEC 26 |
+| ORF130J-1CL-1 Checklist Viewer (shared, Required) | 1.1 | 27 DEC 26 |
+| ORF130J-1CL-1 User Guide, PDF (shared, Required) | 1.1 | 27 DEC 26 |
+| ORF130J-1CL-1-1 Pilot Fanfold Checklist (Required, pilots only) | 1.3 | 27 DEC 26 |
 | NavLog Editor | 4.12 | 14 DEC 26 |
 | OPC Form 004 | 1.0 | 18 DEC 26 |
 | Overseas Flights Log | 1.0 | 22 DEC 26 |
 | PIC Planning Requirements | 1.0 | 22 DEC 26 |
 | Route Briefing Guide (Required) | 1.4 | 24 DEC 26 |
 | SIM Training Profiles | 1.1 | 24 DEC 26 |
+
+The report forms, manuals, airstrips and Royal Flight documents are listed too; see `fleet-pilots.json`.
 
 Listed without a version: OPC FORM 004 (PDF), RBG Form (PDF), OPS720 SOP, ORF130J-1CL-1 Viewer.
 
