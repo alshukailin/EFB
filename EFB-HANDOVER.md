@@ -33,7 +33,7 @@ There is no server. Files a crew member adds stay on that iPad.
 1. Make every app change in both `acm.html` and `pilots.html`.
 2. For each release, update `BUILD` in both pages: `n` goes up by 1 every time, or iPads will not offer the update. `v` is the version the crew see: a point for a small fix (4.3 to 4.4), a new number for a big change (5.0). Update `date` too.
 3. Never change the crew's program or PDF files. Saved programs are stored as they are; the extra script is added only when they are opened.
-4. If a file needed offline is added, add it to the list in `sw.js`. `CACHE` is currently `html-viewer-7`.
+4. If a file needed offline is added, add it to the list in `sw.js`. `CACHE` is currently `html-viewer-8`.
 5. Do not rename the database `html-viewer-library` or the `efb:` and `~efb` storage names. Data already on the iPads depends on them.
 6. iPadOS 15 is the oldest version in the fleet, so the app and its PDF viewer must work on it. PDF.js files straight from Mozilla do not: run `tools/pdfjs-ipados15/build.js` on them first.
 7. Dates on screen are short: `18 DEC 26`.
@@ -150,6 +150,7 @@ Listed without a version: ACM PRE-DEPARTURE BRIEF (PDF), OPS RETURN (PDF).
 | 5.0 | 27 Dec | The page lies in the document instead of being pinned, so iPadOS 26 paints it to the bottom; the Pilot Fanfold Checklist is no longer shared with the ACM app |
 | 5.1 | 27 Dec | For the shared Checklist, the newer entry of the two fleet lists counts in both apps |
 | 5.2 | 27 Dec | A Missing row names a similar document on the iPad; month-only dates in the Latest column |
+| 5.3 | 27 Dec | PDF search: words in hidden text are left out, boxes sit on the word, closing clears it, recent searches |
 
 ## 8. Condition and points to decide
 
