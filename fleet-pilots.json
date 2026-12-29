@@ -1,6 +1,6 @@
 {
  "app": "pilots",
- "made": 1798406953692,
+ "made": 1798537653811,
  "items": [
   {
    "name": "Fanfold Checklist",
@@ -565,14 +565,15 @@
    "name": "SIM Training Profiles",
    "kind": "html",
    "folder": "SIM Profiles",
-   "ver": "1.1",
+   "ver": "1.2",
    "vk": "",
-   "date": "24 DEC 26",
-   "when": 1798070400000,
-   "required": false,
+   "date": "28 DEC 26",
+   "when": 1798416000000,
+   "required": true,
    "both": false,
    "notes": [
-    "The update includes bug fixes"
+    "Brief and debrief notes sit above the keyboard now.",
+    "General notes added."
    ]
   }
  ]
