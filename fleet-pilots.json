@@ -1,6 +1,6 @@
 {
  "app": "pilots",
- "made": 1798537653811,
+ "made": 1798557836868,
  "items": [
   {
    "name": "Fanfold Checklist",
@@ -342,11 +342,11 @@
    "required": true,
    "both": false,
    "notes": [
-    "• Swipe left or right to move between the checklists",
-    "• Follows the EFB theme color",
-    "• Title sits below the iPad's top bar",
-    "• More space between the check circles and the words",
-    "• Thick black border around each checklist"
+    "Swipe left or right to move between the checklists",
+    "Follows the EFB theme color",
+    "Title sits below the iPad's top bar",
+    "More space between the check circles and the words",
+    "Thick black border around each checklist"
    ]
   },
   {
@@ -414,16 +414,20 @@
    "name": "Route Briefing Guide",
    "kind": "html",
    "folder": "Route Briefing Guide",
-   "ver": "1.4",
+   "ver": "1.5",
    "vk": "",
-   "date": "24 DEC 26",
-   "when": 1798070400000,
+   "date": "29 DEC 26",
+   "when": 1798502400000,
    "required": true,
    "both": false,
    "notes": [
-    "Navigation Data Alert added",
-    "Airports Editor added",
-    "Data updated to AIRAC 2613"
+    "Speeds corrected",
+    "FPA corrected",
+    "Ceilings corrected, 100 ft steps",
+    "V1 entry added",
+    "V1 alerts added",
+    "TOW note reworded",
+    "Data: AIRAC 2613"
    ]
   },
   {
