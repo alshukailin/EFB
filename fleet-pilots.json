@@ -1,6 +1,6 @@
 {
  "app": "pilots",
- "made": 1798558357175,
+ "made": 1798621004883,
  "items": [
   {
    "name": "Fanfold Checklist",
@@ -569,15 +569,17 @@
    "name": "SIM Training Profiles",
    "kind": "html",
    "folder": "SIM Profiles",
-   "ver": "1.2",
+   "ver": "1.3",
    "vk": "",
-   "date": "28 DEC 26",
-   "when": 1798416000000,
+   "date": "30 DEC 26",
+   "when": 1798588800000,
    "required": true,
    "both": false,
    "notes": [
-    "Brief and debrief notes sit above the keyboard now.",
-    "General notes added."
+    "Back Up and Restore are now separate buttons",
+    "Restore opens empty, choose your file then tap Restore",
+    "Notes stay above the keyboard while typing",
+    "General Notes added to Brief and Debrief"
    ]
   }
  ]
