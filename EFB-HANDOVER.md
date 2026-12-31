@@ -33,7 +33,7 @@ There is no server. Files a crew member adds stay on that iPad.
 1. Make every app change in both `acm.html` and `pilots.html`.
 2. For each release, update `BUILD` in both pages: `n` goes up by 1 every time, or iPads will not offer the update. `v` is the version the crew see: a point for a small fix (4.3 to 4.4), a new number for a big change (5.0). Update `date` too.
 3. Never change the crew's program or PDF files. Saved programs are stored as they are; the extra script is added only when they are opened.
-4. If a file needed offline is added, add it to the list in `sw.js`. `CACHE` is currently `html-viewer-8`.
+4. If a file needed offline is added, add it to the list in `sw.js`. `CACHE` is currently `html-viewer-9`.
 5. Do not rename the database `html-viewer-library` or the `efb:` and `~efb` storage names. Data already on the iPads depends on them.
 6. iPadOS 15 is the oldest version in the fleet, so the app and its PDF viewer must work on it. PDF.js files straight from Mozilla do not: run `tools/pdfjs-ipados15/build.js` on them first.
 7. Dates on screen are short: `18 DEC 26`.
@@ -151,6 +151,14 @@ Listed without a version: ACM PRE-DEPARTURE BRIEF (PDF), OPS RETURN (PDF).
 | 5.1 | 27 Dec | For the shared Checklist, the newer entry of the two fleet lists counts in both apps |
 | 5.2 | 27 Dec | A Missing row names a similar document on the iPad; month-only dates in the Latest column |
 | 5.3 | 27 Dec | PDF search: words in hidden text are left out, boxes sit on the word, closing clears it, recent searches |
+| 5.4 | 31 Dec | Pilots app: Task Pack (documents of one task as large buttons) and tabs that keep them open while reading. Both apps: large icons show the first page of a PDF and the picture itself |
+
+### Task Pack and tabs (5.4)
+
+- Only in the pilots' app for now: `HASPACK` in the page. The usual four are in `START`, by the same names as in the fleet list.
+- The pack is kept in `prefs.pack` (`name`, `items`), so it is part of a backup. Items are found by name and kind.
+- Open tabs are iframes that stay in `#frame`. At most 3 PDFs or pictures and about 6 programs stay open; a checklist is never closed to save memory. A PDF that waits gives back its drawn pages (`efbShow` message to `pdf.html`).
+- First-page pictures are kept in `files` under `~thumb/<app>/`. They are not part of a backup and are made again when missing.
 
 ## 8. Condition and points to decide
 
