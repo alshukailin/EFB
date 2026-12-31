@@ -742,7 +742,7 @@
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
-  var BUILD = { n: 45, v: '5.4', date: '31 December 2026' };
+  var BUILD = { n: 46, v: '5.5', date: '31 December 2026' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -758,7 +758,6 @@
   var cur = null, curOpen = false; // this crew member's currency card, and whether it is shown on the right
   var prefs = fresh(), selecting = false, picked = {}, visible = [], canOrder = false, first = true, busy = false;
   var FAV = '\u2605', REC = '\u25F7', PACK = '\u25A4'; // the Favourites, Recent and Task Pack rows in the sidebar
-  var HASPACK = APP === 'pilots'; // the ACM app gets its task pack when its usual documents are chosen
   function same(a, b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); }
   function day(t) { var d = new Date(t); return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
   // On a wide screen only the list scrolls; on a narrow one the whole page does.
@@ -856,9 +855,9 @@
       cur = (got[3] && got[3].cur) || null;
       order = (got[1] && got[1].order) || {};
       prefs = Object.assign(fresh(), got[2] && got[2].prefs);
-      if (first && HASPACK && !prefs.packOn) { prefs.packOn = 1; if (prefs.ui && prefs.ui.start === 'last') prefs.ui.start = 'pack'; savePrefs(); } // once: the app now opens on the pack
+      if (first && !prefs.packOn) { prefs.packOn = 1; if (prefs.ui && prefs.ui.start === 'last') prefs.ui.start = 'pack'; savePrefs(); } // once: the app now opens on the pack
       var start = ui().start;
-      if (first) sel = start === 'pack' && HASPACK ? PACK : start === 'fav' ? FAV : start === 'all' || !prefs.last || prefs.last.sel == null ? null : prefs.last.sel;
+      if (first) sel = start === 'pack' ? PACK : start === 'fav' ? FAV : start === 'all' || !prefs.last || prefs.last.sel == null ? null : prefs.last.sel;
       all = pages.filter(function (p) { return !p.app || p.app === APP; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
       ready = null;
       // Folders saved by an earlier version get their PDF list filled in here, once.
@@ -1005,10 +1004,10 @@
     var groups = {};
     var focus = ui().focus, pool = focus ? progs.filter(isFav) : progs; // Focus View leaves only the favourites
     pool.forEach(function (p) { groups[p.group] = (groups[p.group] || 0) + (p.saved ? 0 : 1); }); // saved forms do not count as items of the folder
-    if (sel && sel !== FAV && sel !== REC && !(sel === PACK && HASPACK) && !(sel in groups)) sel = null;
+    if (sel && sel !== FAV && sel !== REC && sel !== PACK && !(sel in groups)) sel = null;
     var onPack = sel === PACK;
     var rows = [[null, 'All items', pool.filter(function (p) { return !p.saved; }).length], [FAV, '\u2605 Favourites', progs.filter(isFav).length], [REC, 'Recent', pool.filter(isRec).length]];
-    if (HASPACK) rows.unshift([PACK, 'Task Pack', packed().filter(function (x) { return x.p; }).length]);
+    rows.unshift([PACK, 'Task Pack', packed().filter(function (x) { return x.p; }).length]);
     // each main folder is a heading; its folders follow it while it is open
     tree = mains().map(function (m) { return { main: m, folders: inOrder(m, Object.keys(groups).filter(function (n) { return mainOf(n) === m; })) }; });
     tree.forEach(function (t) {
@@ -2138,18 +2137,22 @@
   };
   // ---- task pack: the documents chosen for one task, as large buttons and as tabs while reading.
   // An item is kept by name and kind, like the fleet list, so a new version or another folder does not lose it.
-  var START = [{ name: 'Route Briefing Guide', kind: 'html' }, { name: 'NavLog Editor', kind: 'html' }, { name: 'ORF130J-1CL-1 Checklist Viewer', kind: 'html' }, { name: 'ORF130J-1CL-1-1 Pilot Fanfold Checklist', kind: 'html' }];
+  // The usual four of each app, by the names in its fleet list.
+  var START = (APP === 'pilots' ? ['Route Briefing Guide', 'NavLog Editor', 'ORF130J-1CL-1 Checklist Viewer', 'ORF130J-1CL-1-1 Pilot Fanfold Checklist']
+    : ['ACM Pre and Post Flight Brief Form 055', 'ORF130J-1CL-1 Checklist Viewer', 'Fuel Manager', 'Flight Message']).map(function (n) { return { name: n, kind: 'html' }; });
   function svg(d, z) { return '<svg viewBox="0 0 24 24" width="' + (z || 30) + '" height="' + (z || 30) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
   var PLUS = '<path d="M12 5v14M5 12h14"/>';
   function packKind(p) { return p.pdf ? 'pdf' : p.pic ? 'pic' : 'html'; }
-  function shortName(n) { return n.replace(/^ORF130J-[\w-]+\s+(?=\S)/i, ''); }
+  function shortName(n) { return n.replace(/^(ORF130J-[\w-]+|ACM)\s+(?=\S)/i, '').replace(/^((?:\S+\s+){2,}\S+)\s+Form \d+$/i, '$1'); }
   function iconOf(it) {
     var n = it.name;
     return it.kind === 'pdf' ? '<path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2zM4 19a2 2 0 0 1 2-2h14"/>'
       : it.kind === 'pic' ? '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 3 3 4-5 4 5"/>'
-      : /route|brief/i.test(n) ? '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>'
+      : /route/i.test(n) ? '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>'
       : /fan ?fold/i.test(n) ? '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>'
       : /check ?list/i.test(n) ? '<path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M12 6h8M12 12h8M12 18h8"/>'
+      : /fuel/i.test(n) ? '<path d="M12 3s7 7 7 11.5a7 7 0 0 1-14 0C5 10 12 3 12 3zM9 15a3 3 0 0 0 3 3"/>'
+      : /message/i.test(n) ? '<path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/>'
       : /log|form|report/i.test(n) ? '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>'
       : '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>';
   }
@@ -2166,7 +2169,7 @@
       return had[id] ? false : had[id] = true;
     });
   }
-  function inPack(p) { return HASPACK && !!p && packed().some(function (x) { return x.p && pk(x.p) === pk(p); }); }
+  function inPack(p) { return !!p && packed().some(function (x) { return x.p && pk(x.p) === pk(p); }); }
   // the short name, unless two documents of the pack would then read the same
   function packLabel(x, list) {
     var n = shortName(x.it.name), twin = list.filter(function (y) { return y !== x && same(shortName(y.it.name), n); });
@@ -2399,7 +2402,7 @@
   function menu(open) {
     ['back', 'reload', 'hide'].forEach(function (x) { $(x).hidden = !open; });
     $('saveForm').hidden = !open || !form;
-    $('packAdd').hidden = !open || !HASPACK || !curItem || !!live || inPack(curItem);
+    $('packAdd').hidden = !open || !curItem || !!live || inPack(curItem);
     $('menu').setAttribute('aria-expanded', open);
     $('ctl').classList.remove('idle');
     clearTimeout(timer);
@@ -2700,8 +2703,8 @@
   var LOOKS = [['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']];
   var SEGS = [['looks', LOOKS, 'look'], ['themes', THEMES, 'theme'], ['sizes', [['std', 'Standard'], ['large', 'Large']], 'text'],
     ['starts', [['last', 'Last Place'], ['all', 'All Items'], ['fav', 'Favourites']], 'start']];
-  if (HASPACK) SEGS[3][1].unshift(['pack', 'Task Pack']);
-  function ui() { return Object.assign({ theme: 'maroon', look: 'auto', text: 'std', start: HASPACK ? 'pack' : 'last', focus: false, lock: false, remind: true, badge: false }, prefs.ui); }
+  SEGS[3][1].unshift(['pack', 'Task Pack']);
+  function ui() { return Object.assign({ theme: 'maroon', look: 'auto', text: 'std', start: 'pack', focus: false, lock: false, remind: true, badge: false }, prefs.ui); }
   function applyUi(keep) {
     var u = ui();
     window.efbLook(u);
