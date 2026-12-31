@@ -114,13 +114,21 @@ function plain() { location.replace(file.href); } // the iPad's own display, as 
 // Night reading is switched on the bar and remembered for the next PDF.
 const NIGHT = '~efb-pdf-night', moon = document.getElementById('night');
 function night(on) { document.body.classList.toggle('dim', on); moon.setAttribute('aria-pressed', on); }
-let dim = false, appDark = false;
+let dim = false, appDark = false, shown = true, onShow = null;
 try { dim = localStorage.getItem(NIGHT) === '1'; } catch (e) {}
 // When the app itself is dark (Dark look, or Dusk Flight), a PDF always opens dimmed, so a bright page never breaks night vision.
 try { appDark = parent !== window && parent.document.documentElement.getAttribute('data-look') === 'dark'; } catch (e) {}
 if (appDark) dim = true;
 night(dim);
 moon.onclick = () => { dim = !dim; night(dim); if (!appDark) try { localStorage.setItem(NIGHT, dim ? '1' : '0'); } catch (e) {} };
+
+// While this document waits behind another tab, its drawn pages are given back; it keeps its place.
+addEventListener('message', e => {
+  const d = e.data;
+  if (e.origin !== location.origin || e.source !== parent || !d || typeof d.efbShow !== 'boolean') return;
+  if (d.efbShow) { appDark = !!d.dark; dim = appDark; if (!dim) try { dim = localStorage.getItem(NIGHT) === '1'; } catch (err) {} night(dim); }
+  if (d.efbShow !== shown) { shown = d.efbShow; if (onShow) onShow(); }
+});
 
 if (file.origin !== location.origin || !file.pathname.startsWith(base.pathname + 'p/')) {
   note.textContent = 'This file cannot be shown here.';
@@ -152,6 +160,7 @@ function tools(v) {
     panel.dataset.side = ui.pos === 'l' ? 'l' : ui.pos === 'r' ? 'r' : 'c';
   }
   place();
+  v.back(() => { try { ui = Object.assign(ui, JSON.parse(localStorage.getItem(UI) || '{}')); } catch (e) {} place(); }); // changed in another document meanwhile
   $('tHide').onclick = () => { ui.hidden = true; setMode(''); show(''); saveUi(); place(); peek.focus(); };
   peek.onclick = () => { ui.hidden = false; saveUi(); place(); $('tSearch').focus(); };
   let grab = null;
@@ -603,13 +612,14 @@ async function start(lib) {
   }
   note.remove();
   document.getElementById('bar').hidden = false;
-  tools({ lib, doc, n, boxes, live, go, follow, current: () => current, firstView: fv });
+  let backAgain = () => {};
+  tools({ back: f => { backAgain = f; }, lib, doc, n, boxes, live, go, follow, current: () => current, firstView: fv });
   const size = () => { pages.style.width = zoom * 100 + '%'; };
   size();
 
   async function draw(i) {
     const box = boxes[i - 1];
-    if (live.has(i) || box.dataset.busy) return;
+    if (!shown || live.has(i) || box.dataset.busy) return;
     box.dataset.busy = 1;
     try {
       const page = i === 1 ? first : await doc.getPage(i), v1 = page.getViewport({ scale: 1 });
@@ -619,6 +629,7 @@ async function start(lib) {
       const vp = page.getViewport({ scale }), canvas = document.createElement('canvas');
       canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
       await page.render({ canvasContext: canvas.getContext('2d'), canvas, viewport: vp }).promise;
+      if (!shown) { canvas.width = canvas.height = 0; return; }
       box.replaceChildren(canvas);
       // the document's own links: a contents list that jumps to a page, or a web address
       for (const a of await page.getAnnotations({ intent: 'display' })) {
@@ -677,6 +688,11 @@ async function start(lib) {
     for (const e of list) if (e.isIntersecting) draw(+e.target.dataset.n).catch(console.error);
   }, { rootMargin: '900px 0px' });
   boxes.forEach(b => seen.observe(b));
+  onShow = () => {
+    if (shown) { backAgain(); seen.disconnect(); boxes.forEach(b => seen.observe(b)); return; }
+    for (const i of live.keys()) { const c = boxes[i - 1].querySelector('canvas'); if (c) c.width = c.height = 0; boxes[i - 1].replaceChildren(); }
+    live.clear(); doc.cleanup().catch(() => {});
+  };
   function where() {
     const mid = window.scrollY + window.innerHeight / 3;
     let lo = 0, hi = n - 1;
