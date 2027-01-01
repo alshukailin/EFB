@@ -742,7 +742,7 @@
   var APP = 'acm', current = null, entry = null, curItem = null, ready = null, timer;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
-  var BUILD = { n: 46, v: '5.5', date: '31 December 2026' };
+  var BUILD = { n: 46, v: '5.5', date: '1 January 2027' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -2139,7 +2139,7 @@
   // An item is kept by name and kind, like the fleet list, so a new version or another folder does not lose it.
   // The usual four of each app, by the names in its fleet list.
   var START = (APP === 'pilots' ? ['Route Briefing Guide', 'NavLog Editor', 'ORF130J-1CL-1 Checklist Viewer', 'ORF130J-1CL-1-1 Pilot Fanfold Checklist']
-    : ['ACM Pre and Post Flight Brief Form 055', 'ORF130J-1CL-1 Checklist Viewer', 'Fuel Manager', 'Flight Message']).map(function (n) { return { name: n, kind: 'html' }; });
+    : ['ACM Pre and Post Flight Brief Form 055', 'ORF130J-1CL-1 Checklist Viewer', 'Fuel Manager', 'Operations Return Form 012']).map(function (n) { return { name: n, kind: 'html' }; });
   function svg(d, z) { return '<svg viewBox="0 0 24 24" width="' + (z || 30) + '" height="' + (z || 30) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
   var PLUS = '<path d="M12 5v14M5 12h14"/>';
   function packKind(p) { return p.pdf ? 'pdf' : p.pic ? 'pic' : 'html'; }

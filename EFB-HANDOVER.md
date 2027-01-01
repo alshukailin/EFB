@@ -152,7 +152,7 @@ Listed without a version: ACM PRE-DEPARTURE BRIEF (PDF), OPS RETURN (PDF).
 | 5.2 | 27 Dec | A Missing row names a similar document on the iPad; month-only dates in the Latest column |
 | 5.3 | 27 Dec | PDF search: words in hidden text are left out, boxes sit on the word, closing clears it, recent searches |
 | 5.4 | 31 Dec | Pilots app: Task Pack (documents of one task as large buttons) and tabs that keep them open while reading. Both apps: large icons show the first page of a PDF and the picture itself |
-| 5.5 | 31 Dec | Task Pack and tabs in the ACM app too |
+| 5.5 | 1 Jan | Task Pack and tabs in the ACM app too |
 
 ### Task Pack and tabs (5.4)
 
