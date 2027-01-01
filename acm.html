@@ -253,27 +253,7 @@
   #viewer { position:fixed; inset:0; background:#fff; }
   html[data-look="dark"] #viewer { background:#000; } /* no white flash while a page loads at night */
   #viewer iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
-  /* the floating menu button: it can be dragged to any corner, edge middle or the centre */
-  .dock { position:absolute; touch-action:none; -webkit-user-select:none; user-select:none; }
-  .dock[data-pos^="t"] { top:calc(env(safe-area-inset-top) + 8px); }
-  .dock[data-pos^="b"] { bottom:calc(env(safe-area-inset-bottom) + 12px); }
-  .dock[data-pos^="m"] { top:50%; transform:translateY(-50%); }
-  .dock[data-pos$="l"] { left:12px; }
-  .dock[data-pos$="r"] { right:12px; }
-  .dock[data-pos$="c"] { left:50%; transform:translateX(-50%); }
-  .dock[data-pos="mc"] { transform:translate(-50%, -50%); }
-  .dock.drag { right:auto; bottom:auto; transform:none; transition:none; }
-  #ctl { display:flex; align-items:center; gap:2px; padding:4px; border-radius:26px; border:1px solid #d6a738; color:#fff; transition:opacity .3s;
-    /* deep glass maroon: mostly maroon, blurring what is behind it, with a soft shine on the top edge */
-    background:linear-gradient(180deg, rgba(var(--g1),.82), rgba(var(--g2),.86));
-    -webkit-backdrop-filter:blur(18px) saturate(180%); backdrop-filter:blur(18px) saturate(180%);
-    box-shadow:0 8px 24px rgba(42,26,29,.32), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -1px 0 rgba(0,0,0,.25); }
-  #ctl[data-pos$="l"] { flex-direction:row-reverse; }
-  #ctl button { display:flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:0 14px; border:0; border-radius:22px; background:none; color:#fff; font-weight:600; touch-action:none; text-shadow:0 1px 2px rgba(0,0,0,.35); }
-  #ctl #menu { color:#f5ecd6; letter-spacing:1px; }
-  #ctl.idle { opacity:.45; }
   /* a PDF form made by a program can be kept in the program's folder */
-  #ctl, #peek { z-index:5; } /* the menu stays above the form bar */
   #formBar { position:absolute; z-index:3; top:calc(env(safe-area-inset-top) + 8px); left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:6px;
     max-width:calc(100% - 180px); padding:5px 5px 5px 16px; border-radius:26px; border:1px solid #d6a738; color:#fff; font-weight:600;
     background:linear-gradient(180deg, rgba(var(--g1),.92), rgba(var(--g2),.94)); -webkit-backdrop-filter:blur(18px) saturate(180%); backdrop-filter:blur(18px) saturate(180%);
@@ -284,8 +264,6 @@
   .card.row { width:100%; text-align:left; font:inherit; color:inherit; }
   .card.row .chev { flex:none; padding:0 6px; color:var(--muted); font-size:26px; line-height:1; }
   .card.row.up { min-height:0; padding:10px 16px; background:none; border-style:dashed; font-weight:600; }
-  #peek { width:48px; height:44px; padding:0; border:0; background:none; display:flex; align-items:center; justify-content:center; }
-  #peek span { width:30px; height:6px; border-radius:3px; background:rgba(var(--g2),.55); border:1px solid rgba(214,167,56,.9); }
 
   /* task pack: large buttons for the documents of this task */
   .pa { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
@@ -328,9 +306,17 @@
   #tabs { position:absolute; z-index:4; top:0; left:0; right:0; height:calc(env(safe-area-inset-top) + 57px); display:flex; align-items:stretch; padding:calc(env(safe-area-inset-top) + 5px) 4px 0; background:linear-gradient(90deg, var(--side2), var(--side1)); border-bottom:3px solid var(--gold); }
   #tabRow { flex:1; min-width:0; display:flex; gap:4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; } #tabRow::-webkit-scrollbar { display:none; }
   #tabs button { border:0; color:#fff; font-weight:600; }
-  #tabRow button { flex:1 0 92px; max-width:260px; min-width:0; padding:0 6px; border-radius:10px 10px 0 0; background:rgba(255,255,255,.1); font-size:14px; line-height:1.15; }
+  #tabRow > * { flex:1 0 92px; max-width:260px; min-width:0; border-radius:10px 10px 0 0; background:rgba(255,255,255,.1); }
+  #tabRow button { padding:0 6px; font-size:14px; line-height:1.15; }
   #tabRow button span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
   #tabRow button[aria-selected="true"] { background:#f5ecd6; color:#5a1320; } [data-theme="dusk"] #tabRow button[aria-selected="true"] { background:var(--gold); color:#0a1428; }
+  /* opened from outside the pack: to the right of its tabs, in gold, each with a button to close it */
+  #tabRow .xt { flex-basis:136px; display:flex; align-items:stretch; background:linear-gradient(180deg, rgba(226,184,92,.5), rgba(226,184,92,.2)); }
+  #tabRow > button + .xt { margin-left:8px; }
+  #tabRow .xt button { min-width:0; background:none; } #tabRow .xt [role="tab"] { flex:1; padding-right:0; }
+  #tabRow .xt .x { flex:none; width:42px; padding:0; display:flex; align-items:center; justify-content:center; color:#f5ecd6; }
+  #tabRow .xt.on, [data-theme="dusk"] #tabRow .xt.on { background:linear-gradient(180deg, #f8e6b4, #dcae4e); }
+  #tabRow .xt.on button, [data-theme="dusk"] #tabRow .xt.on button { background:none; color:#5a1320; } [data-theme="dusk"] #tabRow .xt.on button { color:#0a1428; }
   #tabs .ti { flex:none; width:44px; padding:0; background:none; color:#f1d58a; display:flex; align-items:center; justify-content:center; letter-spacing:1px; }
   [data-theme="dusk"] #tabs { background:linear-gradient(90deg, #060c1c, #0f2244); border-bottom-width:2px; }
   #tabMenu { position:absolute; z-index:6; top:calc(env(safe-area-inset-top) + 62px); right:46px; min-width:190px; padding:4px; border:1px solid var(--gold); border-radius:14px; background:var(--surface); box-shadow:0 12px 32px rgba(0,0,0,.35); }
@@ -685,19 +671,9 @@
     <button type="button" class="ti" id="tabMore" aria-label="More" aria-expanded="false">•••</button>
     <button type="button" class="ti" id="tabHide" aria-label="Hide the tabs"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
   </div>
-  <div id="tabMenu" hidden><button type="button" id="tabReload">Reload</button><button type="button" id="tabSave" hidden>Save Form</button></div>
+  <div id="tabMenu" hidden><button type="button" id="tabReload">Reload</button><button type="button" id="tabSave" hidden>Save Form</button><button type="button" id="tabPack" hidden>Add to Pack</button><button type="button" id="tabBack">Back to Library</button></div>
   <button type="button" id="tabPeek" aria-label="Show the tabs" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <div id="formBar" role="status" hidden><span id="formMsg">PDF form ready</span><button type="button" id="formSave">Save to EFB</button><button type="button" id="formX" aria-label="Dismiss">&times;</button></div>
-  <div id="ctl" class="dock" data-pos="tr">
-    <button id="back" hidden>EFB</button>
-    <button id="reload" aria-label="Reload" title="Reload" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
-    <button id="saveForm" hidden>Save form</button>
-    <button id="packAdd" hidden>Add to Pack</button>
-    <button id="hide" hidden>Hide</button>
-    <button id="menu" aria-label="Viewer menu" aria-expanded="false">•••</button>
-  </div>
-  <!-- what is left after "Hide button": a small faint mark that brings the menu back -->
-  <button id="peek" class="dock" data-pos="tr" aria-label="Show menu" hidden><span></span></button>
 </div>
 
 <script>
@@ -739,7 +715,7 @@
   }
 
   var $ = function (x) { return document.getElementById(x); };
-  var APP = 'acm', current = null, entry = null, curItem = null, ready = null, timer;
+  var APP = 'acm', current = null, entry = null, curItem = null, ready = null;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
   var BUILD = { n: 46, v: '5.5', date: '1 January 2027' };
@@ -2253,6 +2229,7 @@
   $('packSave').onclick = function () {
     prefs.pack = { name: $('packName').value.trim(), items: draft.map(function (x) { return x.p ? toItem(x.p) : x.it; }) };
     savePrefs(); closeBox($('packBox')); say('');
+    if (draftNew) extras = [];
     if (draftNew) tabs.slice().forEach(function (t) { if (t !== live) closeTab(t); }); // a new task starts with nothing left open
     checkTabs(); draw();
   };
@@ -2325,9 +2302,10 @@
     }).catch(function () {});
   }
 
-  // ---- tabs: documents of the task pack stay open. One is shown, the others wait behind it.
-  // solo is a document outside the pack; it closes when it is left, as before.
-  var tabs = [], live = null, solo = null, tabsOff = false, tabTimer;
+  // ---- tabs: documents stay open. One is shown, the others wait behind it.
+  // tabs holds the pages that are open now; extras lists the documents outside the pack, in the order they were opened.
+  // An extra keeps its tab until its x is tapped, even when its page was closed to save memory.
+  var tabs = [], live = null, extras = [], tabsOff = false, tabTimer;
   function tell(t, on) { // a waiting PDF gives back the memory of its drawn pages; a waiting camera sends no picture
     try {
       var w = t.frame.contentWindow;
@@ -2340,7 +2318,6 @@
   }
   function park() { // put away what is on the screen
     if (live) { live.form = form; live.frame.className = 'off'; tell(live, false); live = null; }
-    else if (solo) { solo.remove(); solo = null; } // removing the page also stops its camera
     form = null; clearTimeout(formHide); $('formBar').hidden = true;
   }
   function closeTab(t) { t.frame.remove(); tabs = tabs.filter(function (x) { return x !== t; }); if (t === live) live = null; $('viewer').classList.toggle('keep', tabs.length > 0); }
@@ -2352,39 +2329,54 @@
     var soft = tabs.filter(function (t) { return !t.item.pdf && !t.item.pic; }), list = soft.filter(function (t) { return !/check ?list/i.test(t.item.name); });
     old(list, Math.max(1, 6 - (soft.length - list.length)));
   }
+  function isExtra(k) { return extras.some(function (x) { return x.k === k; }); }
   function checkTabs() { // after the pack or the library changed
+    var now = {}; progs.forEach(function (p) { now[pk(p)] = p; });
+    extras = extras.filter(function (x) { if (now[x.k]) x.item = now[x.k]; return now[x.k] && !inPack(x.item); });
+    if (live && now[live.k] && !inPack(now[live.k]) && !isExtra(live.k)) extras.push({ k: live.k, item: now[live.k] }); // taken out of the pack while it is read
     tabs.slice().forEach(function (t) {
-      var p = progs.filter(function (x) { return pk(x) === t.k; })[0], good = p && p.added === t.added;
-      if (good && inPack(p)) { if (t !== live) t.item = p; return; }
-      if (t !== live) { closeTab(t); return; }
-      if (good) { tabs = tabs.filter(function (x) { return x !== t; }); solo = t.frame; live = null; }
+      var p = now[t.k];
+      if (t === live) return;
+      if (p && p.added === t.added && (inPack(p) || isExtra(t.k))) t.item = p; else closeTab(t);
     });
-    $('viewer').classList.toggle('keep', tabs.length > 0);
     if (!$('viewer').hidden) bars();
   }
-  function adopt() { // the document on the screen becomes a tab without being loaded again
-    var t = { k: pk(curItem), added: curItem.added, item: curItem, frame: solo, used: Date.now() };
-    tabs.push(t); live = t; solo = null; $('viewer').classList.add('keep');
+  function shut(k) { // the x on a tab: if it was the one being read, the one read before it comes back
+    extras = extras.filter(function (x) { return x.k !== k; });
+    var t = tabs.filter(function (x) { return x.k === k; })[0], was = !!live && live.k === k;
+    if (t) closeTab(t);
+    if (!was) { bars(); return; }
+    var next = tabs.slice().sort(function (a, b) { return b.used - a.used; })[0];
+    if (next) view(next.item.id, next.item.path, next.item); else leave();
   }
   function bars() {
-    var on = !!live;
-    $('viewer').classList.toggle('tabbed', on && !tabsOff);
-    $('tabs').hidden = !on || tabsOff; $('tabPeek').hidden = !on || !tabsOff; tabMenu(false);
-    if (on) { $('ctl').hidden = $('peek').hidden = true; drawTabs(); } else { $('ctl').hidden = false; $('peek').hidden = true; dock(prefs.ctl); menu(false); }
+    $('viewer').classList.toggle('tabbed', !tabsOff);
+    $('tabs').hidden = tabsOff; $('tabPeek').hidden = !tabsOff; tabMenu(false); drawTabs();
   }
   function drawTabs() {
-    var list = packed(), row = $('tabRow'); row.textContent = '';
+    var row = $('tabRow'), at = row.scrollLeft, mine = packed().filter(function (x) { return x.p; });
+    var list = mine.concat(extras.map(function (x) { return { it: toItem(x.item), p: x.item, extra: true }; }));
+    row.textContent = '';
     list.forEach(function (x) {
-      if (!x.p) return;
-      var b = el('button'), on = !!live && live.k === pk(x.p); b.type = 'button';
-      b.append(el('span', '', packLabel(x, list))); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', on);
-      b.onclick = function () { if (!live || live.k !== pk(x.p)) view(x.p.id, x.p.path, x.p); };
-      row.append(b);
-      if (on) { var l = b.offsetLeft - row.offsetLeft; if (l < row.scrollLeft || l + b.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = l - 40; }
+      var k = pk(x.p), b = el('button'), on = !!live && live.k === k, name = packLabel(x, list), box = b; b.type = 'button';
+      b.append(el('span', '', name)); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', on);
+      b.onclick = function () { if (!live || live.k !== k) view(x.p.id, x.p.path, x.p); };
+      if (x.extra) {
+        var c = el('button', 'x'); c.type = 'button'; c.innerHTML = svg('<path d="M6 6l12 12M18 6L6 18"/>', 18);
+        c.setAttribute('aria-label', 'Close ' + name); c.onclick = function () { shut(k); };
+        box = el('div', on ? 'xt on' : 'xt'); box.append(b, c);
+      }
+      row.append(box); x.box = on ? box : null;
+    });
+    row.scrollLeft = at;
+    list.forEach(function (x) { // the shown tab is always in sight
+      if (!x.box) return;
+      var l = x.box.offsetLeft - row.offsetLeft, w = x.box.offsetWidth;
+      if (l < row.scrollLeft) row.scrollLeft = l - 40; else if (l + w > row.scrollLeft + row.clientWidth) row.scrollLeft = l + w - row.clientWidth + 40;
     });
   }
   function tabMenu(open) {
-    clearTimeout(tabTimer); $('tabMenu').hidden = !open; $('tabMore').setAttribute('aria-expanded', open); $('tabSave').hidden = !form;
+    clearTimeout(tabTimer); $('tabMenu').hidden = !open; $('tabMore').setAttribute('aria-expanded', open); $('tabSave').hidden = !form; $('tabPack').hidden = !live || !isExtra(live.k);
     if (open) tabTimer = setTimeout(function () { tabMenu(false); }, 6000);
   }
   $('tabMore').onclick = function () { tabMenu($('tabMenu').hidden); };
@@ -2393,21 +2385,11 @@
   $('tabHide').onclick = function () { tabsOff = true; bars(); $('tabPeek').focus(); };
   $('tabPeek').onclick = function () { tabsOff = false; bars(); };
   $('tabAdd').onclick = function () { tabMenu(false); editPack(false); };
-  $('tabHome').onclick = function () { sel = PACK; sub = admin = curOpen = selecting = sorting = false; picked = {}; prefs.last = { sel: sel, top: 0 }; savePrefs(); keepTop = 0; leave(); };
-  $('packAdd').onclick = function () {
-    prefs.pack = { name: pack().name || '', items: pack().items.concat([toItem(curItem)]) }; savePrefs();
-    if (solo) { var f = form; adopt(); form = f; tabsOff = false; trimTabs(); }
-    bars();
+  $('tabBack').onclick = function () { leave(); };
+  $('tabPack').onclick = function () {
+    prefs.pack = { name: pack().name || '', items: pack().items.concat([toItem(curItem)]) }; savePrefs(); checkTabs();
   };
-  function menu(open) {
-    ['back', 'reload', 'hide'].forEach(function (x) { $(x).hidden = !open; });
-    $('saveForm').hidden = !open || !form;
-    $('packAdd').hidden = !open || !curItem || !!live || inPack(curItem);
-    $('menu').setAttribute('aria-expanded', open);
-    $('ctl').classList.remove('idle');
-    clearTimeout(timer);
-    timer = setTimeout(function () { if (open) menu(false); else $('ctl').classList.add('idle'); }, open ? 6000 : 2000);
-  }
+  $('tabHome').onclick = function () { sel = PACK; sub = admin = curOpen = selecting = sorting = false; picked = {}; prefs.last = { sel: sel, top: 0 }; savePrefs(); keepTop = 0; leave(); };
   var keepTop = 0;
   async function view(pageId, start, item, again) {
     if (start) {
@@ -2417,11 +2399,12 @@
       if (!ready) { say('This program could not be opened yet. Close the app, open it again, and try once more.'); return; }
     }
     if (!$('library').hidden) { keepTop = getTop(); if (!admin) prefs.last = { sel: sel, top: Math.round(keepTop) }; }
-    var tab = inPack(item) ? tabs.filter(function (x) { return x.k === pk(item) && x.added === item.added; })[0] : null;
-    if (tab && again) { closeTab(tab); form = null; $('formBar').hidden = true; tab = null; }
+    var tab = tabs.filter(function (x) { return x.k === pk(item); })[0];
+    if (tab && (again || tab.added !== item.added)) { closeTab(tab); tab = null; }
     park();
-    current = pageId; entry = start; curItem = item || null;
-    if (item) opened(item); else savePrefs();
+    current = pageId; entry = start; curItem = item;
+    opened(item);
+    if (!inPack(item) && !isExtra(pk(item))) extras.push({ k: pk(item), item: item });
     $('library').hidden = true; $('viewer').hidden = false;
     document.body.classList.add('viewing');
     if (tab) { // still open: it is shown just as it was left
@@ -2434,62 +2417,22 @@
     f.allow = 'camera; microphone; geolocation; fullscreen; autoplay; accelerometer; gyroscope; magnetometer; clipboard-read; clipboard-write; web-share';
     var addr = start ? new URL('p/' + pageId + '/' + start.split('/').map(encodeURIComponent).join('/'), new URL('./', location.href)).href
       : location.pathname + '?doc=' + encodeURIComponent(pageId);
-    if (item && item.pic) {
+    if (item.pic) {
       // a picture is shown fitted to the screen; a tap switches to full size, which can be scrolled
       f.srcdoc = '<!DOCTYPE html><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;min-height:100%;background:#1a1416}' +
         'img{display:block;margin:0 auto;max-width:100%;max-height:100vh;cursor:zoom-in}img.full{max-width:none;max-height:none;cursor:zoom-out}</style>' +
         '<img src="' + addr.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '" alt="" onclick="this.classList.toggle(\'full\')">';
-    } else if (item && item.pdf) {
+    } else if (item.pdf) {
       // PDFs are shown by the app's own viewer page (pdf.html): every page, fitted to the width.
       // Night reading is a button on that page's bar. The PDF file itself is never changed.
       f.src = 'pdf.html?file=' + encodeURIComponent(addr);
     } else f.src = addr;
-    $('frame').append(f); solo = f;
-    if (inPack(item)) {
-      adopt(); trimTabs();
-      var mine = live; f.addEventListener('load', function () { if (mine !== live) tell(mine, false); });
-    }
+    $('frame').append(f);
+    var mine = { k: pk(item), added: item.added, item: item, frame: f, used: Date.now() };
+    tabs.push(mine); live = mine; $('viewer').classList.add('keep'); trimTabs();
+    f.addEventListener('load', function () { if (mine !== live) tell(mine, false); });
     bars();
   }
-  $('menu').onclick = function () { menu($('back').hidden); };
-  $('reload').onclick = function () { view(current, entry, curItem, true); };
-  $('hide').onclick = function () { $('ctl').hidden = true; $('peek').hidden = false; };
-  $('peek').onclick = function () { $('peek').hidden = true; $('ctl').hidden = false; menu(false); $('menu').focus(); };
-  // Hold the menu button and drag it; on letting go it settles at the nearest corner, edge middle or the centre.
-  function dock(pos) { pos = /^[tmb][lcr]$/.test(pos) ? pos : 'tr'; $('ctl').dataset.pos = pos; $('peek').dataset.pos = pos; }
-  (function () {
-    var ctl = $('ctl'), grab = null, justMoved = false;
-    function end(e, keep) {
-      if (!grab || e.pointerId !== grab.id) return;
-      if (grab.moved) {
-        ctl.classList.remove('drag'); ctl.style.left = ctl.style.top = '';
-        if (keep) {
-          var x = e.clientX / innerWidth, y = e.clientY / innerHeight;
-          var pos = (y < 1 / 3 ? 't' : y > 2 / 3 ? 'b' : 'm') + (x < 1 / 3 ? 'l' : x > 2 / 3 ? 'r' : 'c');
-          dock(pos); prefs.ctl = pos; savePrefs();
-        }
-        justMoved = true; setTimeout(function () { justMoved = false; }, 80);
-      }
-      grab = null;
-    }
-    ctl.addEventListener('pointerdown', function (e) { grab = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }; });
-    ctl.addEventListener('pointermove', function (e) {
-      if (!grab || e.pointerId !== grab.id) return;
-      if (!grab.moved) {
-        if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 10) return;
-        grab.moved = true; menu(false);
-        try { ctl.setPointerCapture(e.pointerId); } catch (err) {}
-        ctl.classList.add('drag'); ctl.classList.remove('idle');
-      }
-      var w = ctl.offsetWidth, h = ctl.offsetHeight;
-      ctl.style.left = Math.max(4, Math.min(innerWidth - w - 4, e.clientX - w / 2)) + 'px';
-      ctl.style.top = Math.max(4, Math.min(innerHeight - h - 4, e.clientY - h / 2)) + 'px';
-    });
-    ctl.addEventListener('pointerup', function (e) { end(e, true); });
-    ctl.addEventListener('pointercancel', function (e) { end(e, false); });
-    // letting go after a drag must not also count as a tap on a button
-    ctl.addEventListener('click', function (e) { if (justMoved) { e.stopPropagation(); e.preventDefault(); } }, true);
-  })();
   // ---- saved forms: when a program makes a PDF (its "Print PDF form"), the app is told and offers to keep it.
   // The PDF is the program's own file, stored unchanged in "Saved Forms" inside that program's folder.
   var form = null, formHide, formQ = Promise.resolve();
@@ -2528,7 +2471,7 @@
     });
   });
   $('formX').onclick = function () { $('formBar').hidden = true; };
-  $('formSave').onclick = $('saveForm').onclick = $('tabSave').onclick = async function () {
+  $('formSave').onclick = $('tabSave').onclick = async function () {
     if (!form || !curItem) return;
     var form0 = form; // the form offered now is the one saved, even if another arrives while it is being named
     var two = function (n) { return (n < 10 ? '0' : '') + n; }, d = new Date();
@@ -2560,7 +2503,6 @@
     } catch (err) { formBar(err && err.name === 'QuotaExceededError' ? 'Not saved: no free space' : 'Not saved: ' + (err && err.message || err), false); }
   };
 
-  $('back').onclick = leave;
   function leave() {
     park(); tabMenu(false);
     $('viewer').hidden = true; $('library').hidden = false;
@@ -2684,7 +2626,7 @@
     }
     // Order and favourites: taken whole on an empty app, otherwise added to what is here.
     var bp = h.prefs || {}, bo = h.order || {};
-    if (wasEmpty) { order = bo; prefs = Object.assign(fresh(), bp, prefs.ctl ? { ctl: prefs.ctl } : {}); delete prefs.last; }
+    if (wasEmpty) { order = bo; prefs = Object.assign(fresh(), bp); delete prefs.last; }
     else {
       Object.keys(bo).forEach(function (k) { if (!order[k]) order[k] = bo[k]; });
       (bp.fav || []).forEach(function (k) { if (prefs.fav.indexOf(k) < 0) prefs.fav.push(k); });

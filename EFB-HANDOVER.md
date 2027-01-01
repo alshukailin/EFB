@@ -51,7 +51,7 @@ There is no server. Files a crew member adds stay on that iPad.
 - If a program comes back in a folder with another name, the entries it saved follow it.
 
 **Viewer**
-- Movable menu button with EFB (back), Reload, Save form and Hide.
+- A row of tabs over every open document, with a menu (Reload, Save Form, Add to Pack, Back to Library). The movable menu button was removed in 5.5.
 - PDF tools: search, contents, bookmarks, go to page, highlight, underline and night reading. PDFs open dimmed when the app is dark.
 - Each program folder has its own private saved data.
 
@@ -152,12 +152,13 @@ Listed without a version: ACM PRE-DEPARTURE BRIEF (PDF), OPS RETURN (PDF).
 | 5.2 | 27 Dec | A Missing row names a similar document on the iPad; month-only dates in the Latest column |
 | 5.3 | 27 Dec | PDF search: words in hidden text are left out, boxes sit on the word, closing clears it, recent searches |
 | 5.4 | 31 Dec | Pilots app: Task Pack (documents of one task as large buttons) and tabs that keep them open while reading. Both apps: large icons show the first page of a PDF and the picture itself |
-| 5.5 | 1 Jan | Task Pack and tabs in the ACM app too |
+| 5.5 | 1 Jan | Task Pack and tabs in the ACM app too. Documents outside the pack also get a tab, right of the pack's, in gold and with an x to close it |
 
 ### Task Pack and tabs (5.4)
 
 - In both apps. The usual four of each app are in `START`, by the same names as in its fleet list.
 - The pack is kept in `prefs.pack` (`name`, `items`), so it is part of a backup. Items are found by name and kind.
+- Documents outside the pack are listed in `extras` (not stored: they are gone when the app closes, or with New Task).
 - Open tabs are iframes that stay in `#frame`. At most 3 PDFs or pictures and about 6 programs stay open; a checklist is never closed to save memory. A PDF that waits gives back its drawn pages (`efbShow` message to `pdf.html`).
 - First-page pictures are kept in `files` under `~thumb/<app>/`. They are not part of a backup and are made again when missing.
 
