@@ -1,6 +1,6 @@
 {
  "app": "pilots",
- "made": 1798621004883,
+ "made": 1798883412198,
  "items": [
   {
    "name": "Fanfold Checklist",
@@ -286,10 +286,10 @@
    "name": "OPC Form 004",
    "kind": "html",
    "folder": "OPC Form",
-   "ver": "1.0",
+   "ver": "1.1",
    "vk": "",
-   "date": "18 DEC 26",
-   "when": 1797552000000,
+   "date": "30 DEC 26",
+   "when": 1798588800000,
    "required": false,
    "both": false,
    "notes": []
@@ -311,10 +311,10 @@
    "name": "Overseas Flights Log",
    "kind": "html",
    "folder": "Overseas Flights Log",
-   "ver": "1.0",
+   "ver": "1.1",
    "vk": "",
-   "date": "22 DEC 26",
-   "when": 1797897600000,
+   "date": "30 DEC 26",
+   "when": 1798588800000,
    "required": false,
    "both": false,
    "notes": []
@@ -323,10 +323,10 @@
    "name": "PIC Planning Requirements",
    "kind": "html",
    "folder": "PIC Planning Req.",
-   "ver": "1.0",
+   "ver": "1.1",
    "vk": "",
-   "date": "22 DEC 26",
-   "when": 1797897600000,
+   "date": "30 DEC 26",
+   "when": 1798588800000,
    "required": false,
    "both": false,
    "notes": []
@@ -353,10 +353,10 @@
    "name": "Ops Occurrence Report",
    "kind": "html",
    "folder": "Reports Forms",
-   "ver": "1.3",
+   "ver": "1.4",
    "vk": "",
-   "date": "25 DEC 26",
-   "when": 1798156800000,
+   "date": "30 DEC 26",
+   "when": 1798588800000,
    "required": false,
    "both": false,
    "notes": []
@@ -377,10 +377,10 @@
    "name": "Voyage Report",
    "kind": "html",
    "folder": "Reports Forms",
-   "ver": "1.2",
+   "ver": "1.3",
    "vk": "",
-   "date": "25 DEC 26",
-   "when": 1798156800000,
+   "date": "30 DEC 26",
+   "when": 1798588800000,
    "required": false,
    "both": false,
    "notes": []
@@ -569,18 +569,13 @@
    "name": "SIM Training Profiles",
    "kind": "html",
    "folder": "SIM Profiles",
-   "ver": "1.3",
+   "ver": "1.4",
    "vk": "",
    "date": "30 DEC 26",
    "when": 1798588800000,
-   "required": true,
+   "required": false,
    "both": false,
-   "notes": [
-    "Back Up and Restore are now separate buttons",
-    "Restore opens empty, choose your file then tap Restore",
-    "Notes stay above the keyboard while typing",
-    "General Notes added to Brief and Debrief"
-   ]
+   "notes": []
   }
  ]
 }
