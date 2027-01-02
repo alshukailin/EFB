@@ -489,7 +489,7 @@
     </div><div id="headR" hidden><span id="curPhoto"><img id="curImg" alt=""></span><button type="button" id="curBtn" aria-pressed="false">Currency<span id="curN" hidden></span></button></div></div>
     <p id="msg" role="status"></p>
     <div id="pack" hidden>
-      <div class="pa"><button type="button" id="packEdit">Edit Pack</button><button type="button" id="packNew">New Task</button></div>
+      <div class="pa"><button type="button" id="packEdit">Edit Flight</button><button type="button" id="packNew">New Flight</button></div>
       <div id="packGrid"></div>
     </div>
     <div class="srow" id="srow">
@@ -570,18 +570,18 @@
 </dialog>
 
 <dialog id="packBox" aria-labelledby="packTitle">
-  <h2 id="packTitle">Edit Task Pack</h2>
-  <input id="packName" type="text" maxlength="40" aria-label="Task name" placeholder="Task name (optional)" autocomplete="off" autocapitalize="words">
+  <h2 id="packTitle">Edit Flight</h2>
+  <input id="packName" type="text" maxlength="40" aria-label="Flight name" placeholder="Flight name (optional)" autocomplete="off" autocapitalize="words">
   <div id="packScroll">
-    <h3>In this pack</h3>
+    <h3>In this flight</h3>
     <ul id="packIn"></ul>
     <h3>Add from your library</h3>
     <input id="packFind" type="search" aria-label="Search all folders" placeholder="Search all folders" autocomplete="off">
     <ul id="packOut"></ul>
   </div>
-  <p id="packNote" hidden>Saving replaces the present pack. Your files stay in the library.</p>
+  <p id="packNote" hidden>Saving replaces the present flight. Your files stay in the library.</p>
   <div class="drow">
-    <button type="button" id="packSave">Save Pack</button>
+    <button type="button" id="packSave">Save Flight</button>
     <button type="button" id="packCancel">Cancel</button>
   </div>
 </dialog>
@@ -665,13 +665,13 @@
 <div id="viewer" hidden>
   <div id="frame"></div>
   <div id="tabs" hidden>
-    <button type="button" class="ti" id="tabHome" aria-label="Back to the Task Pack"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>
-    <div id="tabRow" role="tablist" aria-label="Task Pack"></div>
-    <button type="button" class="ti" id="tabAdd" aria-label="Add a document or change the pack"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" class="ti" id="tabHome" aria-label="Back to the Flight page"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>
+    <div id="tabRow" role="tablist" aria-label="Open documents"></div>
+    <button type="button" class="ti" id="tabAdd" aria-label="Add a document or change the flight"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <button type="button" class="ti" id="tabMore" aria-label="More" aria-expanded="false">•••</button>
     <button type="button" class="ti" id="tabHide" aria-label="Hide the tabs"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
   </div>
-  <div id="tabMenu" hidden><button type="button" id="tabReload">Reload</button><button type="button" id="tabSave" hidden>Save Form</button><button type="button" id="tabPack" hidden>Add to Pack</button><button type="button" id="tabBack">Back to Library</button></div>
+  <div id="tabMenu" hidden><button type="button" id="tabReload">Reload</button><button type="button" id="tabSave" hidden>Save Form</button><button type="button" id="tabPack" hidden>Add to Flight</button><button type="button" id="tabBack">Back to Library</button></div>
   <button type="button" id="tabPeek" aria-label="Show the tabs" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <div id="formBar" role="status" hidden><span id="formMsg">PDF form ready</span><button type="button" id="formSave">Save to EFB</button><button type="button" id="formX" aria-label="Dismiss">&times;</button></div>
 </div>
@@ -718,7 +718,7 @@
   var APP = 'pilots', current = null, entry = null, curItem = null, ready = null;
   // Raise n with every release: the app compares it with the copy on the web to offer "Update now".
   // v is the version the crew see: a small fix adds a point (2.0, 2.1, 2.2), a big change starts the next number (3.0).
-  var BUILD = { n: 46, v: '5.5', date: '1 January 2027' };
+  var BUILD = { n: 47, v: '5.6', date: '2 January 2027' };
   var FRESH = 3 * 864e5, KEEP = 14 * 864e5; // how long a New mark shows, and how long "opened" is remembered
   function say(t) { $('msg').textContent = t; }
   function openBox(b) { if (b.showModal) b.showModal(); else { b.classList.add('plain'); b.setAttribute('open', ''); } }
@@ -733,7 +733,7 @@
   var sub = false; // true while the Saved Forms of a folder are shown
   var cur = null, curOpen = false; // this crew member's currency card, and whether it is shown on the right
   var prefs = fresh(), selecting = false, picked = {}, visible = [], canOrder = false, first = true, busy = false;
-  var FAV = '\u2605', REC = '\u25F7', PACK = '\u25A4'; // the Favourites, Recent and Task Pack rows in the sidebar
+  var FAV = '\u2605', REC = '\u25F7', PACK = '\u25A4'; // the Favourites, Recent and Flight (pack) rows in the sidebar
   function same(a, b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); }
   function day(t) { var d = new Date(t); return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
   // On a wide screen only the list scrolls; on a narrow one the whole page does.
@@ -983,7 +983,7 @@
     if (sel && sel !== FAV && sel !== REC && sel !== PACK && !(sel in groups)) sel = null;
     var onPack = sel === PACK;
     var rows = [[null, 'All items', pool.filter(function (p) { return !p.saved; }).length], [FAV, '\u2605 Favourites', progs.filter(isFav).length], [REC, 'Recent', pool.filter(isRec).length]];
-    rows.unshift([PACK, 'Task Pack', packed().filter(function (x) { return x.p; }).length]);
+    rows.unshift([PACK, 'Flight', packed().filter(function (x) { return x.p; }).length]);
     // each main folder is a heading; its folders follow it while it is open
     tree = mains().map(function (m) { return { main: m, folders: inOrder(m, Object.keys(groups).filter(function (n) { return mainOf(n) === m; })) }; });
     tree.forEach(function (t) {
@@ -1051,10 +1051,10 @@
     $('nofav').hidden = onPack || admin || !progs.length || (sel !== FAV && sel !== REC && !(focus && !pool.length)) || shown.length > 0 || !!q;
     $('nofav').textContent = focus && !pool.length ? 'Focus View is on and there are no favourites yet. Turn it off in Settings to see everything.'
       : sel === REC ? 'Nothing opened yet. The last five items you open are kept here.' : 'No favourites yet. Tap the star on any item to keep it here.';
-    $('paneKick').textContent = (!admin && folder ? (sub ? 'Folder \u00B7 ' + sel : 'Folder') : onPack && !admin && pack().name ? 'Task Pack' : 'Library') + (focus && !admin ? ' \u00B7 Focus View' : '');
+    $('paneKick').textContent = (!admin && folder ? (sub ? 'Folder \u00B7 ' + sel : 'Folder') : onPack && !admin && pack().name ? 'Flight' : 'Library') + (focus && !admin ? ' \u00B7 Focus View' : '');
     $('adminHint').textContent = ui().lock ? 'The library is locked, so nothing can be deleted. Turn off Lock Library in Settings to delete.'
       : 'Deleting here only removes the copy inside this app. To update a program, add it again under the same name.';
-    $('paneTitle').textContent = admin ? 'Manage folders' : onPack ? pack().name || 'Task Pack' : sel === FAV ? 'Favourites' : sel === REC ? 'Recently opened' : sub ? 'Saved Forms' : sel || 'All items';
+    $('paneTitle').textContent = admin ? 'Manage folders' : onPack ? pack().name || 'Flight' : sel === FAV ? 'Favourites' : sel === REC ? 'Recently opened' : sub ? 'Saved Forms' : sel || 'All items';
     $('paneCount').textContent = admin ? plural(all.length, 'saved item') : onPack ? (progs.length ? plural(packed().length, 'item') : '') : plural(shown.length, sub ? 'form' : 'item');
     var n = chosen().length;
     $('selCount').textContent = n + ' selected';
@@ -2111,7 +2111,7 @@
     busy = false;
     settle(had, goes).catch(fail);
   };
-  // ---- task pack: the documents chosen for one task, as large buttons and as tabs while reading.
+  // ---- the Flight page, called pack in this code: the documents chosen for one task, as large buttons and as tabs while reading.
   // An item is kept by name and kind, like the fleet list, so a new version or another folder does not lose it.
   // The usual four of each app, by the names in its fleet list.
   var START = (APP === 'pilots' ? ['Route Briefing Guide', 'NavLog Editor', 'ORF130J-1CL-1 Checklist Viewer', 'ORF130J-1CL-1-1 Pilot Fanfold Checklist']
@@ -2170,7 +2170,7 @@
   var draft = null, draftNew = false;
   function editPack(fresh) {
     draftNew = fresh; draft = packed(fresh ? START : null);
-    $('packTitle').textContent = fresh ? 'New Task' : 'Edit Task Pack'; $('packNote').hidden = !fresh;
+    $('packTitle').textContent = fresh ? 'New Flight' : 'Edit Flight'; $('packNote').hidden = !fresh;
     $('packName').value = fresh ? '' : pack().name || ''; $('packFind').value = '';
     drawDraft(); openBox($('packBox')); $('packScroll').scrollTop = 0;
     if (document.activeElement) document.activeElement.blur(); // no keyboard until a field is tapped
@@ -2182,7 +2182,7 @@
       var li = el('li', 'pr'), g = el('button', 'grip'), d = el('button');
       li.x = x; g.type = d.type = 'button';
       g.innerHTML = svg('<path d="M5 9h14M5 15h14"/>', 22); g.setAttribute('aria-label', 'Move ' + x.it.name + '. Drag, or use the up and down keys');
-      d.innerHTML = svg('<path d="M6 6l12 12M18 6L6 18"/>', 22); d.setAttribute('aria-label', 'Take ' + x.it.name + ' out of the pack');
+      d.innerHTML = svg('<path d="M6 6l12 12M18 6L6 18"/>', 22); d.setAttribute('aria-label', 'Take ' + x.it.name + ' out of the flight');
       d.onclick = function () { draft.splice(draft.indexOf(x), 1); drawDraft(); };
       g.onkeydown = function (e) {
         var s = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0, i = draft.indexOf(x), j = i + s;
@@ -2205,7 +2205,7 @@
       li.onclick = function () { draft.push({ it: toItem(p), p: p }); var y = $('packScroll').scrollTop, h = ul.offsetHeight; drawDraft(); $('packScroll').scrollTop = y + ul.offsetHeight - h; };
       li.append(nm, el('small', '', p.group + (p.pdf ? ' \u00B7 PDF' : '')), a); out.append(li);
     });
-    if (!free.length) out.append(el('li', 'pr', q ? 'Nothing found.' : 'Everything is in the pack.'));
+    if (!free.length) out.append(el('li', 'pr', q ? 'Nothing found.' : 'Everything is in the flight.'));
   }
   function dragRow(e, li, g) {
     e.preventDefault(); li.classList.add('drag');
@@ -2645,7 +2645,7 @@
   var LOOKS = [['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']];
   var SEGS = [['looks', LOOKS, 'look'], ['themes', THEMES, 'theme'], ['sizes', [['std', 'Standard'], ['large', 'Large']], 'text'],
     ['starts', [['last', 'Last Place'], ['all', 'All Items'], ['fav', 'Favourites']], 'start']];
-  SEGS[3][1].unshift(['pack', 'Task Pack']);
+  SEGS[3][1].unshift(['pack', 'Flight']);
   function ui() { return Object.assign({ theme: 'maroon', look: 'auto', text: 'std', start: 'pack', focus: false, lock: false, remind: true, badge: false }, prefs.ui); }
   function applyUi(keep) {
     var u = ui();
